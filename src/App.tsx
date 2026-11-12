@@ -19,6 +19,13 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage').then((module) => 
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })))
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })))
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage').then((module) => ({ default: module.VerifyEmailPage })))
+const SupportPage = lazy(() => import('./pages/SupportPage').then((module) => ({ default: module.SupportPage })))
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout').then((module) => ({ default: module.AdminLayout })))
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })))
+const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage').then((module) => ({ default: module.AdminReportsPage })))
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage').then((module) => ({ default: module.AdminUsersPage })))
+const AdminSupportPage = lazy(() => import('./pages/admin/AdminSupportPage').then((module) => ({ default: module.AdminSupportPage })))
+const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
 const WantedPage = lazy(() => import('./pages/WantedPage').then((module) => ({ default: module.WantedPage })))
 
 export default function App() {
@@ -42,6 +49,16 @@ export default function App() {
           <Route path="chat/:id" element={<ChatPage />} />
           <Route path="exchanges" element={<ExchangesPage />} />
           <Route path="exchanges/:id" element={<ExchangeDetailPage />} />
+          <Route path="support" element={<SupportPage />} />
+          <Route path="support/:id" element={<SupportPage />} />
+          <Route path="admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="reports" element={<AdminReportsPage />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="support" element={<AdminSupportPage />} />
+            <Route path="support/:id" element={<AdminSupportPage />} />
+            <Route path="audit" element={<AdminAuditPage />} />
+          </Route>
         </Route>
         <Route element={<RequireAuth verified />}>
           <Route path="items/new" element={<ItemFormPage />} />

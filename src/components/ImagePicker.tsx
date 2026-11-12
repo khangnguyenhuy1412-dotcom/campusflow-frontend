@@ -2,7 +2,6 @@ import { ImagePlus, Loader2, Star, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
-import type { ItemImage } from '../api/types'
 import { cn } from '../lib/cn'
 import { IMAGE_ACCEPT, MAX_IMAGES, prepareImage } from '../lib/images'
 
@@ -13,22 +12,43 @@ export interface PendingImage {
   preview: string
 }
 
-interface ImagePickerProps {
-  existing: ItemImage[]
+/** An already uploaded photo (listing or wanted post). */
+export interface PickerImage {
+  id: number
+  url: string
+  thumbnailUrl: string | null
+  primary?: boolean
+  sortOrder?: number
+}
+
+interface ImagePickerProps<T extends PickerImage> {
+  existing: T[]
   pending: PendingImage[]
   onAdd: (images: PendingImage[]) => void
   onRemovePending: (key: string) => void
-  onRemoveExisting?: (image: ItemImage) => void
-  onMakePrimary?: (image: ItemImage) => void
+  onRemoveExisting?: (image: T) => void
+  onMakePrimary?: (image: T) => void
   busyImageId?: number | null
+  max?: number
+  hint?: string
 }
 
-export function ImagePicker({ existing, pending, onAdd, onRemovePending, onRemoveExisting, onMakePrimary, busyImageId }: ImagePickerProps) {
+export function ImagePicker<T extends PickerImage>({
+  existing,
+  pending,
+  onAdd,
+  onRemovePending,
+  onRemoveExisting,
+  onMakePrimary,
+  busyImageId,
+  max = MAX_IMAGES,
+  hint = 'JPEG, PNG, WebP hoặc ảnh HEIC từ iPhone (tự chuyển đổi). Ảnh đầu tiên là ảnh bìa.',
+}: ImagePickerProps<T>) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = useState(false)
   const [processing, setProcessing] = useState(0)
   const total = existing.length + pending.length + processing
-  const remaining = MAX_IMAGES - total
+  const remaining = max - total
 
   // Free the preview URLs of photos removed from the list (and all of them on unmount)
   const pendingRef = useRef(pending)
@@ -39,7 +59,7 @@ export function ImagePicker({ existing, pending, onAdd, onRemovePending, onRemov
 
   async function addFiles(files: FileList | File[]) {
     const list = Array.from(files)
-    if (list.length > remaining) toast.warning(`Tối đa ${MAX_IMAGES} ảnh cho mỗi tin, đã bỏ bớt ${list.length - remaining} ảnh.`)
+    if (list.length > remaining) toast.warning(`Tối đa ${max} ảnh cho mỗi tin, đã bỏ bớt ${list.length - remaining} ảnh.`)
     const accepted = list.slice(0, Math.max(remaining, 0))
     setProcessing((value) => value + accepted.length)
     const prepared: PendingImage[] = []
@@ -62,7 +82,7 @@ export function ImagePicker({ existing, pending, onAdd, onRemovePending, onRemov
     if (event.dataTransfer.files.length) void addFiles(event.dataTransfer.files)
   }
 
-  const sortedExisting = [...existing].sort((a, b) => Number(b.primary) - Number(a.primary) || a.sortOrder - b.sortOrder)
+  const sortedExisting = [...existing].sort((a, b) => Number(b.primary ?? false) - Number(a.primary ?? false) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
 
   return (
     <div>
@@ -135,7 +155,7 @@ export function ImagePicker({ existing, pending, onAdd, onRemovePending, onRemov
             <ImagePlus size={24} />
             <span className="px-1 text-xs font-medium">Thêm ảnh</span>
             <span className="text-[10px] text-slate-400">
-              {total}/{MAX_IMAGES}
+              {total}/{max}
             </span>
           </button>
         )}
@@ -151,7 +171,7 @@ export function ImagePicker({ existing, pending, onAdd, onRemovePending, onRemov
           event.target.value = ''
         }}
       />
-      <p className="mt-2 text-xs text-slate-500">JPEG, PNG, WebP hoặc ảnh HEIC từ iPhone (tự chuyển đổi). Ảnh đầu tiên là ảnh bìa.</p>
+      <p className="mt-2 text-xs text-slate-500">{hint}</p>
     </div>
   )
 }

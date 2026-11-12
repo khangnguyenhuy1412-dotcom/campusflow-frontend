@@ -1,9 +1,10 @@
-import { ArrowLeftRight, ChevronDown, LogOut, Package, Search, Settings, UserRound } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, Headset, LogOut, Package, Search, Settings, ShieldAlert, UserRound } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { CurrentUser } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { useClickOutside } from '../hooks/useClickOutside'
+import { isStaff } from '../lib/moderation'
 import { Avatar } from './ui'
 
 export function UserMenu({ user }: { user: CurrentUser }) {
@@ -19,7 +20,9 @@ export function UserMenu({ user }: { user: CurrentUser }) {
     { to: '/me/items', icon: Package, label: 'Tin đăng của tôi' },
     { to: '/exchanges', icon: ArrowLeftRight, label: 'Giao dịch' },
     { to: '/wanted?mine=1', icon: Search, label: 'Tin tìm đồ của tôi' },
+    { to: '/support', icon: Headset, label: 'Hỗ trợ' },
     { to: '/settings', icon: Settings, label: 'Cài đặt tài khoản' },
+    ...(isStaff(user.roles) ? [{ to: '/admin', icon: ShieldAlert, label: 'Trang quản trị' }] : []),
   ]
 
   return (

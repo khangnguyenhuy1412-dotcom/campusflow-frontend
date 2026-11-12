@@ -3,10 +3,10 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { toast } from 'sonner'
 import { API_BASE_URL } from '../api/client'
-import type { AppNotification, ChatMessage } from '../api/types'
+import type { AppNotification, ChatMessage, SupportMessage } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { tokenStore } from '../auth/tokenStore'
-import { emitChatMessage } from './events'
+import { emitChatMessage, emitSupportMessage } from './events'
 
 function socketUrl(): string {
   const base = API_BASE_URL || window.location.origin
@@ -37,6 +37,10 @@ export function RealtimeBridge() {
           emitChatMessage(message)
           queryClient.invalidateQueries({ queryKey: ['conversations'] })
           queryClient.invalidateQueries({ queryKey: ['chat-unread'] })
+        })
+        client.subscribe('/user/queue/support', (frame) => {
+          emitSupportMessage(JSON.parse(frame.body) as SupportMessage)
+          queryClient.invalidateQueries({ queryKey: ['support'] })
         })
         client.subscribe('/user/queue/notifications', (frame) => {
           const notification = JSON.parse(frame.body) as AppNotification

@@ -198,7 +198,14 @@ export interface WantedPost {
   status: WantedStatus
   expiresAt: string
   user: UserSummary
+  images: WantedImage[]
   createdAt: string
+}
+
+export interface WantedImage {
+  id: number
+  url: string
+  thumbnailUrl: string | null
 }
 
 export interface WantedPostInput {
@@ -240,5 +247,89 @@ export interface AppNotification {
   exchangeRequestId: number | null
   supportTicketId: number | null
   read: boolean
+  createdAt: string
+}
+
+export type ReportTargetType = 'ITEM' | 'USER' | 'REVIEW' | 'COMMENT'
+export type ReportReason = 'SCAM' | 'PROHIBITED_ITEM' | 'INAPPROPRIATE' | 'SPAM' | 'HARASSMENT' | 'OTHER'
+export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED'
+export type ModerationAction = 'NONE' | 'REMOVE_ITEM' | 'BAN_USER' | 'HIDE_REVIEW' | 'HIDE_COMMENT'
+
+export interface ReportDetail {
+  id: number
+  targetType: ReportTargetType
+  targetItemId: number | null
+  targetItemTitle: string | null
+  targetReviewId: number | null
+  targetReviewRating: number | null
+  targetReviewComment: string | null
+  targetCommentId: number | null
+  targetCommentContent: string | null
+  targetUser: UserSummary | null
+  reporter: UserSummary
+  reason: ReportReason
+  details: string | null
+  status: ReportStatus
+  action: ModerationAction | null
+  resolutionNote: string | null
+  handledBy: UserSummary | null
+  handledAt: string | null
+  createdAt: string
+}
+
+export interface AdminUser {
+  id: number
+  email: string
+  fullName: string
+  university: string | null
+  verified: boolean
+  active: boolean
+  bannedAt: string | null
+  banReason: string | null
+  roles: string[]
+  reputationScore: number | null
+  reviewCount: number
+  createdAt: string
+}
+
+export interface AdminStats {
+  totals: { users: number; verifiedUsers: number; bannedUsers: number; openReports: number; completedExchangesLast7Days: number }
+  itemsByStatus: Record<string, number>
+  exchangesByStatus: Record<string, number>
+  last30Days: { date: string; newUsers: number; newItems: number; completedExchanges: number }[]
+  topCategories: { name: string; count: number }[]
+  topUniversities: { name: string; count: number }[]
+}
+
+export interface AuditLog {
+  id: number
+  actor: UserSummary | null
+  action: string
+  targetType: string
+  targetId: number | null
+  details: string | null
+  createdAt: string
+}
+
+export interface SupportTicket {
+  id: number
+  subject: string
+  status: 'OPEN' | 'CLOSED'
+  openedByStaff: boolean
+  relatedReportId: number | null
+  user: UserSummary
+  unreadCount: number
+  lastMessageAt: string | null
+  createdAt: string
+  closedAt: string | null
+}
+
+export interface SupportMessage {
+  id: number
+  ticketId: number
+  fromStaff: boolean
+  senderId: number | null
+  senderName: string
+  content: string
   createdAt: string
 }
