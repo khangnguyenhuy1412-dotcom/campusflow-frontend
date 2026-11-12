@@ -1,0 +1,266 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowLeft, MessageCircle, SendHorizontal } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { Link, useParams } from 'react-router'
+import { toast } from 'sonner'
+import { assetUrl } from '../api/client'
+import { chatApi } from '../api/endpoints'
+import type { ChatMessage, Conversation, Page } from '../api/types'
+import { useAuth } from '../auth/useAuth'
+import { Avatar, EmptyState, ErrorBox, Skeleton, Spinner } from '../components/ui'
+import { onChatMessage } from '../realtime/events'
+import { cn } from '../lib/cn'
+import { errorMessage } from '../lib/errors'
+import { formatTime, STATUS_LABELS, timeAgo } from '../lib/format'
+
+export function ChatPage() {
+  const id = Number(useParams().id) || null
+  const conversations = useQuery({ queryKey: ['conversations'], queryFn: () => chatApi.list() })
+
+  return (
+    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
+      <aside className={cn('flex min-h-0 flex-col border-r border-slate-100', id !== null && 'hidden lg:flex')}>
+        <div className="border-b border-slate-100 px-5 py-4">
+          <h1 className="text-lg font-bold">Tin nhắn</h1>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {conversations.isPending ? (
+            <div className="space-y-2 p-3">
+              {[0, 1, 2].map((index) => (
+                <Skeleton key={index} className="h-16" />
+              ))}
+            </div>
+          ) : conversations.isError ? (
+            <div className="p-4">
+              <ErrorBox message={errorMessage(conversations.error)} />
+            </div>
+          ) : conversations.data.content.length === 0 ? (
+            <p className="px-6 py-12 text-center text-sm text-slate-500">Chưa có cuộc trò chuyện nào. Bấm “Nhắn tin” ở một tin đăng để bắt đầu.</p>
+          ) : (
+            conversations.data.content.map((conversation) => (
+              <ConversationRow key={conversation.id} conversation={conversation} active={conversation.id === id} />
+            ))
+          )}
+        </div>
+      </aside>
+      <section className={cn('flex min-h-0 flex-col', id === null && 'hidden lg:flex')}>
+        {id ? (
+          <Thread key={id} conversationId={id} />
+        ) : (
+          <div className="flex flex-1 items-center justify-center p-6">
+            <EmptyState icon={<MessageCircle size={26} />} title="Chọn một cuộc trò chuyện" description="Trao đổi về món đồ, hẹn giờ và địa điểm gặp ngay tại đây." />
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function ConversationRow({ conversation, active }: { conversation: Conversation; active: boolean }) {
+  return (
+    <Link
+      to={`/chat/${conversation.id}`}
+      className={cn('flex items-center gap-3 border-b border-slate-50 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-slate-50')}
+    >
+      <div className="relative">
+        <Avatar name={conversation.counterpart.fullName} url={conversation.counterpart.avatarUrl} size={46} />
+        {conversation.item.thumbnailUrl && (
+          <img src={assetUrl(conversation.item.thumbnailUrl) ?? undefined} alt="" className="absolute -bottom-1 -right-1 h-6 w-6 rounded-md object-cover ring-2 ring-white" />
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className={cn('truncate text-sm', conversation.unreadCount ? 'font-bold text-slate-900' : 'font-medium text-slate-800')}>{conversation.counterpart.fullName}</p>
+          {conversation.lastMessageAt && <span className="shrink-0 text-[11px] text-slate-400">{timeAgo(conversation.lastMessageAt)}</span>}
+        </div>
+        <p className="truncate text-xs text-slate-400">{conversation.item.title}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className={cn('truncate text-sm', conversation.unreadCount ? 'font-medium text-slate-800' : 'text-slate-500')}>
+            {conversation.lastMessagePreview ?? 'Bắt đầu trò chuyện'}
+          </p>
+          {conversation.unreadCount > 0 && (
+            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-600 px-1.5 text-[10px] font-bold text-white">{conversation.unreadCount}</span>
+          )}
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+function Thread({ conversationId }: { conversationId: number }) {
+  const { user } = useAuth()
+  const queryClient = useQueryClient()
+  const conversation = useQuery({ queryKey: ['conversation', conversationId], queryFn: () => chatApi.get(conversationId) })
+  const history = useInfiniteQuery({
+    queryKey: ['messages', conversationId],
+    queryFn: ({ pageParam }) => chatApi.messages(conversationId, pageParam),
+    initialPageParam: undefined as number | undefined,
+    // Pages come newest-first; the oldest id of the last page loads the next older batch
+    getNextPageParam: (last) => (last.length === 30 ? last[last.length - 1].id : undefined),
+    staleTime: Infinity,
+  })
+  const [live, setLive] = useState<ChatMessage[]>([])
+  const [draft, setDraft] = useState('')
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const stickToBottom = useRef(true)
+
+  const markRead = useRef(() => {
+    // Clear the badge right away; the refetch below confirms it with the server
+    queryClient.setQueryData<Page<Conversation>>(['conversations'], (page) =>
+      page && {
+        ...page,
+        content: page.content.map((item) => (item.id === conversationId ? { ...item, unreadCount: 0 } : item)),
+      },
+    )
+    void chatApi.markRead(conversationId).then(() => {
+      void queryClient.invalidateQueries({ queryKey: ['conversations'] })
+      void queryClient.invalidateQueries({ queryKey: ['chat-unread'] })
+    })
+  })
+
+  useEffect(() => {
+    markRead.current()
+    return onChatMessage((message) => {
+      if (message.conversationId !== conversationId) return
+      setLive((current) => (current.some((existing) => existing.id === message.id) ? current : [...current, message]))
+      markRead.current()
+    })
+  }, [conversationId])
+
+  const send = useMutation({
+    mutationFn: (content: string) => chatApi.send(conversationId, content),
+    onSuccess: (message) => {
+      setLive((current) => (current.some((existing) => existing.id === message.id) ? current : [...current, message]))
+      void queryClient.invalidateQueries({ queryKey: ['conversations'] })
+    },
+    onError: (error, content) => {
+      setDraft(content)
+      toast.error(errorMessage(error))
+    },
+  })
+
+  const older = history.data?.pages.flat().reverse() ?? []
+  const seen = new Set(older.map((message) => message.id))
+  const messages = [...older, ...live.filter((message) => !seen.has(message.id))]
+
+  // Follow new messages only when the user is already at the bottom (not while reading history)
+  useLayoutEffect(() => {
+    const box = scrollRef.current
+    if (box && stickToBottom.current) box.scrollTop = box.scrollHeight
+  }, [messages.length])
+
+  function submit(event?: FormEvent) {
+    event?.preventDefault()
+    const content = draft.trim()
+    if (!content || send.isPending) return
+    stickToBottom.current = true
+    setDraft('')
+    send.mutate(content)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      submit()
+    }
+  }
+
+  const info = conversation.data
+
+  return (
+    <>
+      <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
+        <Link to="/chat" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Quay lại">
+          <ArrowLeft size={20} />
+        </Link>
+        {info ? (
+          <>
+            <Link to={`/users/${info.counterpart.id}`}>
+              <Avatar name={info.counterpart.fullName} url={info.counterpart.avatarUrl} size={40} />
+            </Link>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{info.counterpart.fullName}</p>
+              <p className="truncate text-xs text-slate-500">{info.buyer ? 'Bạn đang hỏi về món của họ' : 'Đang hỏi về món của bạn'}</p>
+            </div>
+            <Link to={`/items/${info.item.id}`} className="hidden items-center gap-2 rounded-xl border border-slate-200 p-1.5 pr-3 transition hover:border-brand-200 sm:flex">
+              <span className="h-9 w-9 overflow-hidden rounded-lg bg-slate-100">
+                {info.item.thumbnailUrl && <img src={assetUrl(info.item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
+              </span>
+              <span className="max-w-40">
+                <span className="block truncate text-xs font-medium">{info.item.title}</span>
+                <span className="block text-[11px] text-slate-400">{STATUS_LABELS[info.item.status]}</span>
+              </span>
+            </Link>
+          </>
+        ) : (
+          <Skeleton className="h-10 w-48" />
+        )}
+      </header>
+
+      <div
+        ref={scrollRef}
+        onScroll={(event) => {
+          const box = event.currentTarget
+          stickToBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80
+        }}
+        className="min-h-0 flex-1 space-y-1.5 overflow-y-auto bg-slate-50/60 px-4 py-4"
+      >
+        {history.hasNextPage && (
+          <div className="mb-2 text-center">
+            <button onClick={() => history.fetchNextPage()} className="rounded-full bg-white px-3 py-1 text-xs text-slate-500 shadow-sm hover:text-slate-800">
+              {history.isFetchingNextPage ? 'Đang tải...' : 'Xem tin nhắn cũ hơn'}
+            </button>
+          </div>
+        )}
+        {history.isPending ? (
+          <Spinner />
+        ) : history.isError ? (
+          <ErrorBox message={errorMessage(history.error)} />
+        ) : messages.length === 0 ? (
+          <p className="py-10 text-center text-sm text-slate-400">Gửi lời chào để bắt đầu 👋</p>
+        ) : (
+          messages.map((message, index) => {
+            const mine = message.senderId === user?.id
+            const previous = messages[index - 1]
+            const grouped = previous?.senderId === message.senderId
+            return (
+              <div key={message.id} className={cn('flex', mine ? 'justify-end' : 'justify-start', !grouped && 'pt-2')}>
+                <div
+                  className={cn(
+                    'group max-w-[78%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-sm shadow-sm',
+                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-white text-slate-800 ring-1 ring-slate-100',
+                  )}
+                  title={new Date(message.createdAt).toLocaleString('vi-VN')}
+                >
+                  {message.content}
+                  <span className={cn('ml-2 inline-block translate-y-0.5 text-[10px]', mine ? 'text-white/70' : 'text-slate-400')}>{formatTime(message.createdAt)}</span>
+                </div>
+              </div>
+            )
+          })
+        )}
+      </div>
+
+      <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-100 p-3">
+        <textarea
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={onKeyDown}
+          rows={1}
+          maxLength={2000}
+          placeholder="Nhập tin nhắn..."
+          aria-label="Tin nhắn"
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+        />
+        <button
+          type="submit"
+          disabled={!draft.trim() || send.isPending}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-md shadow-brand-500/30 transition hover:brightness-110 disabled:opacity-40"
+          aria-label="Gửi"
+        >
+          <SendHorizontal size={18} />
+        </button>
+      </form>
+    </>
+  )
+}

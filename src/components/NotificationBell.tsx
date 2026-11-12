@@ -1,0 +1,110 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bell, CheckCheck } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { notificationsApi } from '../api/endpoints'
+import type { AppNotification } from '../api/types'
+import { useClickOutside } from '../hooks/useClickOutside'
+import { timeAgo } from '../lib/format'
+import { Avatar, Spinner } from './ui'
+import { cn } from '../lib/cn'
+
+/** Where a notification leads when clicked. */
+function targetOf(notification: AppNotification): string | null {
+  if (notification.exchangeRequestId) return `/exchanges/${notification.exchangeRequestId}`
+  if (notification.itemId) return `/items/${notification.itemId}`
+  return null
+}
+
+export function NotificationBell() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setOpen(false), [])
+  useClickOutside(ref, open, close)
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
+  // A slow poll is the fallback when the WebSocket is down; pushes refresh it immediately
+  const unread = useQuery({ queryKey: ['notifications-unread'], queryFn: notificationsApi.unreadCount, refetchInterval: 60_000 })
+  const list = useQuery({ queryKey: ['notifications'], queryFn: () => notificationsApi.list(), enabled: open })
+
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['notifications'] })
+    queryClient.invalidateQueries({ queryKey: ['notifications-unread'] })
+  }
+  const markAll = useMutation({ mutationFn: notificationsApi.markAllRead, onSuccess: refresh })
+
+  async function openNotification(notification: AppNotification) {
+    setOpen(false)
+    if (!notification.read) {
+      await notificationsApi.markRead(notification.id).catch(() => undefined)
+      refresh()
+    }
+    const target = targetOf(notification)
+    if (target) navigate(target)
+  }
+
+  const count = unread.data?.unread ?? 0
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((value) => !value)}
+        className="relative rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+        aria-label={`Thông báo${count ? ` (${count} chưa đọc)` : ''}`}
+      >
+        <Bell size={20} />
+        {count > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-full z-30 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] animate-pop-in overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+            <p className="font-semibold">Thông báo</p>
+            {count > 0 && (
+              <button onClick={() => markAll.mutate()} className="flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-800">
+                <CheckCheck size={14} /> Đánh dấu đã đọc
+              </button>
+            )}
+          </div>
+          <div className="max-h-96 overflow-y-auto">
+            {list.isPending ? (
+              <Spinner />
+            ) : !list.data?.content.length ? (
+              <p className="px-4 py-10 text-center text-sm text-slate-500">Bạn chưa có thông báo nào.</p>
+            ) : (
+              list.data.content.map((notification) => (
+                <button
+                  key={notification.id}
+                  onClick={() => openNotification(notification)}
+                  className={cn(
+                    'flex w-full gap-3 border-b border-slate-50 px-4 py-3 text-left transition hover:bg-slate-50',
+                    !notification.read && 'bg-brand-50/50',
+                  )}
+                >
+                  {notification.actor ? (
+                    <Avatar name={notification.actor.fullName} url={notification.actor.avatarUrl} size={36} />
+                  ) : (
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600">
+                      <Bell size={16} />
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-slate-900">{notification.title}</span>
+                    <span className="line-clamp-2 block text-xs text-slate-500">{notification.message}</span>
+                    <span className="mt-1 block text-[11px] text-slate-400">{timeAgo(notification.createdAt)}</span>
+                  </span>
+                  {!notification.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

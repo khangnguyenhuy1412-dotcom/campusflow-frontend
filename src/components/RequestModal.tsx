@@ -1,0 +1,110 @@
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { PackagePlus } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { toast } from 'sonner'
+import { assetUrl } from '../api/client'
+import { exchangesApi, usersApi } from '../api/endpoints'
+import type { ItemDetail } from '../api/types'
+import { cn } from '../lib/cn'
+import { errorMessage } from '../lib/errors'
+import { priceLabel, REQUEST_ACTION_LABELS } from '../lib/format'
+import { Button, ErrorBox, Modal, Spinner, TextArea } from './ui'
+
+const PLACEHOLDERS = {
+  SALE: 'Chào bạn, mình muốn mua món này. Mình có thể nhận vào chiều mai ở cổng trường được không?',
+  GIVEAWAY: 'Chào bạn, mình đang cần món này để học. Cảm ơn bạn nhiều nếu được nhận nhé!',
+  EXCHANGE: 'Chào bạn, mình muốn đổi bằng món bên dưới, bạn xem có hợp không nhé.',
+}
+
+/** Sends a buy / take / exchange request for a listing. */
+export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: boolean; onClose: () => void }) {
+  const navigate = useNavigate()
+  const [message, setMessage] = useState('')
+  const [offeredId, setOfferedId] = useState<number | null>(null)
+  const isExchange = item.itemType === 'EXCHANGE'
+  const myItems = useQuery({
+    queryKey: ['my-items', 'AVAILABLE', 'offer'],
+    queryFn: () => usersApi.myItems('AVAILABLE'),
+    enabled: open && isExchange,
+  })
+
+  const send = useMutation({
+    mutationFn: () => exchangesApi.create(item.id, message.trim() || null, offeredId ?? undefined),
+    onSuccess: (request) => {
+      toast.success('Đã gửi yêu cầu! Người đăng sẽ nhận được thông báo.')
+      onClose()
+      navigate(`/exchanges/${request.id}`)
+    },
+  })
+
+  return (
+    <Modal open={open} onClose={onClose} title={REQUEST_ACTION_LABELS[item.itemType]} size={isExchange ? 'lg' : 'md'}>
+      <div className="space-y-4">
+        <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-200">
+            {item.images[0] && <img src={assetUrl(item.images.find((image) => image.primary)?.thumbnailUrl ?? item.images[0].url) ?? undefined} alt="" className="h-full w-full object-cover" />}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{item.title}</p>
+            <p className="text-sm font-semibold text-brand-700">{priceLabel(item.itemType, item.price)}</p>
+          </div>
+        </div>
+
+        {isExchange && (
+          <div>
+            <p className="mb-2 text-sm font-medium text-slate-700">Chọn món bạn đưa ra để đổi</p>
+            {myItems.isPending ? (
+              <Spinner />
+            ) : !myItems.data?.content.length ? (
+              <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">
+                Bạn chưa có tin nào đang mở để đổi.
+                <Link to="/items/new" className="mt-2 flex items-center justify-center gap-1 font-medium text-brand-600">
+                  <PackagePlus size={16} /> Đăng món muốn đổi
+                </Link>
+              </div>
+            ) : (
+              <div className="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+                {myItems.data.content.map((mine) => (
+                  <button
+                    key={mine.id}
+                    type="button"
+                    onClick={() => setOfferedId(mine.id)}
+                    className={cn(
+                      'overflow-hidden rounded-xl border-2 text-left transition',
+                      offeredId === mine.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-slate-200 hover:border-slate-300',
+                    )}
+                  >
+                    <div className="aspect-[4/3] bg-slate-100">
+                      {mine.thumbnailUrl && <img src={assetUrl(mine.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
+                    </div>
+                    <p className="line-clamp-2 p-2 text-xs font-medium">{mine.title}</p>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <TextArea
+          label="Lời nhắn cho người đăng"
+          rows={4}
+          maxLength={1000}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder={PLACEHOLDERS[item.itemType]}
+        />
+        {send.isError && <ErrorBox message={errorMessage(send.error)} />}
+        <p className="text-xs text-slate-500">Khi người đăng chấp nhận, hai bạn sẽ thấy thông tin liên hệ của nhau để hẹn gặp.</p>
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>
+            Hủy
+          </Button>
+          <Button loading={send.isPending} disabled={isExchange && offeredId === null} onClick={() => send.mutate()}>
+            Gửi yêu cầu
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
