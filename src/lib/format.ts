@@ -1,0 +1,58 @@
+import type { ItemCondition, ItemStatus, ItemType } from '../api/types'
+
+const VND = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 })
+const RELATIVE = new Intl.RelativeTimeFormat('vi', { numeric: 'auto' })
+
+export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
+  GIVEAWAY: 'Cho tặng',
+  EXCHANGE: 'Trao đổi',
+  SALE: 'Bán',
+}
+
+export const CONDITION_LABELS: Record<ItemCondition, string> = {
+  NEW: 'Mới',
+  LIKE_NEW: 'Như mới',
+  USED: 'Đã qua sử dụng',
+  ACCEPTABLE: 'Còn dùng được',
+}
+
+export const STATUS_LABELS: Record<ItemStatus, string> = {
+  AVAILABLE: 'Đang mở',
+  IN_TRANSACTION: 'Đang giao dịch',
+  COMPLETED: 'Đã trao đổi',
+  HIDDEN: 'Đang ẩn',
+  REMOVED: 'Đã bị gỡ',
+  DELETED: 'Đã xóa',
+}
+
+/** "Miễn phí" for giveaways, "Trao đổi" for exchanges, the VND price for sales. */
+export function priceLabel(type: ItemType, price: number): string {
+  if (type === 'GIVEAWAY') return 'Miễn phí'
+  if (type === 'EXCHANGE') return 'Trao đổi'
+  return VND.format(price)
+}
+
+export function formatPrice(price: number): string {
+  return VND.format(price)
+}
+
+/** "3 phút trước", "hôm qua", ... */
+export function timeAgo(isoDate: string): string {
+  const seconds = Math.round((new Date(isoDate).getTime() - Date.now()) / 1000)
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['year', 31536000],
+    ['month', 2592000],
+    ['week', 604800],
+    ['day', 86400],
+    ['hour', 3600],
+    ['minute', 60],
+  ]
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return RELATIVE.format(Math.round(seconds / size), unit)
+  }
+  return 'vừa xong'
+}
+
+export function formatRating(score: number | null, count: number): string {
+  return score === null || count === 0 ? 'Chưa có đánh giá' : `${score.toFixed(1)}★ (${count})`
+}
