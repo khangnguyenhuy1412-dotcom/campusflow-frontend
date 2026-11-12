@@ -7,6 +7,7 @@ import { exchangesApi, usersApi } from '../api/endpoints'
 import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
+import { ReportButton } from '../components/ReportButton'
 import { Avatar, Button, Card, EmptyState, ErrorBox, Skeleton, Stars, Tabs, TextArea } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 import { formatDate, timeAgo } from '../lib/format'
@@ -61,6 +62,7 @@ export function ProfilePage() {
                   </p>
                   <p className="text-xs text-amber-700">{profile.data.reviewCount} đánh giá</p>
                 </div>
+                {!isMe && <ReportButton targetType="USER" targetId={profile.data.id} variant="icon" />}
                 {isMe && (
                   <Link to="/settings" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 px-4 text-sm font-medium hover:bg-slate-50">
                     <Settings size={16} /> Chỉnh sửa
@@ -171,6 +173,7 @@ function ReviewCard({ review, canReply, userId }: { review: Review; canReply: bo
             </Link>
             <Stars value={review.rating} size={14} />
             <span className="text-xs text-slate-400">{timeAgo(review.createdAt)}</span>
+            {!canReply && <ReportButton targetType="REVIEW" targetId={review.id} variant="icon" className="ml-auto" />}
           </div>
           <p className="mt-0.5 text-xs text-slate-500">Giao dịch: {review.itemTitle}</p>
           {review.comment && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{review.comment}</p>}

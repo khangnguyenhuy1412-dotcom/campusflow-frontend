@@ -6,6 +6,7 @@ import type { ItemComment, ItemDetail } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { errorMessage } from '../lib/errors'
 import { timeAgo } from '../lib/format'
+import { ReportButton } from './ReportButton'
 import { Avatar, Badge, Button, Card, ErrorBox, Spinner, TextArea } from './ui'
 
 const MAX_LENGTH = 1000
@@ -174,6 +175,7 @@ function CommentBody({ comment, item, onReply }: { comment: ItemComment; item: I
               Trả lời
             </button>
           )}
+          {user?.id !== comment.author.id && <ReportButton targetType="COMMENT" targetId={comment.id} />}
           {canDelete && (
             <button
               onClick={() => {

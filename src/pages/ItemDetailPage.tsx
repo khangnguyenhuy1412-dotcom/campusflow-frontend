@@ -25,6 +25,7 @@ import { useAuth } from '../auth/useAuth'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { CommentSection } from '../components/CommentSection'
 import { ItemCard, ItemGrid } from '../components/ItemCard'
+import { ReportButton } from '../components/ReportButton'
 import { RequestModal } from '../components/RequestModal'
 import { Avatar, Badge, Button, Card, ErrorBox, Skeleton } from '../components/ui'
 import { cn } from '../lib/cn'
@@ -286,6 +287,11 @@ function ActionPanel({ item }: { item: ItemDetail }) {
         <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-500" />
         Hẹn gặp ở nơi công cộng trong trường, kiểm tra đồ trước khi nhận và dùng mã bàn giao QR để xác nhận giao dịch.
       </p>
+      {!isOwner && (
+        <div className="flex justify-end">
+          <ReportButton targetType="ITEM" targetId={item.id} />
+        </div>
+      )}
       {!isOwner && <RequestModal item={item} open={requesting} onClose={() => setRequesting(false)} />}
     </Card>
   )

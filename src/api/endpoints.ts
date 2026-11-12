@@ -1,6 +1,9 @@
 import { api } from './client'
 import type {
+  AdminStats,
+  AdminUser,
   AppNotification,
+  AuditLog,
   AuthResponse,
   Category,
   ChatMessage,
@@ -16,10 +19,18 @@ import type {
   ItemSearchParams,
   ItemStatus,
   ItemSummary,
+  ModerationAction,
   Page,
   PublicProfile,
+  ReportDetail,
+  ReportReason,
+  ReportStatus,
+  ReportTargetType,
   Review,
+  SupportMessage,
+  SupportTicket,
   University,
+  WantedImage,
   WantedPost,
   WantedPostInput,
 } from './types'
@@ -135,6 +146,10 @@ export const wantedApi = {
     api<WantedPost>(`/api/wanted-posts/${id}/close`, { method: 'POST', body: { fulfilled } }),
   matches: (id: number) => api<ItemSummary[]>(`/api/wanted-posts/${id}/matches`),
   mine: (page = 0) => api<Page<WantedPost>>('/api/users/me/wanted-posts', { query: { page, size: 20 } }),
+  uploadImages: (id: number, files: File[]) =>
+    api<WantedImage[]>(`/api/wanted-posts/${id}/images`, { method: 'POST', formData: imagesForm(files) }),
+  deleteImage: (id: number, imageId: number) =>
+    api<WantedImage[]>(`/api/wanted-posts/${id}/images/${imageId}`, { method: 'DELETE' }),
 }
 
 export const chatApi = {
@@ -155,4 +170,62 @@ export const notificationsApi = {
   unreadCount: () => api<{ unread: number }>('/api/notifications/unread-count'),
   markRead: (id: number) => api<void>(`/api/notifications/${id}/read`, { method: 'POST' }),
   markAllRead: () => api<{ unread: number }>('/api/notifications/read-all', { method: 'POST' }),
+}
+
+export const reportsApi = {
+  create: (targetType: ReportTargetType, targetId: number, reason: ReportReason, details: string | null) =>
+    api<{ id: number }>('/api/reports', { method: 'POST', body: { targetType, targetId, reason, details } }),
+}
+
+/** The ticket API is the same for students and staff, only the base path differs. */
+function ticketApi(base: string) {
+  return {
+    list: (status: 'OPEN' | 'CLOSED' | undefined, page = 0) =>
+      api<Page<SupportTicket>>(base, { query: { status, page, size: 20 } }),
+    get: (id: number) => api<SupportTicket>(`${base}/${id}`),
+    messages: (id: number, before?: number) =>
+      api<SupportMessage[]>(`${base}/${id}/messages`, { query: { before, size: 50 } }),
+    send: (id: number, content: string) =>
+      api<SupportMessage>(`${base}/${id}/messages`, { method: 'POST', body: { content } }),
+    markRead: (id: number) => api<void>(`${base}/${id}/read`, { method: 'POST' }),
+    close: (id: number) => api<SupportTicket>(`${base}/${id}/close`, { method: 'POST' }),
+  }
+}
+
+export const supportApi = {
+  ...ticketApi('/api/support/tickets'),
+  open: (subject: string, message: string, relatedReportId?: number) =>
+    api<SupportTicket>('/api/support/tickets', { method: 'POST', body: { subject, message, relatedReportId: relatedReportId ?? null } }),
+}
+
+export const staffSupportApi = {
+  ...ticketApi('/api/moderation/support-tickets'),
+  open: (userId: number, subject: string, message: string, relatedReportId?: number) =>
+    api<SupportTicket>('/api/moderation/support-tickets', {
+      method: 'POST',
+      body: { userId, subject, message, relatedReportId: relatedReportId ?? null },
+    }),
+}
+
+export const moderationApi = {
+  reports: (status: ReportStatus | undefined, page = 0) =>
+    api<Page<ReportDetail>>('/api/moderation/reports', { query: { status, page, size: 15 } }),
+  resolve: (id: number, action: ModerationAction, note: string | null) =>
+    api<ReportDetail>(`/api/moderation/reports/${id}/resolve`, { method: 'POST', body: { action, note } }),
+  dismiss: (id: number, note: string | null) =>
+    api<ReportDetail>(`/api/moderation/reports/${id}/dismiss`, { method: 'POST', body: { note } }),
+  restoreItem: (id: number) => api<void>(`/api/moderation/items/${id}/restore`, { method: 'POST' }),
+  restoreReview: (id: number) => api<void>(`/api/moderation/reviews/${id}/restore`, { method: 'POST' }),
+  restoreComment: (id: number) => api<void>(`/api/moderation/comments/${id}/restore`, { method: 'POST' }),
+}
+
+export const adminApi = {
+  stats: () => api<AdminStats>('/api/admin/stats'),
+  users: (query: string | undefined, status: 'ACTIVE' | 'BANNED' | undefined, page = 0) =>
+    api<Page<AdminUser>>('/api/admin/users', { query: { query, status, page, size: 20 } }),
+  ban: (id: number, note: string) => api<void>(`/api/admin/users/${id}/ban`, { method: 'POST', body: { note } }),
+  unban: (id: number) => api<void>(`/api/admin/users/${id}/unban`, { method: 'POST' }),
+  setModerator: (id: number, moderator: boolean) =>
+    api<AdminUser>(`/api/admin/users/${id}/moderator`, { method: 'PUT', body: { moderator } }),
+  auditLogs: (page = 0) => api<Page<AuditLog>>('/api/admin/audit-logs', { query: { page, size: 30 } }),
 }

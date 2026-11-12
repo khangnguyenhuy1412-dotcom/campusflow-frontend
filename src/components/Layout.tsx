@@ -93,9 +93,9 @@ export function Layout() {
             {status === 'authenticated' && user ? (
               <>
                 {isStaff && (
-                  <span title="Bạn có quyền quản trị" className="hidden rounded-lg bg-amber-50 p-2 text-amber-600 md:block">
+                  <Link to="/admin" title="Trang quản trị" className="hidden rounded-xl bg-amber-50 p-2 text-amber-600 transition hover:bg-amber-100 md:block">
                     <ShieldAlert size={18} />
-                  </span>
+                  </Link>
                 )}
                 <ChatLink />
                 <NotificationBell />

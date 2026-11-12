@@ -9,7 +9,9 @@ import { z } from 'zod'
 import { catalogApi, wantedApi } from '../api/endpoints'
 import type { WantedPost } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { assetUrl } from '../api/client'
 import { CategoryIcon } from '../components/CategoryIcon'
+import { ImagePicker, type PendingImage } from '../components/ImagePicker'
 import { ItemCard, ItemGrid } from '../components/ItemCard'
 import { Pagination } from '../components/Pagination'
 import { Avatar, Badge, Button, Card, EmptyState, ErrorBox, Field, Modal, Select, Skeleton, Spinner, Tabs, TextArea } from '../components/ui'
@@ -167,7 +169,7 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
   return (
     <Card className={cn('flex flex-col gap-3 transition hover:shadow-md', showMatches && 'md:col-span-2 xl:col-span-3')}>
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Avatar name={post.user.fullName} url={post.user.avatarUrl} size={40} />
           <div className="min-w-0">
             <Link to={`/users/${post.user.id}`} className="block truncate text-sm font-semibold hover:underline">
@@ -188,6 +190,21 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
         <h3 className="font-semibold text-slate-900">{post.title}</h3>
         {post.description && <p className="mt-1 line-clamp-3 text-sm text-slate-600">{post.description}</p>}
       </div>
+      {post.images.length > 0 && (
+        <div className="flex gap-2">
+          {post.images.map((image) => (
+            <a
+              key={image.id}
+              href={assetUrl(image.url) ?? undefined}
+              target="_blank"
+              rel="noreferrer"
+              className="h-20 w-20 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 transition hover:opacity-90"
+            >
+              <img src={assetUrl(image.thumbnailUrl ?? image.url) ?? undefined} alt="Ảnh minh họa món cần tìm" className="h-full w-full object-cover" loading="lazy" />
+            </a>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap gap-1.5">
         {keywords.map((word) => (
           <Link key={word} to={`/?keyword=${encodeURIComponent(word)}`} className="rounded-lg bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 hover:bg-brand-100">
@@ -251,6 +268,7 @@ function WantedFormModal({ open, onClose }: { open: boolean; onClose: () => void
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const categories = useQuery({ queryKey: ['categories'], queryFn: catalogApi.categories, staleTime: Infinity })
+  const [photos, setPhotos] = useState<PendingImage[]>([])
   const {
     register,
     handleSubmit,
@@ -263,7 +281,7 @@ function WantedFormModal({ open, onClose }: { open: boolean; onClose: () => void
 
   async function onSubmit(values: WantedValues) {
     try {
-      await wantedApi.create({
+      const created = await wantedApi.create({
         title: values.title,
         keywords: values.keywords,
         description: values.description || null,
@@ -271,8 +289,13 @@ function WantedFormModal({ open, onClose }: { open: boolean; onClose: () => void
         maxPrice: values.maxPrice ? Number(values.maxPrice) : null,
         sameUniversityOnly: values.sameUniversityOnly,
       })
+      if (photos.length) {
+        // The post is saved already; a failed upload only loses the photos
+        await wantedApi.uploadImages(created.id, photos.map((photo) => photo.file)).catch((error) => toast.error(`Không tải được ảnh: ${errorMessage(error)}`))
+      }
       toast.success('Đã đăng! Bạn sẽ được báo khi có món phù hợp.')
       reset()
+      setPhotos([])
       onClose()
       await queryClient.invalidateQueries({ queryKey: ['wanted'] })
       navigate('/wanted?mine=1')
@@ -304,6 +327,17 @@ function WantedFormModal({ open, onClose }: { open: boolean; onClose: () => void
           <Field label="Giá tối đa (đồng)" type="number" min={0} step={10000} placeholder="Không giới hạn" error={errors.maxPrice?.message} {...register('maxPrice')} />
         </div>
         <TextArea label="Mô tả thêm" rows={3} placeholder="Phiên bản, tình trạng mong muốn, thời gian cần..." error={errors.description?.message} {...register('description')} />
+        <div>
+          <p className="mb-2 text-sm font-medium text-slate-700">Ảnh minh họa (không bắt buộc)</p>
+          <ImagePicker
+            existing={[]}
+            pending={photos}
+            max={3}
+            hint="Tối đa 3 ảnh, vd: bìa giáo trình, mẫu đồ bạn cần. Hỗ trợ cả ảnh HEIC từ iPhone."
+            onAdd={(added) => setPhotos((current) => [...current, ...added])}
+            onRemovePending={(key) => setPhotos((current) => current.filter((photo) => photo.key !== key))}
+          />
+        </div>
         <label className="flex cursor-pointer items-center gap-2.5 text-sm text-slate-700">
           <input type="checkbox" className="h-4 w-4 accent-brand-600" {...register('sameUniversityOnly')} />
           Chỉ báo các món từ bạn cùng trường

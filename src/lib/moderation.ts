@@ -1,0 +1,68 @@
+import type { ModerationAction, ReportReason, ReportStatus, ReportTargetType } from '../api/types'
+
+export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
+  SCAM: 'Lừa đảo',
+  PROHIBITED_ITEM: 'Hàng cấm',
+  INAPPROPRIATE: 'Nội dung không phù hợp',
+  SPAM: 'Spam / quảng cáo',
+  HARASSMENT: 'Quấy rối',
+  OTHER: 'Lý do khác',
+}
+
+export const REPORT_TARGET_LABELS: Record<ReportTargetType, string> = {
+  ITEM: 'Tin đăng',
+  USER: 'Người dùng',
+  REVIEW: 'Đánh giá',
+  COMMENT: 'Bình luận',
+}
+
+export const REPORT_STATUS_LABELS: Record<ReportStatus, string> = {
+  OPEN: 'Chờ xử lý',
+  RESOLVED: 'Đã xử lý',
+  DISMISSED: 'Đã bỏ qua',
+}
+
+export const MODERATION_ACTION_LABELS: Record<ModerationAction, string> = {
+  NONE: 'Không cần xử lý thêm',
+  REMOVE_ITEM: 'Gỡ tin đăng',
+  BAN_USER: 'Khóa tài khoản',
+  HIDE_REVIEW: 'Ẩn đánh giá',
+  HIDE_COMMENT: 'Ẩn bình luận',
+}
+
+/** Which actions make sense for each kind of report (the backend enforces the same rule). */
+export const ACTIONS_FOR_TARGET: Record<ReportTargetType, ModerationAction[]> = {
+  ITEM: ['REMOVE_ITEM', 'BAN_USER', 'NONE'],
+  USER: ['BAN_USER', 'NONE'],
+  REVIEW: ['HIDE_REVIEW', 'BAN_USER', 'NONE'],
+  COMMENT: ['HIDE_COMMENT', 'BAN_USER', 'NONE'],
+}
+
+export const AUDIT_ACTION_LABELS: Record<string, string> = {
+  REPORT_RESOLVED: 'Xử lý báo cáo',
+  REPORT_DISMISSED: 'Bỏ qua báo cáo',
+  ITEM_REMOVED: 'Gỡ tin đăng',
+  ITEM_RESTORED: 'Khôi phục tin',
+  REVIEW_HIDDEN: 'Ẩn đánh giá',
+  REVIEW_RESTORED: 'Khôi phục đánh giá',
+  COMMENT_HIDDEN: 'Ẩn bình luận',
+  COMMENT_RESTORED: 'Khôi phục bình luận',
+  USER_BANNED: 'Khóa tài khoản',
+  USER_UNBANNED: 'Mở khóa tài khoản',
+  MODERATOR_GRANTED: 'Cấp quyền kiểm duyệt',
+  MODERATOR_REVOKED: 'Thu hồi quyền kiểm duyệt',
+  CATEGORY_CREATED: 'Tạo danh mục',
+  CATEGORY_UPDATED: 'Sửa danh mục',
+  CATEGORY_DELETED: 'Xóa danh mục',
+  UNIVERSITY_CREATED: 'Thêm trường',
+  UNIVERSITY_UPDATED: 'Sửa trường',
+  UNIVERSITY_DELETED: 'Xóa trường',
+}
+
+export function isStaff(roles: string[] | undefined): boolean {
+  return Boolean(roles?.some((role) => role === 'ROLE_ADMIN' || role === 'ROLE_MODERATOR'))
+}
+
+export function isAdmin(roles: string[] | undefined): boolean {
+  return Boolean(roles?.includes('ROLE_ADMIN'))
+}
