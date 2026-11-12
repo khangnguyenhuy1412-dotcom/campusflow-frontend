@@ -1,0 +1,191 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import { Camera, Loader2 } from 'lucide-react'
+import { useRef } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import { usersApi } from '../api/endpoints'
+import type { CurrentUser } from '../api/types'
+import { useAuth } from '../auth/useAuth'
+import { Avatar, Button, Card, Field, PageHeader } from '../components/ui'
+import { errorMessage } from '../lib/errors'
+import { IMAGE_ACCEPT, prepareImage } from '../lib/images'
+import { passwordSchema } from '../lib/schemas'
+
+export function SettingsPage() {
+  const { user } = useAuth()
+  if (!user) return null
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageHeader title="Cài đặt tài khoản" subtitle={user.email} />
+      <ProfileSection user={user} />
+      <PasswordSection />
+      <NotificationSection user={user} />
+    </div>
+  )
+}
+
+const profileSchema = z.object({
+  fullName: z.string().trim().min(1, 'Vui lòng nhập họ tên').max(100, 'Họ tên quá dài'),
+  studentId: z.string().trim().max(20, 'Tối đa 20 ký tự').regex(/^[A-Za-z0-9]*$/, 'Chỉ gồm chữ và số'),
+  phoneNumber: z.string().trim().regex(/^((0|\+84)\d{9})?$/, 'Số điện thoại Việt Nam không hợp lệ'),
+})
+type ProfileValues = z.infer<typeof profileSchema>
+
+function ProfileSection({ user }: { user: CurrentUser }) {
+  const { reloadUser } = useAuth()
+  const fileRef = useRef<HTMLInputElement>(null)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting, isDirty },
+    reset,
+  } = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: { fullName: user.fullName, studentId: user.studentId ?? '', phoneNumber: user.phoneNumber ?? '' },
+  })
+
+  const avatar = useMutation({
+    mutationFn: async (file: File) => usersApi.uploadAvatar(await prepareImage(file)),
+    onSuccess: async () => {
+      await reloadUser()
+      toast.success('Đã cập nhật ảnh đại diện')
+    },
+    onError: (error) => toast.error(error instanceof Error && !('status' in error) ? error.message : errorMessage(error)),
+  })
+
+  async function onSubmit(values: ProfileValues) {
+    try {
+      await usersApi.updateMe({ fullName: values.fullName, studentId: values.studentId || null, phoneNumber: values.phoneNumber || null })
+      await reloadUser()
+      reset(values)
+      toast.success('Đã lưu thông tin')
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
+  }
+
+  return (
+    <Card className="p-6">
+      <h2 className="mb-5 font-semibold">Hồ sơ</h2>
+      <div className="mb-6 flex items-center gap-5">
+        <div className="relative">
+          <Avatar name={user.fullName} url={user.avatarUrl} size={88} />
+          {avatar.isPending && (
+            <span className="absolute inset-0 flex items-center justify-center rounded-full bg-white/70">
+              <Loader2 className="animate-spin text-brand-600" />
+            </span>
+          )}
+          <button
+            onClick={() => fileRef.current?.click()}
+            className="absolute -bottom-1 -right-1 rounded-full bg-brand-gradient p-2 text-white shadow-md ring-4 ring-white"
+            aria-label="Đổi ảnh đại diện"
+          >
+            <Camera size={16} />
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept={IMAGE_ACCEPT}
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              if (file) avatar.mutate(file)
+              event.target.value = ''
+            }}
+          />
+        </div>
+        <div className="text-sm text-slate-500">
+          <p className="font-medium text-slate-800">{user.university ?? 'Chưa nhận diện được trường'}</p>
+          <p>Ảnh vuông, rõ mặt giúp bạn được tin tưởng hơn.</p>
+        </div>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2" noValidate>
+        <div className="sm:col-span-2">
+          <Field label="Họ và tên" error={errors.fullName?.message} {...register('fullName')} />
+        </div>
+        <Field label="Mã sinh viên" error={errors.studentId?.message} {...register('studentId')} />
+        <Field
+          label="Số điện thoại"
+          type="tel"
+          placeholder="0912345678"
+          hint="Chỉ chia sẻ khi bạn chấp nhận một giao dịch"
+          error={errors.phoneNumber?.message}
+          {...register('phoneNumber')}
+        />
+        <div className="flex justify-end sm:col-span-2">
+          <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
+            Lưu thay đổi
+          </Button>
+        </div>
+      </form>
+    </Card>
+  )
+}
+
+const passwordFormSchema = z
+  .object({ currentPassword: z.string().min(1, 'Nhập mật khẩu hiện tại'), newPassword: passwordSchema, confirmPassword: z.string() })
+  .refine((values) => values.newPassword === values.confirmPassword, { path: ['confirmPassword'], message: 'Mật khẩu nhập lại không khớp' })
+type PasswordValues = z.infer<typeof passwordFormSchema>
+
+function PasswordSection() {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<PasswordValues>({ resolver: zodResolver(passwordFormSchema) })
+
+  async function onSubmit(values: PasswordValues) {
+    try {
+      await usersApi.changePassword(values.currentPassword, values.newPassword)
+      reset({ currentPassword: '', newPassword: '', confirmPassword: '' })
+      toast.success('Đã đổi mật khẩu. Các thiết bị khác sẽ phải đăng nhập lại.')
+    } catch (error) {
+      toast.error(errorMessage(error))
+    }
+  }
+
+  return (
+    <Card className="p-6">
+      <h2 className="mb-5 font-semibold">Đổi mật khẩu</h2>
+      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-3" noValidate>
+        <Field label="Mật khẩu hiện tại" type="password" autoComplete="current-password" error={errors.currentPassword?.message} {...register('currentPassword')} />
+        <Field label="Mật khẩu mới" type="password" autoComplete="new-password" error={errors.newPassword?.message} {...register('newPassword')} />
+        <Field label="Nhập lại" type="password" autoComplete="new-password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
+        <div className="flex justify-end sm:col-span-3">
+          <Button type="submit" variant="secondary" loading={isSubmitting}>
+            Đổi mật khẩu
+          </Button>
+        </div>
+      </form>
+    </Card>
+  )
+}
+
+function NotificationSection({ user }: { user: CurrentUser }) {
+  const { reloadUser } = useAuth()
+  const toggle = useMutation({
+    mutationFn: () => usersApi.notificationSettings(!user.emailNotifications),
+    onSuccess: () => reloadUser(),
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+  return (
+    <Card className="flex items-center justify-between gap-4 p-6">
+      <div>
+        <h2 className="font-semibold">Email thông báo</h2>
+        <p className="text-sm text-slate-500">Nhận email khi có yêu cầu mới, được chấp nhận hoặc có món khớp tin tìm đồ.</p>
+      </div>
+      <button
+        role="switch"
+        aria-checked={user.emailNotifications}
+        onClick={() => toggle.mutate()}
+        disabled={toggle.isPending}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition ${user.emailNotifications ? 'bg-brand-600' : 'bg-slate-300'}`}
+      >
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${user.emailNotifications ? 'left-6' : 'left-1'}`} />
+      </button>
+    </Card>
+  )
+}

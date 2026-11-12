@@ -1,13 +1,51 @@
-import { useState, type FormEvent } from 'react'
-import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { Compass, MessageCircle, Plus, Search, ShieldAlert, Sparkles, UserRound } from 'lucide-react'
+import { Suspense, useState, type FormEvent } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { chatApi } from '../api/endpoints'
 import { useAuth } from '../auth/useAuth'
-import { Avatar } from './ui'
+import { NotificationBell } from './NotificationBell'
+import { UserMenu } from './UserMenu'
+import { cn } from '../lib/cn'
+import { Spinner } from './ui'
+
+export function Logo() {
+  return (
+    <Link to="/" className="flex shrink-0 items-center gap-2">
+      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-md shadow-brand-500/30">
+        <Sparkles size={18} />
+      </span>
+      <span className="hidden text-lg font-bold tracking-tight text-slate-900 sm:block">
+        Campus<span className="text-gradient">Flow</span>
+      </span>
+    </Link>
+  )
+}
+
+function ChatLink() {
+  const unread = useQuery({ queryKey: ['chat-unread'], queryFn: chatApi.unreadCount, refetchInterval: 60_000 })
+  const count = unread.data?.unread ?? 0
+  return (
+    <Link to="/chat" className="relative rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900" aria-label="Tin nhắn">
+      <MessageCircle size={20} />
+      {count > 0 && (
+        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+    </Link>
+  )
+}
+
+const NAV_LINK = ({ isActive }: { isActive: boolean }) =>
+  cn('rounded-lg px-3 py-2 text-sm font-medium transition', isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900')
 
 export function Layout() {
-  const { user, status, logout } = useAuth()
+  const { user, status } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
   const [params] = useSearchParams()
-  const urlKeyword = params.get('keyword') ?? ''
+  const urlKeyword = location.pathname === '/' ? (params.get('keyword') ?? '') : ''
   const [keyword, setKeyword] = useState(urlKeyword)
   const [syncedKeyword, setSyncedKeyword] = useState(urlKeyword)
   // Keep the box in sync when the URL changes elsewhere (back button, "clear filters")
@@ -21,68 +59,121 @@ export function Layout() {
     navigate(keyword.trim() ? `/?keyword=${encodeURIComponent(keyword.trim())}` : '/')
   }
 
+  const isStaff = user?.roles.some((role) => role === 'ROLE_ADMIN' || role === 'ROLE_MODERATOR')
+
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="shrink-0 text-xl font-bold text-brand-700">
-            CampusFlow
-          </Link>
-          <form onSubmit={search} className="flex-1" role="search">
+      <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-5">
+          <Logo />
+          <nav className="hidden items-center gap-1 lg:flex">
+            <NavLink to="/" end className={NAV_LINK}>
+              Khám phá
+            </NavLink>
+            <NavLink to="/wanted" className={NAV_LINK}>
+              Tìm đồ
+            </NavLink>
+            {status === 'authenticated' && (
+              <NavLink to="/exchanges" className={NAV_LINK}>
+                Giao dịch
+              </NavLink>
+            )}
+          </nav>
+          <form onSubmit={search} className="relative flex-1" role="search">
+            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
-              placeholder="Tìm giáo trình, quạt, máy tính..."
+              placeholder="Tìm giáo trình, laptop, xe đạp..."
               aria-label="Tìm kiếm"
-              className="w-full rounded-full border border-slate-300 bg-slate-50 px-4 py-2 text-sm outline-none focus:border-brand-500 focus:bg-white"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
             />
           </form>
-          <nav className="flex shrink-0 items-center gap-2 text-sm">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {status === 'authenticated' && user ? (
               <>
-                <span className="hidden items-center gap-2 sm:flex">
-                  <Avatar name={user.fullName} url={user.avatarUrl} size={32} />
-                  <span className="max-w-32 truncate font-medium">{user.fullName}</span>
-                </span>
-                <button
-                  onClick={async () => {
-                    await logout()
-                    navigate('/')
-                  }}
-                  className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100"
+                {isStaff && (
+                  <span title="Bạn có quyền quản trị" className="hidden rounded-lg bg-amber-50 p-2 text-amber-600 md:block">
+                    <ShieldAlert size={18} />
+                  </span>
+                )}
+                <ChatLink />
+                <NotificationBell />
+                <Link
+                  to="/items/new"
+                  className="hidden h-10 items-center gap-1.5 rounded-xl bg-brand-gradient px-4 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:brightness-110 md:inline-flex"
                 >
-                  Đăng xuất
-                </button>
+                  <Plus size={18} /> Đăng tin
+                </Link>
+                <UserMenu user={user} />
               </>
             ) : status === 'anonymous' ? (
               <>
-                <NavLink to="/login" className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">
+                <Link to="/login" className="rounded-xl px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
                   Đăng nhập
-                </NavLink>
-                <NavLink to="/register" className="rounded-lg bg-brand-600 px-3 py-2 font-medium text-white hover:bg-brand-700">
+                </Link>
+                <Link
+                  to="/register"
+                  className="hidden rounded-xl bg-brand-gradient px-4 py-2 text-sm font-semibold text-white shadow-md shadow-brand-500/25 hover:brightness-110 sm:block"
+                >
                   Đăng ký
-                </NavLink>
+                </Link>
               </>
             ) : null}
-          </nav>
+          </div>
         </div>
         {user && !user.verified && (
-          <div className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-800">
-            Xác thực email sinh viên để đăng tin, bình luận và trao đổi.{' '}
-            <Link to="/verify-email" className="font-medium underline">
+          <div className="border-t border-amber-100 bg-amber-50/90 px-4 py-2 text-center text-sm text-amber-800">
+            Xác thực email sinh viên để đăng tin, bình luận và giao dịch.{' '}
+            <Link to="/verify-email" className="font-semibold underline underline-offset-2">
               Xác thực ngay
             </Link>
           </div>
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-        <Outlet />
+      <main className="mx-auto w-full max-w-7xl flex-1 animate-fade-in px-4 pb-24 pt-6 lg:pb-12">
+        <Suspense fallback={<Spinner />}>
+          <Outlet />
+        </Suspense>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-500">
-        CampusFlow — trao đổi và thanh lý đồ dùng cho sinh viên
+      <footer className="hidden border-t border-slate-200/70 bg-white/60 lg:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-6 text-sm text-slate-500">
+          <Logo />
+          <p>Cho tặng · Trao đổi · Thanh lý — dành riêng cho sinh viên</p>
+        </div>
       </footer>
+
+      <MobileNav />
     </div>
+  )
+}
+
+/** Bottom tab bar on phones, where most students will use the app. */
+function MobileNav() {
+  const { status, user } = useAuth()
+  const tab = ({ isActive }: { isActive: boolean }) =>
+    cn('flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium', isActive ? 'text-brand-600' : 'text-slate-500')
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-slate-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <NavLink to="/" end className={tab}>
+        <Compass size={22} /> Khám phá
+      </NavLink>
+      <NavLink to="/wanted" className={tab}>
+        <Search size={22} /> Tìm đồ
+      </NavLink>
+      <Link to={status === 'authenticated' ? '/items/new' : '/login'} className="-mt-6 flex flex-1 justify-center" aria-label="Đăng tin">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-brand-500/40">
+          <Plus size={26} />
+        </span>
+      </Link>
+      <NavLink to="/chat" className={tab}>
+        <MessageCircle size={22} /> Tin nhắn
+      </NavLink>
+      <NavLink to={user ? `/users/${user.id}` : '/login'} className={tab}>
+        <UserRound size={22} /> Tôi
+      </NavLink>
+    </nav>
   )
 }

@@ -1,4 +1,4 @@
-import type { ItemCondition, ItemStatus, ItemType } from '../api/types'
+import type { ExchangeStatus, ItemCondition, ItemStatus, ItemType } from '../api/types'
 
 const VND = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 })
 const RELATIVE = new Intl.RelativeTimeFormat('vi', { numeric: 'auto' })
@@ -55,4 +55,27 @@ export function timeAgo(isoDate: string): string {
 
 export function formatRating(score: number | null, count: number): string {
   return score === null || count === 0 ? 'Chưa có đánh giá' : `${score.toFixed(1)}★ (${count})`
+}
+
+export const EXCHANGE_STATUS_LABELS: Record<ExchangeStatus, string> = {
+  PENDING: 'Chờ phản hồi',
+  ACCEPTED: 'Đã chấp nhận',
+  REJECTED: 'Bị từ chối',
+  CANCELLED: 'Đã hủy',
+  COMPLETED: 'Hoàn tất',
+}
+
+/** The call-to-action wording depends on what the listing offers. */
+export const REQUEST_ACTION_LABELS: Record<ItemType, string> = {
+  SALE: 'Gửi yêu cầu mua',
+  GIVEAWAY: 'Xin nhận món này',
+  EXCHANGE: 'Đề nghị trao đổi',
+}
+
+export function formatDate(isoDate: string): string {
+  return new Date(isoDate).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
+export function formatTime(isoDate: string): string {
+  return new Date(isoDate).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 }

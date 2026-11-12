@@ -125,3 +125,120 @@ export interface ItemSearchParams {
   page?: number
   size?: number
 }
+
+export interface ItemInput {
+  categoryId: number
+  title: string
+  description: string
+  itemType: ItemType
+  price: number | null
+  exchangePreference: string | null
+  condition: ItemCondition
+  location: string | null
+}
+
+export interface PublicProfile {
+  id: number
+  fullName: string
+  avatarUrl: string | null
+  university: string | null
+  reputationScore: number | null
+  reviewCount: number
+  verified: boolean
+  joinedAt: string
+}
+
+export type ExchangeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED'
+
+export interface ExchangeRequest {
+  id: number
+  status: ExchangeStatus
+  message: string | null
+  item: ItemSummary
+  offeredItem: ItemSummary | null
+  requester: UserSummary
+  owner: UserSummary
+  /** Only shared once the request is accepted. */
+  counterpartContact: { fullName: string; email: string; phoneNumber: string | null } | null
+  handoverVerified: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface HandoverCode {
+  code: string
+  qrPayload: string
+  /** PNG data URL. */
+  qrImage: string
+  expiresAt: string
+}
+
+export interface Review {
+  id: number
+  rating: number
+  comment: string | null
+  reviewer: UserSummary
+  exchangeRequestId: number
+  itemTitle: string
+  reply: string | null
+  repliedAt: string | null
+  createdAt: string
+}
+
+export type WantedStatus = 'ACTIVE' | 'FULFILLED' | 'CLOSED'
+
+export interface WantedPost {
+  id: number
+  title: string
+  keywords: string
+  description: string | null
+  category: Category | null
+  maxPrice: number | null
+  sameUniversityOnly: boolean
+  status: WantedStatus
+  expiresAt: string
+  user: UserSummary
+  createdAt: string
+}
+
+export interface WantedPostInput {
+  title: string
+  keywords: string
+  description: string | null
+  categoryId: number | null
+  maxPrice: number | null
+  sameUniversityOnly: boolean
+}
+
+export interface Conversation {
+  id: number
+  item: { id: number; title: string; thumbnailUrl: string | null; status: ItemStatus }
+  counterpart: UserSummary
+  /** True when the viewer started the chat (is interested in the item). */
+  buyer: boolean
+  lastMessagePreview: string | null
+  lastMessageAt: string | null
+  unreadCount: number
+  createdAt: string
+}
+
+export interface ChatMessage {
+  id: number
+  conversationId: number
+  senderId: number
+  content: string
+  createdAt: string
+}
+
+export interface AppNotification {
+  id: number
+  type: string
+  title: string
+  message: string
+  actor: UserSummary | null
+  itemId: number | null
+  exchangeRequestId: number | null
+  supportTicketId: number | null
+  read: boolean
+  createdAt: string
+}

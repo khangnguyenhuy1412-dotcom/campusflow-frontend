@@ -1,14 +1,35 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Eye,
+  EyeOff,
+  ImageOff,
+  MapPin,
+  MessageCircle,
+  Pencil,
+  Share2,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Trash2,
+} from 'lucide-react'
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
-import { itemsApi } from '../api/endpoints'
+import { chatApi, itemsApi } from '../api/endpoints'
 import type { ItemDetail } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { CategoryIcon } from '../components/CategoryIcon'
 import { CommentSection } from '../components/CommentSection'
-import { Avatar, Badge, Card, ErrorBox, Spinner } from '../components/ui'
+import { ItemCard, ItemGrid } from '../components/ItemCard'
+import { RequestModal } from '../components/RequestModal'
+import { Avatar, Badge, Button, Card, ErrorBox, Skeleton } from '../components/ui'
+import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
-import { CONDITION_LABELS, formatRating, ITEM_TYPE_LABELS, priceLabel, STATUS_LABELS, timeAgo } from '../lib/format'
+import { CONDITION_LABELS, formatDate, ITEM_TYPE_LABELS, priceLabel, REQUEST_ACTION_LABELS, STATUS_LABELS, timeAgo } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ItemDetailPage() {
@@ -17,52 +38,117 @@ export function ItemDetailPage() {
   const item = useQuery({ queryKey: ['item', id], queryFn: () => itemsApi.get(id), enabled: valid })
 
   if (!valid) return <NotFoundPage />
-  if (item.isPending) return <Spinner />
+  if (item.isPending) return <DetailSkeleton />
   if (item.isError) return <ErrorBox message={errorMessage(item.error)} />
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <Gallery key={item.data.id} item={item.data} />
-        <ItemInfo item={item.data} />
+    <div className="space-y-8">
+      <nav className="flex items-center gap-1.5 text-sm text-slate-500">
+        <Link to="/" className="hover:text-slate-800">
+          Trang chủ
+        </Link>
+        <ChevronRight size={14} />
+        <Link to={`/?categoryId=${item.data.category.id}`} className="flex items-center gap-1 hover:text-slate-800">
+          <CategoryIcon name={item.data.category.iconUrl} size={14} />
+          {item.data.category.name}
+        </Link>
+      </nav>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
+        <div className="space-y-6">
+          <Gallery key={item.data.id} item={item.data} />
+          <Card>
+            <h2 className="mb-3 text-lg font-semibold">Mô tả chi tiết</h2>
+            <p className="whitespace-pre-line text-[15px] leading-relaxed text-slate-700">{item.data.description}</p>
+            <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm sm:grid-cols-3">
+              <Spec label="Tình trạng" value={CONDITION_LABELS[item.data.condition]} />
+              <Spec label="Danh mục" value={item.data.category.name} />
+              <Spec label="Ngày đăng" value={formatDate(item.data.createdAt)} />
+            </dl>
+            {item.data.exchangePreference && (
+              <div className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-100">
+                <span className="font-semibold">Muốn đổi lấy: </span>
+                {item.data.exchangePreference}
+              </div>
+            )}
+          </Card>
+        </div>
+        <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <ActionPanel item={item.data} />
+          <SellerCard item={item.data} />
+        </div>
       </div>
-      <Card>
-        <h2 className="mb-2 font-semibold">Mô tả</h2>
-        <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">{item.data.description}</p>
-        {item.data.exchangePreference && (
-          <p className="mt-4 text-sm">
-            <span className="font-medium">Muốn đổi lấy: </span>
-            {item.data.exchangePreference}
-          </p>
-        )}
-      </Card>
-      <CommentSection item={item.data} />
+
+      <div className="lg:max-w-[57%]">
+        <CommentSection item={item.data} />
+      </div>
+      <SimilarItems item={item.data} />
+    </div>
+  )
+}
+
+function Spec({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-slate-400">{label}</dt>
+      <dd className="font-medium text-slate-700">{value}</dd>
     </div>
   )
 }
 
 function Gallery({ item }: { item: ItemDetail }) {
-  const images = [...item.images].sort((a, b) => a.sortOrder - b.sortOrder)
+  const images = [...item.images].sort((a, b) => Number(b.primary) - Number(a.primary) || a.sortOrder - b.sortOrder)
   const [selected, setSelected] = useState(0)
   const current = images[selected]
+  const go = (step: number) => setSelected((index) => (index + step + images.length) % images.length)
 
   return (
     <div className="space-y-3">
-      <div className="aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+      <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
         {current ? (
-          <img src={assetUrl(current.url) ?? undefined} alt={item.title} className="h-full w-full object-contain" />
+          <>
+            <img src={assetUrl(current.url) ?? undefined} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-2xl" />
+            <img src={assetUrl(current.url) ?? undefined} alt={item.title} className="relative h-full w-full object-contain" />
+          </>
         ) : (
-          <div className="flex h-full items-center justify-center text-slate-400">Chưa có ảnh</div>
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-300">
+            <ImageOff size={40} />
+            Chưa có ảnh
+          </div>
+        )}
+        {images.length > 1 && (
+          <>
+            <button
+              onClick={() => go(-1)}
+              aria-label="Ảnh trước"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              onClick={() => go(1)}
+              aria-label="Ảnh sau"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
+            >
+              <ChevronRight size={20} />
+            </button>
+            <span className="absolute bottom-3 right-3 rounded-full bg-slate-900/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
+              {selected + 1}/{images.length}
+            </span>
+          </>
         )}
       </div>
       {images.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="scrollbar-none flex gap-2 overflow-x-auto">
           {images.map((image, index) => (
             <button
               key={image.id}
               onClick={() => setSelected(index)}
               aria-label={`Ảnh ${index + 1}`}
-              className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${index === selected ? 'border-brand-600' : 'border-transparent'}`}
+              className={cn(
+                'h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition',
+                index === selected ? 'border-brand-500 shadow-md' : 'border-transparent opacity-70 hover:opacity-100',
+              )}
             >
               <img src={assetUrl(image.thumbnailUrl ?? image.url) ?? undefined} alt="" className="h-full w-full object-cover" />
             </button>
@@ -73,64 +159,196 @@ function Gallery({ item }: { item: ItemDetail }) {
   )
 }
 
-function ItemInfo({ item }: { item: ItemDetail }) {
-  const { user } = useAuth()
+function ActionPanel({ item }: { item: ItemDetail }) {
+  const { user, status } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const queryClient = useQueryClient()
+  const [requesting, setRequesting] = useState(false)
   const isOwner = user?.id === item.owner.id
+  const available = item.status === 'AVAILABLE'
+
+  const startChat = useMutation({
+    mutationFn: () => chatApi.start(item.id),
+    onSuccess: (conversation) => navigate(`/chat/${conversation.id}`),
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['item', item.id] })
+    await queryClient.invalidateQueries({ queryKey: ['items'] })
+    await queryClient.invalidateQueries({ queryKey: ['my-items'] })
+  }
+  const toggleHidden = useMutation({
+    mutationFn: () => (item.status === 'HIDDEN' ? itemsApi.show(item.id) : itemsApi.hide(item.id)),
+    onSuccess: async () => {
+      await refresh()
+      toast.success(item.status === 'HIDDEN' ? 'Tin đã hiện trở lại' : 'Đã ẩn tin khỏi trang chủ')
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+  const remove = useMutation({
+    mutationFn: () => itemsApi.remove(item.id),
+    onSuccess: async () => {
+      await refresh()
+      toast.success('Đã xóa tin')
+      navigate('/me/items', { replace: true })
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
+  /** Anonymous users log in first; unverified users verify first. */
+  function guard(action: () => void) {
+    if (status !== 'authenticated') return navigate('/login', { state: { from: location.pathname } })
+    if (!user?.verified) return navigate('/verify-email')
+    action()
+  }
+
+  async function share() {
+    const url = window.location.href
+    try {
+      if (navigator.share) await navigator.share({ title: item.title, url })
+      else {
+        await navigator.clipboard.writeText(url)
+        toast.success('Đã sao chép liên kết')
+      }
+    } catch {
+      // The user closed the share sheet
+    }
+  }
 
   return (
-    <div className="space-y-4">
-      <Card className="space-y-3">
-        <div className="flex flex-wrap gap-2">
-          <Badge tone="brand">{ITEM_TYPE_LABELS[item.itemType]}</Badge>
-          <Badge>{CONDITION_LABELS[item.condition]}</Badge>
-          {item.status !== 'AVAILABLE' && <Badge tone="amber">{STATUS_LABELS[item.status]}</Badge>}
-        </div>
-        <h1 className="text-xl font-bold text-slate-900">{item.title}</h1>
-        <p className={`text-2xl font-bold ${item.itemType === 'SALE' ? 'text-red-600' : 'text-brand-700'}`}>
+    <Card className="space-y-5 p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone={item.itemType === 'SALE' ? 'brand' : item.itemType === 'GIVEAWAY' ? 'emerald' : 'amber'}>{ITEM_TYPE_LABELS[item.itemType]}</Badge>
+        <Badge>{CONDITION_LABELS[item.condition]}</Badge>
+        {!available && <Badge tone="rose">{STATUS_LABELS[item.status]}</Badge>}
+        <button onClick={share} className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Chia sẻ">
+          <Share2 size={18} />
+        </button>
+      </div>
+      <div>
+        <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900">{item.title}</h1>
+        <p
+          className={cn(
+            'mt-3 text-3xl font-extrabold tracking-tight',
+            item.itemType === 'SALE' ? 'text-gradient' : item.itemType === 'GIVEAWAY' ? 'text-emerald-600' : 'text-amber-600',
+          )}
+        >
           {priceLabel(item.itemType, item.price)}
         </p>
-        <dl className="space-y-1 text-sm text-slate-600">
-          <div>
-            <dt className="inline">Danh mục: </dt>
-            <dd className="inline">{item.category.name}</dd>
-          </div>
-          {item.location && (
-            <div>
-              <dt className="inline">Khu vực: </dt>
-              <dd className="inline">{item.location}</dd>
-            </div>
-          )}
-          <div>
-            <dt className="inline">Đăng: </dt>
-            <dd className="inline">{timeAgo(item.createdAt)}</dd>
-          </div>
-        </dl>
-        {/* Exchange requests and chat arrive in milestones 2-3 */}
-        {!isOwner && item.status === 'AVAILABLE' && (
-          <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-            Hỏi người đăng ở phần bình luận bên dưới. Gửi yêu cầu trao đổi và nhắn tin sẽ có ở bản cập nhật tới.
+      </div>
+      <div className="space-y-2 text-sm text-slate-600">
+        {item.location && (
+          <p className="flex items-center gap-2">
+            <MapPin size={16} className="text-slate-400" /> {item.location}
           </p>
         )}
-      </Card>
+        <p className="flex items-center gap-2">
+          <Clock size={16} className="text-slate-400" /> Đăng {timeAgo(item.createdAt)}
+        </p>
+      </div>
 
-      <Card>
-        <div className="flex items-center gap-3">
-          <Avatar name={item.owner.fullName} url={item.owner.avatarUrl} size={48} />
-          <div className="min-w-0">
-            <p className="flex items-center gap-1 font-medium">
-              <span className="truncate">{item.owner.fullName}</span>
-              {item.owner.verified && (
-                <span title="Đã xác thực email sinh viên" className="text-brand-600">
-                  ✓
-                </span>
-              )}
-            </p>
-            {item.owner.university && <p className="truncate text-sm text-slate-500">{item.owner.university}</p>}
-            <p className="text-sm text-amber-600">{formatRating(item.owner.reputationScore, item.owner.reviewCount)}</p>
+      {isOwner ? (
+        <div className="space-y-2">
+          <p className="flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">
+            <Sparkles size={16} /> Đây là tin của bạn
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            <Button variant="secondary" onClick={() => navigate(`/items/${item.id}/edit`)}>
+              <Pencil size={16} /> Sửa
+            </Button>
+            <Button variant="secondary" loading={toggleHidden.isPending} onClick={() => toggleHidden.mutate()} disabled={item.status !== 'AVAILABLE' && item.status !== 'HIDDEN'}>
+              {item.status === 'HIDDEN' ? <Eye size={16} /> : <EyeOff size={16} />}
+              {item.status === 'HIDDEN' ? 'Hiện' : 'Ẩn'}
+            </Button>
+            <Button variant="danger" loading={remove.isPending} onClick={() => window.confirm('Xóa tin này? Không thể hoàn tác.') && remove.mutate()}>
+              <Trash2 size={16} /> Xóa
+            </Button>
           </div>
+          <Link to="/exchanges?tab=received" className="block text-center text-sm font-medium text-brand-600 hover:text-brand-800">
+            Xem các yêu cầu đã nhận →
+          </Link>
         </div>
-        {isOwner && <p className="mt-3 text-sm text-slate-500">Đây là tin của bạn.</p>}
+      ) : available ? (
+        <div className="space-y-2">
+          <Button size="lg" className="w-full" onClick={() => guard(() => setRequesting(true))}>
+            {REQUEST_ACTION_LABELS[item.itemType]}
+          </Button>
+          <Button size="lg" variant="secondary" className="w-full" loading={startChat.isPending} onClick={() => guard(() => startChat.mutate())}>
+            <MessageCircle size={18} /> Nhắn tin cho người đăng
+          </Button>
+        </div>
+      ) : (
+        <p className="rounded-xl bg-slate-100 px-4 py-3 text-center text-sm text-slate-600">Món đồ này hiện không còn nhận yêu cầu.</p>
+      )}
+
+      <p className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+        <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-500" />
+        Hẹn gặp ở nơi công cộng trong trường, kiểm tra đồ trước khi nhận và dùng mã bàn giao QR để xác nhận giao dịch.
+      </p>
+      {!isOwner && <RequestModal item={item} open={requesting} onClose={() => setRequesting(false)} />}
+    </Card>
+  )
+}
+
+function SellerCard({ item }: { item: ItemDetail }) {
+  const owner = item.owner
+  return (
+    <Link to={`/users/${owner.id}`} className="block">
+      <Card className="flex items-center gap-4 transition hover:border-brand-200 hover:shadow-md">
+        <Avatar name={owner.fullName} url={owner.avatarUrl} size={56} />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 font-semibold text-slate-900">
+            <span className="truncate">{owner.fullName}</span>
+            {owner.verified && <ShieldCheck size={16} className="shrink-0 text-emerald-500" aria-label="Đã xác thực" />}
+          </p>
+          {owner.university && <p className="truncate text-sm text-slate-500">{owner.university}</p>}
+          <p className="mt-1 flex items-center gap-1 text-sm">
+            <Star size={14} className="fill-amber-400 text-amber-400" />
+            {owner.reviewCount > 0 && owner.reputationScore !== null ? (
+              <>
+                <span className="font-semibold">{owner.reputationScore.toFixed(1)}</span>
+                <span className="text-slate-400">({owner.reviewCount} đánh giá)</span>
+              </>
+            ) : (
+              <span className="text-slate-400">Chưa có đánh giá</span>
+            )}
+          </p>
+        </div>
+        <ChevronRight size={20} className="text-slate-300" />
       </Card>
+    </Link>
+  )
+}
+
+function SimilarItems({ item }: { item: ItemDetail }) {
+  const similar = useQuery({
+    queryKey: ['items', { categoryId: item.category.id, size: 5 }],
+    queryFn: () => itemsApi.search({ categoryId: item.category.id, size: 5 }),
+  })
+  const others = similar.data?.content.filter((other) => other.id !== item.id).slice(0, 4) ?? []
+  if (!others.length) return null
+  return (
+    <section>
+      <h2 className="mb-4 text-xl font-bold tracking-tight">Có thể bạn cũng thích</h2>
+      <ItemGrid>
+        {others.map((other) => (
+          <ItemCard key={other.id} item={other} />
+        ))}
+      </ItemGrid>
+    </section>
+  )
+}
+
+function DetailSkeleton() {
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+      <Skeleton className="aspect-[4/3] rounded-3xl" />
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-2/3" />
+        <Skeleton className="h-10 w-1/3" />
+        <Skeleton className="h-40" />
+      </div>
     </div>
   )
 }
