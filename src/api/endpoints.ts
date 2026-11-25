@@ -14,6 +14,7 @@ import type {
   ExchangeStatus,
   HandoverCode,
   ItemComment,
+  ItemCondition,
   ItemDetail,
   ItemImage,
   ItemInput,
@@ -24,6 +25,7 @@ import type {
   ModerationAction,
   Page,
   Payment,
+  PriceSuggestion,
   PriceOffer,
   PublicProfile,
   ReportDetail,
@@ -127,6 +129,9 @@ function imagesForm(files: File[]): FormData {
 }
 
 export const itemsApi = {
+  priceSuggestion: (categoryId: number, condition: ItemCondition) =>
+    api<PriceSuggestion>('/api/items/price-suggestion', { query: { categoryId, condition }, auth: false }),
+  similar: (id: number, size = 4) => api<ItemSummary[]>(`/api/items/${id}/similar`, { query: { size }, auth: false }),
   search: (params: ItemSearchParams) =>
     api<Page<ItemSummary>>('/api/items', { query: { ...params } }),
   get: (id: number) => api<ItemDetail>(`/api/items/${id}`),
