@@ -6,6 +6,7 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
   INAPPROPRIATE: 'Nội dung không phù hợp',
   SPAM: 'Spam / quảng cáo',
   HARASSMENT: 'Quấy rối',
+  COUNTERFEIT: 'Hàng giả / hàng nhái',
   OTHER: 'Lý do khác',
 }
 
@@ -61,6 +62,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   KEYWORD_DELETED: 'Xóa từ khóa cấm',
   MEETUP_SPOT_ADDED: 'Thêm điểm hẹn',
   MEETUP_SPOT_DELETED: 'Xóa điểm hẹn',
+  DISPUTE_RESOLVED: 'Quyết định khiếu nại',
 }
 
 export function isStaff(roles: string[] | undefined): boolean {
@@ -69,4 +71,18 @@ export function isStaff(roles: string[] | undefined): boolean {
 
 export function isAdmin(roles: string[] | undefined): boolean {
   return Boolean(roles?.includes('ROLE_ADMIN'))
+}
+
+export const DISPUTE_REASON_LABELS: Record<import('../api/types').DisputeReason, string> = {
+  COUNTERFEIT: 'Hàng giả / hàng nhái',
+  NOT_AS_DESCRIBED: 'Không đúng mô tả',
+  DAMAGED: 'Bị hư hỏng',
+  MISSING_PARTS: 'Thiếu phụ kiện',
+  OTHER: 'Vấn đề khác',
+}
+
+export const DISPUTE_STATUS_LABELS: Record<import('../api/types').DisputeStatus, string> = {
+  OPEN: 'Đang xem xét',
+  RESOLVED_FOR_BUYER: 'Chấp nhận khiếu nại',
+  RESOLVED_FOR_SELLER: 'Bác khiếu nại',
 }
