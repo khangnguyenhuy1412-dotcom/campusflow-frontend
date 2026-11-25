@@ -7,6 +7,7 @@ import { exchangesApi, usersApi } from '../api/endpoints'
 import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
+import { BlockButton } from '../components/BlockButton'
 import { ReportButton } from '../components/ReportButton'
 import { Avatar, Button, Card, EmptyState, ErrorBox, Skeleton, Stars, Tabs, TextArea } from '../components/ui'
 import { errorMessage } from '../lib/errors'
@@ -62,6 +63,7 @@ export function ProfilePage() {
                   </p>
                   <p className="text-xs text-amber-700">{profile.data.reviewCount} đánh giá</p>
                 </div>
+                {!isMe && <BlockButton userId={profile.data.id} userName={profile.data.fullName} />}
                 {!isMe && <ReportButton targetType="USER" targetId={profile.data.id} variant="icon" />}
                 {isMe && (
                   <Link to="/settings" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 px-4 text-sm font-medium hover:bg-slate-50">

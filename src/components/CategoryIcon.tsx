@@ -1,15 +1,7 @@
-import { Bike, BookOpen, House, Laptop, Package, Shirt, type LucideIcon } from 'lucide-react'
-
-// The backend stores a Lucide icon name per category (categories.icon_url)
-const ICONS: Record<string, LucideIcon> = {
-  'book-open': BookOpen,
-  home: House,
-  laptop: Laptop,
-  shirt: Shirt,
-  bike: Bike,
-}
+import { Package } from 'lucide-react'
+import { CATEGORY_ICONS } from '../lib/categoryIcons'
 
 export function CategoryIcon({ name, size = 18, className }: { name: string | null; size?: number; className?: string }) {
-  const Icon = (name && ICONS[name]) || Package
+  const Icon = (name && CATEGORY_ICONS[name]) || Package
   return <Icon size={size} className={className} />
 }

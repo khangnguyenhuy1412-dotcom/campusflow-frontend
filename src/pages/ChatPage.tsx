@@ -7,6 +7,7 @@ import { assetUrl } from '../api/client'
 import { chatApi } from '../api/endpoints'
 import type { ChatMessage, Conversation, Page } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { BlockButton } from '../components/BlockButton'
 import { AttachButton, AttachmentView, PendingAttachment } from '../components/MessageAttachment'
 import { Avatar, EmptyState, ErrorBox, Skeleton, Spinner } from '../components/ui'
 import { onChatMessage } from '../realtime/events'
@@ -148,10 +149,11 @@ function Thread({ conversationId }: { conversationId: number }) {
   const messages = [...older, ...live.filter((message) => !seen.has(message.id))]
 
   // Follow new messages only when the user is already at the bottom (not while reading history)
-  useLayoutEffect(() => {
+  function followBottom() {
     const box = scrollRef.current
     if (box && stickToBottom.current) box.scrollTop = box.scrollHeight
-  }, [messages.length])
+  }
+  useLayoutEffect(followBottom, [messages.length])
 
   function submit(event?: FormEvent) {
     event?.preventDefault()
@@ -196,6 +198,7 @@ function Thread({ conversationId }: { conversationId: number }) {
                 <span className="block text-[11px] text-slate-400">{STATUS_LABELS[info.item.status]}</span>
               </span>
             </Link>
+            <BlockButton userId={info.counterpart.id} userName={info.counterpart.fullName} variant="icon" />
           </>
         ) : (
           <Skeleton className="h-10 w-48" />
@@ -238,7 +241,7 @@ function Thread({ conversationId }: { conversationId: number }) {
                   )}
                   title={new Date(message.createdAt).toLocaleString('vi-VN')}
                 >
-                  {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} />}
+                  {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} onLoad={followBottom} />}
                   {message.attachmentUrl ? message.content && <span className="block px-2 pt-1.5">{message.content}</span> : message.content}
                   <span className={cn('ml-2 inline-block translate-y-0.5 text-[10px]', mine ? 'text-white/70' : 'text-slate-400')}>{formatTime(message.createdAt)}</span>
                 </div>

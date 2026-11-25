@@ -69,9 +69,10 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
   const seen = new Set(older.map((message) => message.id))
   const messages = [...older, ...live.filter((message) => !seen.has(message.id))]
 
-  useLayoutEffect(() => {
+  function scrollToBottom() {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-  }, [messages.length])
+  }
+  useLayoutEffect(scrollToBottom, [messages.length])
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -142,7 +143,7 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
                     mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-white text-slate-800 ring-1 ring-slate-100',
                   )}
                 >
-                  {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} />}
+                  {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} onLoad={scrollToBottom} />}
                   {message.attachmentUrl ? message.content && <span className="block px-2 pt-1.5">{message.content}</span> : message.content}
                 </div>
               </div>
