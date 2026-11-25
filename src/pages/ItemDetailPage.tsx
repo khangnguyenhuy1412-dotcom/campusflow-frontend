@@ -363,15 +363,13 @@ function SellerCard({ item }: { item: ItemDetail }) {
 }
 
 function SimilarItems({ item }: { item: ItemDetail }) {
-  const similar = useQuery({
-    queryKey: ['items', { categoryId: item.category.id, size: 5 }],
-    queryFn: () => itemsApi.search({ categoryId: item.category.id, size: 5 }),
-  })
-  const others = similar.data?.content.filter((other) => other.id !== item.id).slice(0, 4) ?? []
+  // Same category, ranked by shared title words and close price
+  const similar = useQuery({ queryKey: ['items', 'similar', item.id], queryFn: () => itemsApi.similar(item.id, 4) })
+  const others = similar.data ?? []
   if (!others.length) return null
   return (
     <section>
-      <h2 className="mb-4 text-xl font-bold tracking-tight">Có thể bạn cũng thích</h2>
+      <h2 className="mb-4 text-xl font-bold tracking-tight">Tin tương tự</h2>
       <ItemGrid>
         {others.map((other) => (
           <ItemCard key={other.id} item={other} />
