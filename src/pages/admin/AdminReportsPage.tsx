@@ -3,8 +3,9 @@ import { ExternalLink, Flag, MessageSquareText, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { moderationApi, staffSupportApi } from '../../api/endpoints'
+import { disputesApi, moderationApi, staffSupportApi } from '../../api/endpoints'
 import type { ModerationAction, ReportDetail, ReportStatus, UserSummary } from '../../api/types'
+import { EvidenceList } from '../../components/EvidenceList'
 import { Pagination } from '../../components/Pagination'
 import { Avatar, Badge, Button, EmptyState, ErrorBox, Modal, PageHeader, Skeleton, Stars, Tabs, TextArea } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -196,6 +197,8 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
           )}
         </section>
 
+        <ReportEvidence reportId={report.id} />
+
         <section>
           <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Người báo cáo</p>
           <p className="text-sm">
@@ -280,5 +283,16 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
         )}
       </div>
     </Modal>
+  )
+}
+
+function ReportEvidence({ reportId }: { reportId: number }) {
+  const evidence = useQuery({ queryKey: ['moderation', 'report-evidence', reportId], queryFn: () => disputesApi.reportEvidence(reportId) })
+  if (!evidence.data?.length) return null
+  return (
+    <section>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Bằng chứng người báo cáo gửi</p>
+      <EvidenceList files={evidence.data} />
+    </section>
   )
 }

@@ -105,6 +105,44 @@ export interface ItemDetail extends Omit<ItemSummary, 'thumbnailUrl'> {
   favoriteCount: number | null
 }
 
+export interface Evidence {
+  id: number
+  party: 'BUYER' | 'SELLER' | 'REPORTER'
+  uploadedById: number
+  uploadedByName: string
+  url: string
+  type: AttachmentType
+  /** Hex SHA-256 of the file as uploaded. */
+  sha256: string
+  sizeBytes: number
+  caption: string | null
+  /** Server time of the upload. */
+  createdAt: string
+  /** Deal evidence only: uploaded before the complaint was opened. */
+  beforeDispute: boolean | null
+}
+
+export type DisputeReason = 'COUNTERFEIT' | 'NOT_AS_DESCRIBED' | 'DAMAGED' | 'MISSING_PARTS' | 'OTHER'
+export type DisputeStatus = 'OPEN' | 'RESOLVED_FOR_BUYER' | 'RESOLVED_FOR_SELLER'
+
+export interface Dispute {
+  id: number
+  exchangeRequestId: number
+  item: ItemSummary
+  buyer: UserSummary
+  seller: UserSummary
+  reason: DisputeReason
+  description: string
+  status: DisputeStatus
+  sellerResponse: string | null
+  sellerRespondedAt: string | null
+  resolutionNote: string | null
+  resolvedAt: string | null
+  createdAt: string
+  completedAt: string | null
+  evidence: Evidence[]
+}
+
 export interface MeetupSpot {
   id: number
   universityId: number
@@ -226,6 +264,8 @@ export interface ExchangeRequest {
   offerBy: 'REQUESTER' | 'OWNER' | null
   /** Fixed when the deal is accepted. */
   agreedPrice: number | null
+  /** When the deal was completed; complaints are possible for 3 days after it. */
+  completedAt: string | null
   createdAt: string
   updatedAt: string
 }
@@ -350,7 +390,7 @@ export interface AppNotification {
 }
 
 export type ReportTargetType = 'ITEM' | 'USER' | 'REVIEW' | 'COMMENT'
-export type ReportReason = 'SCAM' | 'PROHIBITED_ITEM' | 'INAPPROPRIATE' | 'SPAM' | 'HARASSMENT' | 'OTHER'
+export type ReportReason = 'SCAM' | 'PROHIBITED_ITEM' | 'INAPPROPRIATE' | 'SPAM' | 'HARASSMENT' | 'COUNTERFEIT' | 'OTHER'
 export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED'
 export type ModerationAction = 'NONE' | 'REMOVE_ITEM' | 'BAN_USER' | 'HIDE_REVIEW' | 'HIDE_COMMENT'
 
