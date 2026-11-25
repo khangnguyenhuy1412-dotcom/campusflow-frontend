@@ -3,8 +3,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  ArrowUpToLine,
   Eye,
   EyeOff,
+  Heart,
   ImageOff,
   MapPin,
   MessageCircle,
@@ -188,6 +190,14 @@ function ActionPanel({ item }: { item: ItemDetail }) {
     },
     onError: (error) => toast.error(errorMessage(error)),
   })
+  const bump = useMutation({
+    mutationFn: () => itemsApi.bump(item.id),
+    onSuccess: async () => {
+      await refresh()
+      toast.success('Đã đẩy tin lên đầu mục “Mới nhất”')
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
   const remove = useMutation({
     mutationFn: () => itemsApi.remove(item.id),
     onSuccess: async () => {
@@ -247,6 +257,19 @@ function ActionPanel({ item }: { item: ItemDetail }) {
         )}
         <p className="flex items-center gap-2">
           <Clock size={16} className="text-slate-400" /> Đăng {timeAgo(item.createdAt)}
+          {item.bumpedAt && new Date(item.bumpedAt).getTime() - new Date(item.createdAt).getTime() > 60_000 && (
+            <span className="text-slate-400">· làm mới {timeAgo(item.bumpedAt)}</span>
+          )}
+        </p>
+        <p className="flex items-center gap-4 text-slate-500">
+          <span className="flex items-center gap-1.5" title="Lượt xem">
+            <Eye size={16} className="text-slate-400" /> {item.viewCount.toLocaleString('vi-VN')} lượt xem
+          </span>
+          {item.favoriteCount !== null && (
+            <span className="flex items-center gap-1.5" title="Số người đã lưu tin">
+              <Heart size={16} className="text-slate-400" /> {item.favoriteCount} lượt lưu
+            </span>
+          )}
         </p>
       </div>
 
@@ -267,6 +290,11 @@ function ActionPanel({ item }: { item: ItemDetail }) {
               <Trash2 size={16} /> Xóa
             </Button>
           </div>
+          {item.status === 'AVAILABLE' && (
+            <Button variant="secondary" className="w-full" loading={bump.isPending} onClick={() => bump.mutate()}>
+              <ArrowUpToLine size={16} /> Đẩy tin lên đầu (mỗi 24 giờ một lần)
+            </Button>
+          )}
           <Link to="/exchanges?tab=received" className="block text-center text-sm font-medium text-brand-600 hover:text-brand-800">
             Xem các yêu cầu đã nhận →
           </Link>

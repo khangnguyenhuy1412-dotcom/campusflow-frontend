@@ -30,6 +30,7 @@ import type {
   SupportMessage,
   SupportTicket,
   University,
+  UserStats,
   UserSummary,
   WantedImage,
   WantedPost,
@@ -112,6 +113,8 @@ export const itemsApi = {
   remove: (id: number) => api<void>(`/api/items/${id}`, { method: 'DELETE' }),
   hide: (id: number) => api<ItemDetail>(`/api/items/${id}/hide`, { method: 'POST' }),
   show: (id: number) => api<ItemDetail>(`/api/items/${id}/show`, { method: 'POST' }),
+  /** Back to the top of "newest"; once every 24 hours. */
+  bump: (id: number) => api<ItemDetail>(`/api/items/${id}/bump`, { method: 'POST' }),
   uploadImages: (id: number, files: File[]) =>
     api<ItemImage[]>(`/api/items/${id}/images`, { method: 'POST', formData: imagesForm(files) }),
   deleteImage: (id: number, imageId: number) =>
@@ -130,6 +133,7 @@ export const commentsApi = {
 }
 
 export const usersApi = {
+  stats: () => api<UserStats>('/api/users/me/stats'),
   profile: (id: number) => api<PublicProfile>(`/api/users/${id}`, { auth: false }),
   items: (id: number, page = 0) =>
     api<Page<ItemSummary>>(`/api/users/${id}/items`, { auth: false, query: { page, size: 12 } }),

@@ -98,6 +98,21 @@ export interface ItemDetail extends Omit<ItemSummary, 'thumbnailUrl'> {
   exchangePreference: string | null
   images: ItemImage[]
   updatedAt: string
+  /** Last time the listing was posted, bumped or shown again. */
+  bumpedAt: string
+  viewCount: number
+  /** Only filled in when loading one item's page. */
+  favoriteCount: number | null
+}
+
+export interface UserStats {
+  listingsByStatus: { available: number; inTransaction: number; completed: number; hidden: number; removed: number }
+  totalViews: number
+  totalFavorites: number
+  exchangesAsOwner: number
+  exchangesAsRequester: number
+  reputationScore: number | null
+  reviewCount: number
 }
 
 export type CommentState = 'VISIBLE' | 'DELETED' | 'HIDDEN'
@@ -304,6 +319,7 @@ export interface AdminStats {
   last30Days: { date: string; newUsers: number; newItems: number; completedExchanges: number }[]
   topCategories: { name: string; count: number }[]
   topUniversities: { name: string; count: number }[]
+  topViewedItems: { name: string; count: number }[]
 }
 
 export interface AuditLog {

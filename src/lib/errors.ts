@@ -51,6 +51,10 @@ const TRANSLATIONS: [RegExp, string][] = [
   [/Cannot delete a category that still has items/i, 'Không thể xóa: danh mục vẫn còn tin đăng.'],
   [/university with this email domain already exists/i, 'Tên miền email này đã thuộc về một trường khác.'],
   [/You cannot block yourself/i, 'Bạn không thể tự chặn chính mình.'],
+  [/bump this listing again in (\d+) hours/i, 'Bạn có thể đẩy tin này lại sau $1 giờ nữa.'],
+  [/Only available listings can be bumped/i, 'Chỉ đẩy được tin đang mở.'],
+  [/You cannot save your own item/i, 'Bạn không thể lưu tin của chính mình.'],
+  [/save at most \d+ items/i, 'Bạn đã lưu tối đa 200 tin, hãy bỏ bớt trước.'],
 ]
 
 export function errorMessage(error: unknown): string {
