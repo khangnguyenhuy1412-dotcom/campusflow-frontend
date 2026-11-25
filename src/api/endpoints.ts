@@ -21,6 +21,7 @@ import type {
   ItemSummary,
   ModerationAction,
   Page,
+  Payment,
   PublicProfile,
   ReportDetail,
   ReportReason,
@@ -81,6 +82,16 @@ export const adminCatalogApi = {
   createUniversity: (body: UniversityInput) => api<University>('/api/admin/universities', { method: 'POST', body }),
   updateUniversity: (id: number, body: UniversityInput) => api<University>(`/api/admin/universities/${id}`, { method: 'PUT', body }),
   deleteUniversity: (id: number) => api<void>(`/api/admin/universities/${id}`, { method: 'DELETE' }),
+}
+
+/** Optional online payment for accepted SALE deals (simulated gateway, held until the hand-over). */
+export const paymentsApi = {
+  start: (exchangeRequestId: number) => api<Payment>(`/api/exchange-requests/${exchangeRequestId}/payment`, { method: 'POST' }),
+  /** Undefined (204) when nobody paid online for this deal. */
+  latest: (exchangeRequestId: number) => api<Payment | undefined>(`/api/exchange-requests/${exchangeRequestId}/payment`),
+  get: (txnRef: string) => api<Payment>(`/api/payments/${txnRef}`),
+  mockResult: (txnRef: string, success: boolean) => api<Payment>(`/api/payments/${txnRef}/mock-result`, { method: 'POST', body: { success } }),
+  history: (page = 0) => api<Page<Payment>>('/api/users/me/payments', { query: { page, size: 20 } }),
 }
 
 /** Listings the signed-in user saved ("Tin đã lưu"). */
