@@ -5,6 +5,7 @@ import type {
   AppNotification,
   AuditLog,
   AuthResponse,
+  Badge,
   BannedKeyword,
   Category,
   ChatMessage,
@@ -186,6 +187,7 @@ export const commentsApi = {
 export const usersApi = {
   stats: () => api<UserStats>('/api/users/me/stats'),
   profile: (id: number) => api<PublicProfile>(`/api/users/${id}`, { auth: false }),
+  badges: (id: number) => api<Badge[]>(`/api/users/${id}/badges`, { auth: false }),
   items: (id: number, page = 0) =>
     api<Page<ItemSummary>>(`/api/users/${id}/items`, { auth: false, query: { page, size: 12 } }),
   reviews: (id: number, page = 0) =>
