@@ -59,6 +59,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   UNIVERSITY_DELETED: 'Xóa trường',
   KEYWORD_ADDED: 'Thêm từ khóa cấm',
   KEYWORD_DELETED: 'Xóa từ khóa cấm',
+  MEETUP_SPOT_ADDED: 'Thêm điểm hẹn',
+  MEETUP_SPOT_DELETED: 'Xóa điểm hẹn',
 }
 
 export function isStaff(roles: string[] | undefined): boolean {
