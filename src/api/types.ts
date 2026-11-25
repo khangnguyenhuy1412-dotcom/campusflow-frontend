@@ -105,6 +105,19 @@ export interface ItemDetail extends Omit<ItemSummary, 'thumbnailUrl'> {
   favoriteCount: number | null
 }
 
+export interface PriceSuggestion {
+  /** COMPLETED: real sale prices only; MIXED: open listings added because sales are few; NONE: not enough data. */
+  basis: 'COMPLETED' | 'MIXED' | 'NONE'
+  sameCondition: boolean
+  completedCount: number
+  listedCount: number
+  min: number | null
+  p25: number | null
+  median: number | null
+  p75: number | null
+  max: number | null
+}
+
 export interface UserStats {
   listingsByStatus: { available: number; inTransaction: number; completed: number; hidden: number; removed: number }
   totalViews: number
