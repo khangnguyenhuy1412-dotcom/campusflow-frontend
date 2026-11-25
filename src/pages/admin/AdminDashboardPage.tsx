@@ -62,6 +62,7 @@ function Dashboard({ stats }: { stats: AdminStats }) {
         />
         <RankedBars title="Danh mục nhiều tin nhất" rows={stats.topCategories} />
         <RankedBars title="Trường có nhiều sinh viên nhất" rows={stats.topUniversities} />
+        <RankedBars title="Tin được xem nhiều nhất (đang mở)" rows={stats.topViewedItems} />
       </div>
     </>
   )
