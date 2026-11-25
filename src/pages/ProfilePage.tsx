@@ -60,8 +60,8 @@ export function ProfilePage() {
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-amber-50 px-4 py-2 text-center ring-1 ring-amber-100">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="whitespace-nowrap rounded-2xl bg-amber-50 px-4 py-2 text-center ring-1 ring-amber-100">
                   <p className="flex items-center justify-center gap-1 text-xl font-bold text-amber-600">
                     <Star size={18} className="fill-amber-400 text-amber-400" />
                     {profile.data.reviewCount > 0 && profile.data.reputationScore !== null ? profile.data.reputationScore.toFixed(1) : '—'}
