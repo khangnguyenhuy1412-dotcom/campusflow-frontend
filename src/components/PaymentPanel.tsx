@@ -35,7 +35,8 @@ export function PaymentPanel({ request, isBuyer }: { request: ExchangeRequest; i
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
           <CreditCard size={20} />
         </span>
-        <div className="min-w-0 flex-1">
+        {/* basis-52: on phones the status badge wraps below instead of squeezing the text */}
+        <div className="min-w-0 flex-1 basis-52">
           <p className="font-semibold">Thanh toán trực tuyến</p>
           <p className="text-sm text-slate-500">
             {formatPrice(latest?.amount ?? request.item.price)} · tiền được giữ đến khi hai bạn xác nhận bàn giao
