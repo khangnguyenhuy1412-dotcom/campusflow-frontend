@@ -309,7 +309,9 @@ export interface ReportDetail {
   targetCommentId: number | null
   targetCommentContent: string | null
   targetUser: UserSummary | null
-  reporter: UserSummary
+  /** Null for reports the keyword filter filed by itself. */
+  reporter: UserSummary | null
+  automatic: boolean
   reason: ReportReason
   details: string | null
   status: ReportStatus
@@ -317,6 +319,16 @@ export interface ReportDetail {
   resolutionNote: string | null
   handledBy: UserSummary | null
   handledAt: string | null
+  createdAt: string
+}
+
+export type KeywordAction = 'BLOCK' | 'FLAG'
+
+export interface BannedKeyword {
+  id: number
+  phrase: string
+  action: KeywordAction
+  reason: ReportReason
   createdAt: string
 }
 
