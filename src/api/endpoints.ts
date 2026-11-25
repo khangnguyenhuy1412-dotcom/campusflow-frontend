@@ -152,6 +152,14 @@ export const wantedApi = {
     api<WantedImage[]>(`/api/wanted-posts/${id}/images/${imageId}`, { method: 'DELETE' }),
 }
 
+/** One photo or video plus an optional caption, for chat and support messages. */
+function attachmentForm(file: File, caption: string): FormData {
+  const form = new FormData()
+  form.append('file', file)
+  if (caption) form.append('content', caption)
+  return form
+}
+
 export const chatApi = {
   start: (itemId: number) => api<Conversation>('/api/conversations', { method: 'POST', body: { itemId } }),
   list: (page = 0) => api<Page<Conversation>>('/api/conversations', { query: { page, size: 30 } }),
@@ -162,6 +170,8 @@ export const chatApi = {
     api<ChatMessage[]>(`/api/conversations/${id}/messages`, { query: { before, size: 30 } }),
   send: (id: number, content: string) =>
     api<ChatMessage>(`/api/conversations/${id}/messages`, { method: 'POST', body: { content } }),
+  sendAttachment: (id: number, file: File, caption: string) =>
+    api<ChatMessage>(`/api/conversations/${id}/attachments`, { method: 'POST', formData: attachmentForm(file, caption) }),
   markRead: (id: number) => api<void>(`/api/conversations/${id}/read`, { method: 'POST' }),
 }
 
@@ -187,6 +197,8 @@ function ticketApi(base: string) {
       api<SupportMessage[]>(`${base}/${id}/messages`, { query: { before, size: 50 } }),
     send: (id: number, content: string) =>
       api<SupportMessage>(`${base}/${id}/messages`, { method: 'POST', body: { content } }),
+    sendAttachment: (id: number, file: File, caption: string) =>
+      api<SupportMessage>(`${base}/${id}/attachments`, { method: 'POST', formData: attachmentForm(file, caption) }),
     markRead: (id: number) => api<void>(`${base}/${id}/read`, { method: 'POST' }),
     close: (id: number) => api<SupportTicket>(`${base}/${id}/close`, { method: 'POST' }),
   }

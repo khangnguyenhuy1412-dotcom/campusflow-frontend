@@ -229,11 +229,16 @@ export interface Conversation {
   createdAt: string
 }
 
+export type AttachmentType = 'IMAGE' | 'VIDEO'
+
 export interface ChatMessage {
   id: number
   conversationId: number
   senderId: number
+  /** May be empty when the message is only a photo or video. */
   content: string
+  attachmentUrl: string | null
+  attachmentType: AttachmentType | null
   createdAt: string
 }
 
@@ -331,5 +336,7 @@ export interface SupportMessage {
   senderId: number | null
   senderName: string
   content: string
+  attachmentUrl: string | null
+  attachmentType: AttachmentType | null
   createdAt: string
 }
