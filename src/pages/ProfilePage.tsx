@@ -7,6 +7,7 @@ import { exchangesApi, usersApi } from '../api/endpoints'
 import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
+import { BadgeList } from '../components/BadgeList'
 import { BlockButton } from '../components/BlockButton'
 import { FollowButton } from '../components/FollowButton'
 import { ReportButton } from '../components/ReportButton'
@@ -80,6 +81,8 @@ export function ProfilePage() {
           )}
         </div>
       </div>
+
+      {profile.data && <BadgeList userId={profile.data.id} isMe={isMe} />}
 
       <Tabs<Tab>
         value={tab}
