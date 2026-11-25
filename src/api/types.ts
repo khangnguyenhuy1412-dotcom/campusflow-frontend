@@ -127,6 +127,15 @@ export interface Meetup {
   updatedAt: string
 }
 
+export interface Badge {
+  code: 'FIRST_DEAL' | 'GENEROUS_GIVER' | 'TRUSTED_TRADER' | 'ECO_HERO' | string
+  name: string
+  description: string
+  earned: boolean
+  progress: number
+  target: number
+}
+
 export interface PriceSuggestion {
   /** COMPLETED: real sale prices only; MIXED: open listings added because sales are few; NONE: not enough data. */
   basis: 'COMPLETED' | 'MIXED' | 'NONE'
