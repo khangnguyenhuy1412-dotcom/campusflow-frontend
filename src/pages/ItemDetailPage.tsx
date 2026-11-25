@@ -25,6 +25,7 @@ import { useAuth } from '../auth/useAuth'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { CommentSection } from '../components/CommentSection'
 import { ItemCard, ItemGrid } from '../components/ItemCard'
+import { FavoriteButton } from '../components/FavoriteButton'
 import { ReportButton } from '../components/ReportButton'
 import { RequestModal } from '../components/RequestModal'
 import { Avatar, Badge, Button, Card, ErrorBox, Skeleton } from '../components/ui'
@@ -275,12 +276,18 @@ function ActionPanel({ item }: { item: ItemDetail }) {
           <Button size="lg" className="w-full" onClick={() => guard(() => setRequesting(true))}>
             {REQUEST_ACTION_LABELS[item.itemType]}
           </Button>
-          <Button size="lg" variant="secondary" className="w-full" loading={startChat.isPending} onClick={() => guard(() => startChat.mutate())}>
-            <MessageCircle size={18} /> Nhắn tin cho người đăng
-          </Button>
+          <div className="flex gap-2">
+            <Button size="lg" variant="secondary" className="flex-1" loading={startChat.isPending} onClick={() => guard(() => startChat.mutate())}>
+              <MessageCircle size={18} /> Nhắn tin
+            </Button>
+            <FavoriteButton itemId={item.id} ownerId={item.owner.id} variant="button" className="h-12" />
+          </div>
         </div>
       ) : (
-        <p className="rounded-xl bg-slate-100 px-4 py-3 text-center text-sm text-slate-600">Món đồ này hiện không còn nhận yêu cầu.</p>
+        <div className="space-y-2">
+          <p className="rounded-xl bg-slate-100 px-4 py-3 text-center text-sm text-slate-600">Món đồ này hiện không còn nhận yêu cầu.</p>
+          <FavoriteButton itemId={item.id} ownerId={item.owner.id} variant="button" className="w-full" />
+        </div>
       )}
 
       <p className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
