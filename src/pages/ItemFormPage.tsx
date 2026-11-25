@@ -12,6 +12,7 @@ import type { ItemCondition, ItemDetail, ItemImage, ItemInput, ItemType } from '
 import { useAuth } from '../auth/useAuth'
 import { ImagePicker, type PendingImage } from '../components/ImagePicker'
 import { Button, Card, EmptyState, ErrorBox, Field, Select, Spinner, TextArea } from '../components/ui'
+import { PriceSuggestion } from '../components/PriceSuggestion'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { CONDITION_LABELS } from '../lib/format'
@@ -101,6 +102,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
     register,
     control,
     handleSubmit,
+    setValue,
 
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
@@ -110,6 +112,8 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
       : { title: '', description: '', categoryId: '', itemType: 'SALE', price: '', condition: 'USED', exchangePreference: '', location: '' },
   })
   const itemType = useWatch({ control, name: 'itemType' })
+  const categoryValue = useWatch({ control, name: 'categoryId' })
+  const conditionValue = useWatch({ control, name: 'condition' })
   const locked = item !== null && item.status !== 'AVAILABLE' && item.status !== 'HIDDEN'
 
   async function onSubmit(values: FormValues) {
@@ -253,6 +257,14 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
               </div>
             )}
           </div>
+
+          {itemType === 'SALE' && (
+            <PriceSuggestion
+              categoryId={categoryValue ? Number(categoryValue) : null}
+              condition={conditionValue}
+              onUse={(price) => setValue('price', String(price), { shouldValidate: true, shouldDirty: true })}
+            />
+          )}
 
           <div>
             <p className="mb-2 text-sm font-medium text-slate-700">Tình trạng</p>
