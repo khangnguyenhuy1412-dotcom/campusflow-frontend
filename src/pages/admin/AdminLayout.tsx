@@ -36,7 +36,7 @@ export function AdminLayout() {
   ]
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <div className="mb-4 hidden items-center gap-2 px-2 lg:flex">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
