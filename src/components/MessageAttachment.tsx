@@ -6,15 +6,18 @@ import type { AttachmentType } from '../api/types'
 import { cn } from '../lib/cn'
 import { ATTACHMENT_ACCEPT, isVideoFile, prepareAttachment } from '../lib/media'
 
-/** A photo or video inside a message bubble. Photos open full size in a new tab. */
-export function AttachmentView({ url, type }: { url: string; type: AttachmentType }) {
+/**
+ * A photo or video inside a message bubble. Photos open full size in a new tab. {@code onLoad} fires once
+ * the media has its real height, so a chat can keep itself scrolled to the newest message.
+ */
+export function AttachmentView({ url, type, onLoad }: { url: string; type: AttachmentType; onLoad?: () => void }) {
   const src = assetUrl(url) ?? undefined
   if (type === 'VIDEO') {
-    return <video src={src} controls preload="metadata" playsInline className="max-h-80 w-full max-w-xs rounded-xl bg-black" />
+    return <video src={src} controls preload="metadata" playsInline onLoadedMetadata={onLoad} className="max-h-80 w-full max-w-xs rounded-xl bg-black" />
   }
   return (
     <a href={src} target="_blank" rel="noreferrer" className="block">
-      <img src={src} alt="Ảnh đính kèm" loading="lazy" className="max-h-72 w-auto max-w-full rounded-xl object-cover sm:max-w-xs" />
+      <img src={src} alt="Ảnh đính kèm" loading="lazy" onLoad={onLoad} className="max-h-72 w-auto max-w-full rounded-xl object-cover sm:max-w-xs" />
     </a>
   )
 }

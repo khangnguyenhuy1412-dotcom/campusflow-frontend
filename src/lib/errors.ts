@@ -44,7 +44,13 @@ const TRANSLATIONS: [RegExp, string][] = [
   [/You cannot chat about your own item|own item/i, 'Đây là tin của bạn.'],
   [/at most \d+ images|Too many images/i, 'Mỗi tin tối đa 5 ảnh.'],
   [/Only valid JPEG, PNG or WebP/i, 'Chỉ nhận ảnh JPEG, PNG hoặc WebP hợp lệ.'],
-  [/Maximum upload size|too large/i, 'Ảnh quá lớn (tối đa 5 MB mỗi ảnh).'],
+  [/Videos can be at most/i, 'Video tối đa 20 MB.'],
+  [/Images can be at most/i, 'Ảnh tối đa 5 MB.'],
+  [/Maximum upload size|too large/i, 'Tệp quá lớn (ảnh tối đa 5 MB, video tối đa 20 MB).'],
+  [/category with this name or slug already exists/i, 'Tên hoặc đường dẫn đã được dùng cho danh mục khác.'],
+  [/Cannot delete a category that still has items/i, 'Không thể xóa: danh mục vẫn còn tin đăng.'],
+  [/university with this email domain already exists/i, 'Tên miền email này đã thuộc về một trường khác.'],
+  [/You cannot block yourself/i, 'Bạn không thể tự chặn chính mình.'],
 ]
 
 export function errorMessage(error: unknown): string {
