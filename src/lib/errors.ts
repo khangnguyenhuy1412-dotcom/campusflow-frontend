@@ -53,6 +53,13 @@ const TRANSLATIONS: [RegExp, string][] = [
   [/You cannot block yourself/i, 'Bạn không thể tự chặn chính mình.'],
   [/bump this listing again in (\d+) hours/i, 'Bạn có thể đẩy tin này lại sau $1 giờ nữa.'],
   [/Only available listings can be bumped/i, 'Chỉ đẩy được tin đang mở.'],
+  [/This deal is already paid/i, 'Giao dịch này đã được thanh toán.'],
+  [/You can pay once the seller has accepted/i, 'Bạn có thể thanh toán sau khi người bán chấp nhận yêu cầu.'],
+  [/Only paid listings can be paid online/i, 'Chỉ tin bán có giá mới thanh toán trực tuyến được.'],
+  [/This payment expired/i, 'Phiên thanh toán đã hết hạn, hãy bắt đầu lại.'],
+  [/deal is no longer active; nothing was charged/i, 'Giao dịch đã bị hủy nên bạn không bị trừ tiền.'],
+  [/This payment is already/i, 'Khoản thanh toán này đã được xử lý.'],
+  [/Only the buyer/i, 'Chỉ người mua mới thanh toán được.'],
   [/You cannot save your own item/i, 'Bạn không thể lưu tin của chính mình.'],
   [/save at most \d+ items/i, 'Bạn đã lưu tối đa 200 tin, hãy bỏ bớt trước.'],
 ]

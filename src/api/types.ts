@@ -180,6 +180,29 @@ export interface ExchangeRequest {
   updatedAt: string
 }
 
+export type PaymentStatus = 'PENDING' | 'PAID' | 'SETTLED' | 'REFUNDED' | 'FAILED' | 'EXPIRED'
+
+export interface Payment {
+  id: number
+  exchangeRequestId: number
+  itemId: number
+  itemTitle: string
+  amount: number
+  provider: 'MOCK'
+  status: PaymentStatus
+  txnRef: string
+  /** True when the viewer is the buyer. */
+  payer: boolean
+  payerName: string
+  payeeName: string
+  /** Where the buyer finishes paying; only while pending. */
+  checkoutUrl: string | null
+  createdAt: string
+  expiresAt: string
+  paidAt: string | null
+  closedAt: string | null
+}
+
 export interface HandoverCode {
   code: string
   qrPayload: string
