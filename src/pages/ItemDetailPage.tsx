@@ -58,7 +58,7 @@ export function ItemDetailPage() {
         </Link>
       </nav>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
         <div className="space-y-6">
           <Gallery key={item.data.id} item={item.data} />
           <Card>
@@ -383,7 +383,7 @@ function SimilarItems({ item }: { item: ItemDetail }) {
 
 function DetailSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <Skeleton className="aspect-[4/3] rounded-3xl" />
       <div className="space-y-4">
         <Skeleton className="h-8 w-2/3" />

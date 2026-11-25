@@ -49,7 +49,7 @@ function StatsView({ stats }: { stats: UserStats }) {
         <Tile icon={<ArrowDownToLine size={20} />} tone="bg-amber-50 text-amber-600" label="Món đã nhận / mua" value={stats.exchangesAsRequester} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card className="p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-semibold">Tin đăng theo trạng thái</h2>
