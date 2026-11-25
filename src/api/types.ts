@@ -105,6 +105,28 @@ export interface ItemDetail extends Omit<ItemSummary, 'thumbnailUrl'> {
   favoriteCount: number | null
 }
 
+export interface MeetupSpot {
+  id: number
+  universityId: number
+  universityShortName: string
+  name: string
+  description: string | null
+}
+
+export interface Meetup {
+  id: number
+  exchangeRequestId: number
+  spot: MeetupSpot | null
+  customPlace: string | null
+  /** The spot name or the free-text place. */
+  place: string
+  meetAt: string
+  proposedBy: 'REQUESTER' | 'OWNER'
+  proposedByMe: boolean
+  status: 'PROPOSED' | 'CONFIRMED'
+  updatedAt: string
+}
+
 export interface PriceSuggestion {
   /** COMPLETED: real sale prices only; MIXED: open listings added because sales are few; NONE: not enough data. */
   basis: 'COMPLETED' | 'MIXED' | 'NONE'

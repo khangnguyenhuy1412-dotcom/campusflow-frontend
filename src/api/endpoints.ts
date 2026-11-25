@@ -21,6 +21,8 @@ import type {
   ItemSearchParams,
   ItemStatus,
   ItemSummary,
+  Meetup,
+  MeetupSpot,
   KeywordAction,
   ModerationAction,
   Page,
@@ -97,6 +99,20 @@ export const paymentsApi = {
   get: (txnRef: string) => api<Payment>(`/api/payments/${txnRef}`),
   mockResult: (txnRef: string, success: boolean) => api<Payment>(`/api/payments/${txnRef}/mock-result`, { method: 'POST', body: { success } }),
   history: (page = 0) => api<Page<Payment>>('/api/users/me/payments', { query: { page, size: 20 } }),
+}
+
+/** Where and when to hand an item over, and the admin list of campus spots. */
+export const meetupsApi = {
+  /** Undefined (204) when nobody proposed a meetup yet. */
+  get: (exchangeRequestId: number) => api<Meetup | undefined>(`/api/exchange-requests/${exchangeRequestId}/meetup`),
+  spots: (exchangeRequestId: number) => api<MeetupSpot[]>(`/api/exchange-requests/${exchangeRequestId}/meetup-spots`),
+  propose: (exchangeRequestId: number, body: { spotId: number | null; customPlace: string | null; meetAt: string }) =>
+    api<Meetup>(`/api/exchange-requests/${exchangeRequestId}/meetup`, { method: 'PUT', body }),
+  confirm: (exchangeRequestId: number) => api<Meetup>(`/api/exchange-requests/${exchangeRequestId}/meetup/confirm`, { method: 'POST' }),
+  allSpots: () => api<MeetupSpot[]>('/api/admin/meetup-spots'),
+  addSpot: (body: { universityId: number; name: string; description: string | null }) =>
+    api<MeetupSpot>('/api/admin/meetup-spots', { method: 'POST', body }),
+  removeSpot: (id: number) => api<void>(`/api/admin/meetup-spots/${id}`, { method: 'DELETE' }),
 }
 
 /** Listings the signed-in user saved ("Tin đã lưu"). */
