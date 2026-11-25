@@ -131,6 +131,14 @@ export const keywordsApi = {
   remove: (id: number) => api<void>(`/api/admin/banned-keywords/${id}`, { method: 'DELETE' }),
 }
 
+/** Sellers the signed-in user follows (notified of their new listings). */
+export const followsApi = {
+  follow: (userId: number) => api<void>(`/api/users/${userId}/follow`, { method: 'PUT' }),
+  unfollow: (userId: number) => api<void>(`/api/users/${userId}/follow`, { method: 'DELETE' }),
+  ids: () => api<number[]>('/api/users/me/following/ids'),
+  list: () => api<Page<UserSummary>>('/api/users/me/following', { query: { size: 50 } }),
+}
+
 /** Users you blocked: they cannot chat with you or send you exchange requests, and vice versa. */
 export const blocksApi = {
   list: () => api<Page<UserSummary>>('/api/blocks', { query: { size: 50 } }),
