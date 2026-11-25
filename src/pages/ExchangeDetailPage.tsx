@@ -8,6 +8,7 @@ import { chatApi, exchangesApi } from '../api/endpoints'
 import type { ExchangeRequest, HandoverCode, ItemSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ExchangeStatusBadge } from '../components/ExchangeStatusBadge'
+import { PaymentPanel } from '../components/PaymentPanel'
 import { Avatar, Button, Card, ErrorBox, Field, Modal, Spinner, Stars, TextArea } from '../components/ui'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
@@ -120,6 +121,10 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
           </div>
         </div>
       </Card>
+
+      {request.item.itemType === 'SALE' && request.item.price > 0 && request.status !== 'PENDING' && request.status !== 'REJECTED' && (
+        <PaymentPanel request={request} isBuyer={!isOwner} />
+      )}
 
       {request.status === 'PENDING' && (
         <Card className="flex flex-wrap items-center justify-between gap-3">
