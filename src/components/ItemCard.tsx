@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { assetUrl } from '../api/client'
 import type { ItemSummary, ItemType } from '../api/types'
 import { CONDITION_LABELS, ITEM_TYPE_LABELS, priceLabel, STATUS_LABELS, timeAgo } from '../lib/format'
+import { FavoriteButton } from './FavoriteButton'
 import { Avatar, Skeleton } from './ui'
 import { cn } from '../lib/cn'
 
@@ -42,6 +43,7 @@ export function ItemCard({ item, showStatus = false }: { item: ItemSummary; show
             {STATUS_LABELS[item.status]}
           </span>
         )}
+        <FavoriteButton itemId={item.id} ownerId={item.owner.id} className="absolute bottom-3 right-3" />
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">
         <h3 className="line-clamp-2 min-h-10 text-sm font-medium leading-5 text-slate-800 group-hover:text-brand-700">{item.title}</h3>

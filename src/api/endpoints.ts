@@ -82,6 +82,14 @@ export const adminCatalogApi = {
   deleteUniversity: (id: number) => api<void>(`/api/admin/universities/${id}`, { method: 'DELETE' }),
 }
 
+/** Listings the signed-in user saved ("Tin đã lưu"). */
+export const favoritesApi = {
+  list: (page = 0) => api<Page<ItemSummary>>('/api/users/me/favorites', { query: { page, size: 20 } }),
+  ids: () => api<number[]>('/api/users/me/favorites/ids'),
+  add: (itemId: number) => api<void>(`/api/users/me/favorites/${itemId}`, { method: 'PUT' }),
+  remove: (itemId: number) => api<void>(`/api/users/me/favorites/${itemId}`, { method: 'DELETE' }),
+}
+
 /** Users you blocked: they cannot chat with you or send you exchange requests, and vice versa. */
 export const blocksApi = {
   list: () => api<Page<UserSummary>>('/api/blocks', { query: { size: 50 } }),
