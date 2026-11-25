@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
-import { Camera, Loader2 } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Ban, Camera, Loader2 } from 'lucide-react'
 import { useRef } from 'react'
+import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { usersApi } from '../api/endpoints'
+import { blocksApi, usersApi } from '../api/endpoints'
 import type { CurrentUser } from '../api/types'
 import { useAuth } from '../auth/useAuth'
-import { Avatar, Button, Card, Field, PageHeader } from '../components/ui'
+import { useBlockedUsers } from '../hooks/useBlockedUsers'
+import { Avatar, Button, Card, Field, PageHeader, Spinner } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 import { IMAGE_ACCEPT, prepareImage } from '../lib/images'
 import { passwordSchema } from '../lib/schemas'
@@ -22,6 +24,7 @@ export function SettingsPage() {
       <ProfileSection user={user} />
       <PasswordSection />
       <NotificationSection user={user} />
+      <BlockedSection />
     </div>
   )
 }
@@ -186,6 +189,48 @@ function NotificationSection({ user }: { user: CurrentUser }) {
       >
         <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${user.emailNotifications ? 'left-6' : 'left-1'}`} />
       </button>
+    </Card>
+  )
+}
+
+function BlockedSection() {
+  const queryClient = useQueryClient()
+  const blocks = useBlockedUsers()
+  const unblock = useMutation({
+    mutationFn: (userId: number) => blocksApi.unblock(userId),
+    onSuccess: () => {
+      toast.success('Đã bỏ chặn')
+      void queryClient.invalidateQueries({ queryKey: ['blocks'] })
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
+  return (
+    <Card className="p-6">
+      <h2 className="font-semibold">Người đã chặn</h2>
+      <p className="mb-4 text-sm text-slate-500">Bạn và những người này không thể nhắn tin hay gửi yêu cầu giao dịch cho nhau. Họ không được thông báo khi bị chặn.</p>
+      {blocks.isPending ? (
+        <Spinner />
+      ) : !blocks.data || blocks.data.content.length === 0 ? (
+        <p className="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+          <Ban size={16} /> Bạn chưa chặn ai.
+        </p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {blocks.data.content.map((blocked) => (
+            <li key={blocked.id} className="flex items-center gap-3 py-3">
+              <Avatar name={blocked.fullName} url={blocked.avatarUrl} size={40} />
+              <Link to={`/users/${blocked.id}`} className="min-w-0 flex-1">
+                <p className="truncate font-medium hover:text-brand-600">{blocked.fullName}</p>
+                {blocked.university && <p className="truncate text-xs text-slate-400">{blocked.university}</p>}
+              </Link>
+              <Button size="sm" variant="secondary" loading={unblock.isPending && unblock.variables === blocked.id} onClick={() => unblock.mutate(blocked.id)}>
+                Bỏ chặn
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
   )
 }
