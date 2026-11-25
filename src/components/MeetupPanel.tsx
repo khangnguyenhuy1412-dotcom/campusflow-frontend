@@ -30,7 +30,12 @@ export function MeetupPanel({ request }: { request: ExchangeRequest }) {
   const [editing, setEditing] = useState(false)
   const [place, setPlace] = useState('')
   const [customPlace, setCustomPlace] = useState('')
-  const [when, setWhen] = useState(() => localInputValue(new Date(Date.now() + 24 * 3600_000)))
+  // Default: tomorrow at noon, a sensible time to meet on campus
+  const [when, setWhen] = useState(() => {
+    const tomorrowNoon = new Date(Date.now() + 24 * 3600_000)
+    tomorrowNoon.setHours(12, 0, 0, 0)
+    return localInputValue(tomorrowNoon)
+  })
   // Earliest allowed time (the server enforces 15 minutes ahead); fixed when the panel opens
   const [minWhen] = useState(() => localInputValue(new Date(Date.now() + 15 * 60_000)))
 
