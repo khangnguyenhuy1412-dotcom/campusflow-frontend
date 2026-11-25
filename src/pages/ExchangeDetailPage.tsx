@@ -124,17 +124,18 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
         </div>
       </Card>
 
+      {request.agreedPrice !== null && request.offerBy !== null && request.status !== 'PENDING' && (
+        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Giá đã chốt sau thương lượng: <b>{formatPrice(request.agreedPrice)}</b> (giá đăng {formatPrice(request.item.price)})
+        </p>
+      )}
+
       {request.item.itemType === 'SALE' && request.item.price > 0 && request.status !== 'PENDING' && request.status !== 'REJECTED' && (
         <PaymentPanel request={request} isBuyer={!isOwner} />
       )}
 
       {request.status === 'PENDING' && <NegotiationPanel request={request} isOwner={isOwner} onUpdate={update} />}
 
-      {request.agreedPrice !== null && request.offerBy !== null && request.status !== 'PENDING' && (
-        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          Giá đã chốt sau thương lượng: <b>{formatPrice(request.agreedPrice)}</b> (giá đăng {formatPrice(request.item.price)})
-        </p>
-      )}
 
       {request.status === 'PENDING' && (
         <Card className="flex flex-wrap items-center justify-between gap-3">
