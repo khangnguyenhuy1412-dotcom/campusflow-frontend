@@ -1,20 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { GraduationCap, Pencil, Plus, Shapes, Trash2 } from 'lucide-react'
+import { GraduationCap, MapPin, Pencil, Plus, Shapes, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { adminCatalogApi, catalogApi } from '../../api/endpoints'
+import { adminCatalogApi, catalogApi, meetupsApi } from '../../api/endpoints'
 import type { Category, University } from '../../api/types'
 import { CategoryIcon } from '../../components/CategoryIcon'
-import { Button, Card, EmptyState, ErrorBox, Field, Modal, PageHeader, Skeleton, Tabs, TextArea } from '../../components/ui'
+import { Button, Card, EmptyState, ErrorBox, Field, Modal, PageHeader, Select, Skeleton, Tabs, TextArea } from '../../components/ui'
 import { CATEGORY_ICON_NAMES } from '../../lib/categoryIcons'
 import { cn } from '../../lib/cn'
 import { errorMessage } from '../../lib/errors'
 import { slugify } from '../../lib/slug'
 
-type Tab = 'categories' | 'universities'
+type Tab = 'categories' | 'universities' | 'spots'
 
 /** /admin/catalog: the category list and the universities whose email domains may register. */
 export function AdminCatalogPage() {
@@ -29,10 +29,11 @@ export function AdminCatalogPage() {
           tabs={[
             { value: 'categories', label: 'Danh mục' },
             { value: 'universities', label: 'Trường đại học' },
+            { value: 'spots', label: 'Điểm hẹn' },
           ]}
         />
       </div>
-      {tab === 'categories' ? <CategoriesSection /> : <UniversitiesSection />}
+      {tab === 'categories' ? <CategoriesSection /> : tab === 'universities' ? <UniversitiesSection /> : <SpotsSection />}
     </div>
   )
 }
@@ -288,5 +289,88 @@ function UniversityForm({ university, onClose }: { university: University | null
         </div>
       </form>
     </Modal>
+  )
+}
+
+// ------------------------------------------------------------------ meetup spots
+
+function SpotsSection() {
+  const queryClient = useQueryClient()
+  const spots = useQuery({ queryKey: ['admin', 'meetup-spots'], queryFn: meetupsApi.allSpots })
+  const universities = useQuery({ queryKey: ['universities'], queryFn: catalogApi.universities })
+  const [universityId, setUniversityId] = useState('')
+  const [name, setName] = useState('')
+  const [description, setDescription] = useState('')
+
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ['admin', 'meetup-spots'] })
+  const add = useMutation({
+    mutationFn: () => meetupsApi.addSpot({ universityId: Number(universityId), name: name.trim(), description: description.trim() || null }),
+    onSuccess: () => {
+      toast.success('Đã thêm điểm hẹn')
+      setName('')
+      setDescription('')
+      refresh()
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+  const remove = useMutation({
+    mutationFn: (id: number) => meetupsApi.removeSpot(id),
+    onSuccess: refresh,
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
+  return (
+    <div className="space-y-4">
+      <Card className="p-5">
+        <p className="mb-3 text-sm text-slate-500">Những nơi công cộng, quen thuộc trong khuôn viên trường để sinh viên chọn khi hẹn bàn giao.</p>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (universityId && name.trim()) add.mutate()
+          }}
+          className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] md:items-end"
+        >
+          <Select label="Trường" value={universityId} onChange={(event) => setUniversityId(event.target.value)}>
+            <option value="">Chọn trường</option>
+            {universities.data?.map((university) => (
+              <option key={university.id} value={university.id}>
+                {university.shortName}
+              </option>
+            ))}
+          </Select>
+          <Field label="Tên điểm hẹn" maxLength={150} placeholder="VD: Thư viện tầng trệt" value={name} onChange={(event) => setName(event.target.value)} />
+          <Field label="Mô tả (không bắt buộc)" maxLength={300} placeholder="VD: Sảnh trước quầy mượn trả" value={description} onChange={(event) => setDescription(event.target.value)} />
+          <Button type="submit" loading={add.isPending} disabled={!universityId || !name.trim()}>
+            <Plus size={16} /> Thêm
+          </Button>
+        </form>
+      </Card>
+      {spots.isPending ? (
+        <Skeleton className="h-40" />
+      ) : spots.isError ? (
+        <ErrorBox message={errorMessage(spots.error)} />
+      ) : spots.data.length === 0 ? (
+        <EmptyState icon={<MapPin size={26} />} title="Chưa có điểm hẹn nào" />
+      ) : (
+        <Card className="divide-y divide-slate-100 overflow-hidden">
+          {spots.data.map((spot) => (
+            <div key={spot.id} className="flex items-center gap-3 px-4 py-3">
+              <span className="flex h-10 w-14 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-xs font-bold text-sky-700">{spot.universityShortName}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{spot.name}</p>
+                {spot.description && <p className="truncate text-xs text-slate-400">{spot.description}</p>}
+              </div>
+              <button
+                onClick={() => window.confirm(`Xóa điểm hẹn "${spot.name}"?`) && remove.mutate(spot.id)}
+                className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                aria-label={`Xóa ${spot.name}`}
+              >
+                <Trash2 size={16} />
+              </button>
+            </div>
+          ))}
+        </Card>
+      )}
+    </div>
   )
 }

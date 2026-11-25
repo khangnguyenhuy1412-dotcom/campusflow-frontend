@@ -8,6 +8,7 @@ import { chatApi, exchangesApi } from '../api/endpoints'
 import type { ExchangeRequest, HandoverCode, ItemSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ExchangeStatusBadge } from '../components/ExchangeStatusBadge'
+import { MeetupPanel } from '../components/MeetupPanel'
 import { NegotiationPanel } from '../components/NegotiationPanel'
 import { PaymentPanel } from '../components/PaymentPanel'
 import { Avatar, Button, Card, ErrorBox, Field, Modal, Spinner, Stars, TextArea } from '../components/ui'
@@ -163,6 +164,8 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
           </div>
         </Card>
       )}
+
+      {request.status === 'ACCEPTED' && <MeetupPanel request={request} />}
 
       {request.status === 'ACCEPTED' && (
         <div className="grid gap-6 md:grid-cols-2">
