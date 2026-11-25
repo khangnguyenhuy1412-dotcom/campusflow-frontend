@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Headset, Lock, SendHorizontal } from 'lucide-react'
+import { ArrowLeft, Headset, Loader2, Lock, SendHorizontal } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -8,12 +8,14 @@ import { onSupportMessage } from '../realtime/events'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { formatTime, timeAgo } from '../lib/format'
+import { AttachButton, AttachmentView, PendingAttachment } from './MessageAttachment'
 import { Avatar, Badge, Button, ErrorBox, Spinner } from './ui'
 
 interface TicketApi {
   get: (id: number) => Promise<SupportTicket>
   messages: (id: number) => Promise<SupportMessage[]>
   send: (id: number, content: string) => Promise<SupportMessage>
+  sendAttachment: (id: number, file: File, caption: string) => Promise<SupportMessage>
   markRead: (id: number) => Promise<void>
   close: (id: number) => Promise<SupportTicket>
 }
@@ -28,6 +30,7 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
   const history = useQuery({ queryKey: ['support', 'messages', staffView, ticketId], queryFn: () => api.messages(ticketId), staleTime: Infinity })
   const [live, setLive] = useState<SupportMessage[]>([])
   const [draft, setDraft] = useState('')
+  const [file, setFile] = useState<File | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const markRead = useRef(() => {
@@ -43,10 +46,12 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
   }, [ticketId])
 
   const send = useMutation({
-    mutationFn: (content: string) => api.send(ticketId, content),
+    mutationFn: ({ content, attachment }: { content: string; attachment: File | null }) =>
+      attachment ? api.sendAttachment(ticketId, attachment, content) : api.send(ticketId, content),
     onSuccess: (message) => setLive((current) => (current.some((existing) => existing.id === message.id) ? current : [...current, message])),
-    onError: (error, content) => {
+    onError: (error, { content, attachment }) => {
       setDraft(content)
+      setFile(attachment)
       toast.error(errorMessage(error))
     },
   })
@@ -71,9 +76,10 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
   function submit(event: FormEvent) {
     event.preventDefault()
     const content = draft.trim()
-    if (!content || send.isPending) return
+    if ((!content && !file) || send.isPending) return
     setDraft('')
-    send.mutate(content)
+    setFile(null)
+    send.mutate({ content, attachment: file })
   }
 
   const info = ticket.data
@@ -131,11 +137,13 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
                 </span>
                 <div
                   className={cn(
-                    'max-w-[80%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2 text-sm shadow-sm',
+                    'max-w-[80%] whitespace-pre-line break-words rounded-2xl text-sm shadow-sm',
+                    message.attachmentUrl ? 'p-1.5' : 'px-3.5 py-2',
                     mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-white text-slate-800 ring-1 ring-slate-100',
                   )}
                 >
-                  {message.content}
+                  {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} />}
+                  {message.attachmentUrl ? message.content && <span className="block px-2 pt-1.5">{message.content}</span> : message.content}
                 </div>
               </div>
             )
@@ -146,28 +154,32 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
       {closed ? (
         <p className="border-t border-slate-100 p-4 text-center text-sm text-slate-500">Yêu cầu đã đóng. Mở yêu cầu mới nếu bạn cần hỗ trợ thêm.</p>
       ) : (
-        <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-100 p-3">
-          <textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
-            }}
-            rows={1}
-            maxLength={2000}
-            placeholder={staffView ? 'Trả lời sinh viên...' : 'Nhập nội dung...'}
-            aria-label="Tin nhắn"
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
-          />
-          <button
-            type="submit"
-            disabled={!draft.trim() || send.isPending}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-md shadow-brand-500/30 transition hover:brightness-110 disabled:opacity-40"
-            aria-label="Gửi"
-          >
-            <SendHorizontal size={18} />
-          </button>
-        </form>
+        <>
+          {file && <PendingAttachment file={file} onRemove={() => setFile(null)} />}
+          <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-100 p-3">
+            <AttachButton onPick={setFile} disabled={send.isPending} />
+            <textarea
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
+              }}
+              rows={1}
+              maxLength={2000}
+              placeholder={file ? 'Thêm chú thích (không bắt buộc)...' : staffView ? 'Trả lời sinh viên...' : 'Nhập nội dung, có thể gửi kèm ảnh/video...'}
+              aria-label="Tin nhắn"
+              className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+            />
+            <button
+              type="submit"
+              disabled={(!draft.trim() && !file) || send.isPending}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-md shadow-brand-500/30 transition hover:brightness-110 disabled:opacity-40"
+              aria-label="Gửi"
+            >
+              {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}
+            </button>
+          </form>
+        </>
       )}
     </div>
   )
