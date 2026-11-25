@@ -15,6 +15,8 @@ const ItemFormPage = lazy(() => import('./pages/ItemFormPage').then((module) => 
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })))
 const FavoritesPage = lazy(() => import('./pages/FavoritesPage').then((module) => ({ default: module.FavoritesPage })))
 const StatsPage = lazy(() => import('./pages/StatsPage').then((module) => ({ default: module.StatsPage })))
+const PaymentPage = lazy(() => import('./pages/PaymentPage').then((module) => ({ default: module.PaymentPage })))
+const PaymentsHistoryPage = lazy(() => import('./pages/PaymentsHistoryPage').then((module) => ({ default: module.PaymentsHistoryPage })))
 const MyItemsPage = lazy(() => import('./pages/MyItemsPage').then((module) => ({ default: module.MyItemsPage })))
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })))
@@ -50,6 +52,8 @@ export default function App() {
           <Route path="me/items" element={<MyItemsPage />} />
           <Route path="me/favorites" element={<FavoritesPage />} />
           <Route path="me/stats" element={<StatsPage />} />
+          <Route path="me/payments" element={<PaymentsHistoryPage />} />
+          <Route path="payments/:ref" element={<PaymentPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route path="chat/:id" element={<ChatPage />} />
           <Route path="exchanges" element={<ExchangesPage />} />
