@@ -42,7 +42,7 @@ export function BlockButton({ userId, userName, variant = 'text', className }: {
       disabled={toggle.isPending || blocks.isPending}
       title={blocked ? 'Bỏ chặn người dùng' : 'Chặn người dùng'}
       className={cn(
-        'inline-flex items-center gap-1.5 transition disabled:opacity-50',
+        'inline-flex items-center gap-1.5 whitespace-nowrap transition disabled:opacity-50',
         variant === 'text'
           ? 'h-10 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600'
           : 'rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600',
