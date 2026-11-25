@@ -8,11 +8,12 @@ import { chatApi, exchangesApi } from '../api/endpoints'
 import type { ExchangeRequest, HandoverCode, ItemSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ExchangeStatusBadge } from '../components/ExchangeStatusBadge'
+import { NegotiationPanel } from '../components/NegotiationPanel'
 import { PaymentPanel } from '../components/PaymentPanel'
 import { Avatar, Button, Card, ErrorBox, Field, Modal, Spinner, Stars, TextArea } from '../components/ui'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
-import { formatTime, priceLabel, timeAgo } from '../lib/format'
+import { formatPrice, formatTime, priceLabel, timeAgo } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ExchangeDetailPage() {
@@ -126,6 +127,14 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
         <PaymentPanel request={request} isBuyer={!isOwner} />
       )}
 
+      {request.status === 'PENDING' && <NegotiationPanel request={request} isOwner={isOwner} onUpdate={update} />}
+
+      {request.agreedPrice !== null && request.offerBy !== null && request.status !== 'PENDING' && (
+        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Giá đã chốt sau thương lượng: <b>{formatPrice(request.agreedPrice)}</b> (giá đăng {formatPrice(request.item.price)})
+        </p>
+      )}
+
       {request.status === 'PENDING' && (
         <Card className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-600">
@@ -137,8 +146,13 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
                 <Button variant="danger" loading={action.isPending} onClick={() => action.mutate(() => exchangesApi.reject(request.id))}>
                   <X size={16} /> Từ chối
                 </Button>
-                <Button loading={action.isPending} onClick={() => action.mutate(() => exchangesApi.accept(request.id))}>
-                  <Check size={16} /> Chấp nhận
+                <Button
+                  loading={action.isPending}
+                  disabled={request.offerBy === 'OWNER'}
+                  title={request.offerBy === 'OWNER' ? 'Đang chờ người mua trả lời giá bạn đưa ra' : undefined}
+                  onClick={() => action.mutate(() => exchangesApi.accept(request.id))}
+                >
+                  <Check size={16} /> {request.offerBy === 'REQUESTER' && request.offerPrice !== null ? `Chấp nhận ${formatPrice(request.offerPrice)}` : 'Chấp nhận'}
                 </Button>
               </>
             ) : (
