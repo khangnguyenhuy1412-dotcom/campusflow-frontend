@@ -176,8 +176,19 @@ export interface ExchangeRequest {
   /** Only shared once the request is accepted. */
   counterpartContact: { fullName: string; email: string; phoneNumber: string | null } | null
   handoverVerified: boolean
+  /** The price proposal on the table (SALE negotiation), and who made it. */
+  offerPrice: number | null
+  offerBy: 'REQUESTER' | 'OWNER' | null
+  /** Fixed when the deal is accepted. */
+  agreedPrice: number | null
   createdAt: string
   updatedAt: string
+}
+
+export interface PriceOffer {
+  amount: number
+  byOwner: boolean
+  createdAt: string
 }
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'SETTLED' | 'REFUNDED' | 'FAILED' | 'EXPIRED'

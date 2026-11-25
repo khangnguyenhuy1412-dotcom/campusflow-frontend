@@ -39,7 +39,7 @@ export function PaymentPanel({ request, isBuyer }: { request: ExchangeRequest; i
         <div className="min-w-0 flex-1 basis-52">
           <p className="font-semibold">Thanh toán trực tuyến</p>
           <p className="text-sm text-slate-500">
-            {formatPrice(latest?.amount ?? request.item.price)} · tiền được giữ đến khi hai bạn xác nhận bàn giao
+            {formatPrice(latest?.amount ?? request.agreedPrice ?? request.item.price)} · tiền được giữ đến khi hai bạn xác nhận bàn giao
           </p>
         </div>
         {latest && <Badge tone={PAYMENT_STATUS_TONES[latest.status]}>{PAYMENT_STATUS_LABELS[latest.status]}</Badge>}

@@ -24,6 +24,7 @@ import type {
   ModerationAction,
   Page,
   Payment,
+  PriceOffer,
   PublicProfile,
   ReportDetail,
   ReportReason,
@@ -176,11 +177,15 @@ export const usersApi = {
 }
 
 export const exchangesApi = {
-  create: (itemId: number, message: string | null, offeredItemId?: number) =>
+  create: (itemId: number, message: string | null, offeredItemId?: number, offerPrice?: number) =>
     api<ExchangeRequest>('/api/exchange-requests', {
       method: 'POST',
-      body: { itemId, message, offeredItemId: offeredItemId ?? null },
+      body: { itemId, message, offeredItemId: offeredItemId ?? null, offerPrice: offerPrice ?? null },
     }),
+  counterOffer: (id: number, amount: number) =>
+    api<ExchangeRequest>(`/api/exchange-requests/${id}/counter-offer`, { method: 'POST', body: { amount } }),
+  acceptOffer: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/accept-offer`, { method: 'POST' }),
+  offers: (id: number) => api<PriceOffer[]>(`/api/exchange-requests/${id}/offers`),
   sent: (status: ExchangeStatus | undefined, page = 0) =>
     api<Page<ExchangeRequest>>('/api/exchange-requests/sent', { query: { status, page, size: 10 } }),
   received: (status: ExchangeStatus | undefined, page = 0) =>
