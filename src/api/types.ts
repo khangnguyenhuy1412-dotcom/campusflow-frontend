@@ -196,6 +196,7 @@ export interface PublicProfile {
   reviewCount: number
   verified: boolean
   joinedAt: string
+  followerCount: number
 }
 
 export type ExchangeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED'

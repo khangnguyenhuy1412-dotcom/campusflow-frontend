@@ -1,15 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Camera, Loader2 } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { blocksApi, usersApi } from '../api/endpoints'
+import { blocksApi, followsApi, usersApi } from '../api/endpoints'
 import type { CurrentUser } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { useBlockedUsers } from '../hooks/useBlockedUsers'
+import { useFollowing } from '../hooks/useFollowing'
 import { Avatar, Button, Card, Field, PageHeader, Spinner } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 import { IMAGE_ACCEPT, prepareImage } from '../lib/images'
@@ -24,6 +25,7 @@ export function SettingsPage() {
       <ProfileSection user={user} />
       <PasswordSection />
       <NotificationSection user={user} />
+      <FollowingSection />
       <BlockedSection />
     </div>
   )
@@ -226,6 +228,37 @@ function BlockedSection() {
               </Link>
               <Button size="sm" variant="secondary" loading={unblock.isPending && unblock.variables === blocked.id} onClick={() => unblock.mutate(blocked.id)}>
                 Bỏ chặn
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+function FollowingSection() {
+  const list = useQuery({ queryKey: ['following', 'list'], queryFn: followsApi.list })
+  const following = useFollowing()
+  return (
+    <Card className="p-6">
+      <h2 className="font-semibold">Người bán đang theo dõi</h2>
+      <p className="mb-4 text-sm text-slate-500">Bạn nhận thông báo mỗi khi những người này đăng món mới.</p>
+      {list.isPending ? (
+        <Spinner />
+      ) : !list.data || list.data.content.length === 0 ? (
+        <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">Bạn chưa theo dõi ai. Bấm “Theo dõi” trên trang cá nhân của người bán.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {list.data.content.map((seller) => (
+            <li key={seller.id} className="flex items-center gap-3 py-3">
+              <Avatar name={seller.fullName} url={seller.avatarUrl} size={40} />
+              <Link to={`/users/${seller.id}`} className="min-w-0 flex-1">
+                <p className="truncate font-medium hover:text-brand-600">{seller.fullName}</p>
+                {seller.university && <p className="truncate text-xs text-slate-400">{seller.university}</p>}
+              </Link>
+              <Button size="sm" variant="secondary" disabled={following.pending} onClick={() => following.toggle(seller.id)}>
+                {following.isFollowing(seller.id) ? 'Bỏ theo dõi' : 'Theo dõi lại'}
               </Button>
             </li>
           ))}
