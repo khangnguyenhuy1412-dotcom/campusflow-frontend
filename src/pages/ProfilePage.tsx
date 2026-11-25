@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, GraduationCap, Package, Settings, ShieldCheck, Star } from 'lucide-react'
+import { CalendarDays, GraduationCap, Package, Settings, ShieldCheck, Star, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -8,6 +8,7 @@ import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
 import { BlockButton } from '../components/BlockButton'
+import { FollowButton } from '../components/FollowButton'
 import { ReportButton } from '../components/ReportButton'
 import { Avatar, Button, Card, EmptyState, ErrorBox, Skeleton, Stars, Tabs, TextArea } from '../components/ui'
 import { errorMessage } from '../lib/errors'
@@ -52,6 +53,9 @@ export function ProfilePage() {
                     <span className="flex items-center gap-1">
                       <CalendarDays size={16} /> Tham gia {formatDate(profile.data.joinedAt)}
                     </span>
+                    <span className="flex items-center gap-1">
+                      <Users size={16} /> {profile.data.followerCount} người theo dõi
+                    </span>
                   </div>
                 </div>
               </div>
@@ -63,6 +67,7 @@ export function ProfilePage() {
                   </p>
                   <p className="text-xs text-amber-700">{profile.data.reviewCount} đánh giá</p>
                 </div>
+                {!isMe && <FollowButton userId={profile.data.id} />}
                 {!isMe && <BlockButton userId={profile.data.id} userName={profile.data.fullName} />}
                 {!isMe && <ReportButton targetType="USER" targetId={profile.data.id} variant="icon" />}
                 {isMe && (
