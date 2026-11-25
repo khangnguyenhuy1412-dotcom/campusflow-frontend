@@ -5,6 +5,7 @@ import type {
   AppNotification,
   AuditLog,
   AuthResponse,
+  BannedKeyword,
   Category,
   ChatMessage,
   Conversation,
@@ -19,6 +20,7 @@ import type {
   ItemSearchParams,
   ItemStatus,
   ItemSummary,
+  KeywordAction,
   ModerationAction,
   Page,
   Payment,
@@ -100,6 +102,14 @@ export const favoritesApi = {
   ids: () => api<number[]>('/api/users/me/favorites/ids'),
   add: (itemId: number) => api<void>(`/api/users/me/favorites/${itemId}`, { method: 'PUT' }),
   remove: (itemId: number) => api<void>(`/api/users/me/favorites/${itemId}`, { method: 'DELETE' }),
+}
+
+/** Admin: words the automatic filter blocks or sends to the moderators. */
+export const keywordsApi = {
+  list: () => api<BannedKeyword[]>('/api/admin/banned-keywords'),
+  add: (phrase: string, action: KeywordAction, reason: ReportReason) =>
+    api<BannedKeyword>('/api/admin/banned-keywords', { method: 'POST', body: { phrase, action, reason } }),
+  remove: (id: number) => api<void>(`/api/admin/banned-keywords/${id}`, { method: 'DELETE' }),
 }
 
 /** Users you blocked: they cannot chat with you or send you exchange requests, and vice versa. */

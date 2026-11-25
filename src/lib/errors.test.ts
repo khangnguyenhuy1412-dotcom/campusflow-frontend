@@ -7,6 +7,9 @@ describe('errorMessage', () => {
     expect(errorMessage(new ApiError(401, 'Invalid email or password'))).toBe('Email hoặc mật khẩu không đúng.')
     expect(errorMessage(new ApiError(400, 'Incorrect verification code, 3 attempts left'))).toBe('Mã không đúng, bạn còn 3 lần thử.')
     expect(errorMessage(new ApiError(409, 'You can bump this listing again in 5 hours'))).toBe('Bạn có thể đẩy tin này lại sau 5 giờ nữa.')
+    expect(errorMessage(new ApiError(400, 'Your text contains a prohibited term ("ma túy"); please remove it'))).toBe(
+      'Nội dung có từ không được phép ("ma túy"). Vui lòng sửa lại.',
+    )
   })
 
   it('keeps unknown client errors as sent, so nothing is silently hidden', () => {
