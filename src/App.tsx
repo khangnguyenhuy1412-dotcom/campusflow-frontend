@@ -13,6 +13,7 @@ const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then(
 const ItemDetailPage = lazy(() => import('./pages/ItemDetailPage').then((module) => ({ default: module.ItemDetailPage })))
 const ItemFormPage = lazy(() => import('./pages/ItemFormPage').then((module) => ({ default: module.ItemFormPage })))
 const LoginPage = lazy(() => import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })))
+const FavoritesPage = lazy(() => import('./pages/FavoritesPage').then((module) => ({ default: module.FavoritesPage })))
 const MyItemsPage = lazy(() => import('./pages/MyItemsPage').then((module) => ({ default: module.MyItemsPage })))
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })))
@@ -46,6 +47,7 @@ export default function App() {
         <Route element={<RequireAuth />}>
           <Route path="settings" element={<SettingsPage />} />
           <Route path="me/items" element={<MyItemsPage />} />
+          <Route path="me/favorites" element={<FavoritesPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route path="chat/:id" element={<ChatPage />} />
           <Route path="exchanges" element={<ExchangesPage />} />
