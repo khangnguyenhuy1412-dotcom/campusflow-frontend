@@ -27,7 +27,10 @@ export function PriceSuggestion({ categoryId, condition, onUse }: { categoryId: 
   const source =
     data.basis === 'COMPLETED'
       ? `${data.completedCount} giao dịch đã hoàn tất`
-      : `${data.completedCount} giao dịch và ${data.listedCount} tin đang bán`
+      : data.completedCount === 0
+        ? `${data.listedCount} tin đang bán (chưa có giao dịch hoàn tất)`
+        : `${data.completedCount} giao dịch và ${data.listedCount} tin đang bán`
+  const range = data.p25 === data.p75 ? `ở mức ${formatPrice(data.p25!)}` : `ở khoảng ${formatPrice(data.p25!)} – ${formatPrice(data.p75!)}`
 
   return (
     <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-sm">
@@ -40,7 +43,7 @@ export function PriceSuggestion({ categoryId, condition, onUse }: { categoryId: 
         </button>
       </div>
       <p className="mt-1 text-xs text-amber-800/80">
-        Phần lớn ở khoảng {formatPrice(data.p25!)} – {formatPrice(data.p75!)} (thấp nhất {formatPrice(data.min!)}, cao nhất {formatPrice(data.max!)}). Dựa trên {source}
+        Phần lớn {range} (thấp nhất {formatPrice(data.min!)}, cao nhất {formatPrice(data.max!)}). Dựa trên {source}
         {data.sameCondition ? ` cùng tình trạng “${CONDITION_LABELS[condition].toLowerCase()}”` : ' trong cả danh mục'}.
       </p>
     </div>
