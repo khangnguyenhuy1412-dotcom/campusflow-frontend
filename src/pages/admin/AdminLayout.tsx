@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Ban, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users } from 'lucide-react'
+import { ArrowLeft, Ban, FileWarning, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { moderationApi } from '../../api/endpoints'
 import { useAuth } from '../../auth/useAuth'
@@ -25,6 +25,7 @@ export function AdminLayout() {
   const links = [
     ...(admin ? [{ to: '/admin', end: true, icon: LayoutDashboard, label: 'Tổng quan' }] : []),
     { to: '/admin/reports', end: false, icon: Flag, label: 'Báo cáo vi phạm', badge: openReports.data?.totalElements },
+    { to: '/admin/disputes', end: false, icon: FileWarning, label: 'Khiếu nại' },
     { to: '/admin/support', end: false, icon: Headset, label: 'Hỗ trợ' },
     ...(admin
       ? [

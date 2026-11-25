@@ -8,6 +8,7 @@ import { chatApi, exchangesApi } from '../api/endpoints'
 import type { ExchangeRequest, HandoverCode, ItemSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ExchangeStatusBadge } from '../components/ExchangeStatusBadge'
+import { DisputePanel, EvidencePanel } from '../components/DisputePanels'
 import { MeetupPanel } from '../components/MeetupPanel'
 import { NegotiationPanel } from '../components/NegotiationPanel'
 import { PaymentPanel } from '../components/PaymentPanel'
@@ -167,6 +168,10 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
       )}
 
       {request.status === 'ACCEPTED' && <MeetupPanel request={request} />}
+
+      {(request.status === 'ACCEPTED' || request.status === 'COMPLETED') && <EvidencePanel request={request} isOwner={isOwner} />}
+
+      {request.status === 'COMPLETED' && <DisputePanel request={request} isOwner={isOwner} />}
 
       {request.status === 'ACCEPTED' && (
         <div className="grid gap-6 md:grid-cols-2">

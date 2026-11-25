@@ -10,6 +10,10 @@ import type {
   Category,
   ChatMessage,
   Conversation,
+  Dispute,
+  DisputeReason,
+  DisputeStatus,
+  Evidence,
   CurrentUser,
   ExchangeRequest,
   ExchangeStatus,
@@ -100,6 +104,34 @@ export const paymentsApi = {
   get: (txnRef: string) => api<Payment>(`/api/payments/${txnRef}`),
   mockResult: (txnRef: string, success: boolean) => api<Payment>(`/api/payments/${txnRef}/mock-result`, { method: 'POST', body: { success } }),
   history: (page = 0) => api<Page<Payment>>('/api/users/me/payments', { query: { page, size: 20 } }),
+}
+
+function evidenceForm(file: File, caption: string): FormData {
+  const form = new FormData()
+  form.append('file', file)
+  if (caption) form.append('caption', caption)
+  return form
+}
+
+/** Timestamped, hashed evidence of a deal or a report, and complaints after a deal. */
+export const disputesApi = {
+  evidence: (exchangeRequestId: number) => api<Evidence[]>(`/api/exchange-requests/${exchangeRequestId}/evidence`),
+  addEvidence: (exchangeRequestId: number, file: File, caption: string) =>
+    api<Evidence>(`/api/exchange-requests/${exchangeRequestId}/evidence`, { method: 'POST', formData: evidenceForm(file, caption) }),
+  /** Undefined (204) when nobody complained. */
+  get: (exchangeRequestId: number) => api<Dispute | undefined>(`/api/exchange-requests/${exchangeRequestId}/dispute`),
+  open: (exchangeRequestId: number, reason: DisputeReason, description: string) =>
+    api<Dispute>(`/api/exchange-requests/${exchangeRequestId}/dispute`, { method: 'POST', body: { reason, description } }),
+  respond: (exchangeRequestId: number, response: string) =>
+    api<Dispute>(`/api/exchange-requests/${exchangeRequestId}/dispute/response`, { method: 'POST', body: { response } }),
+  addReportEvidence: (reportId: number, file: File) =>
+    api<Evidence>(`/api/reports/${reportId}/evidence`, { method: 'POST', formData: evidenceForm(file, '') }),
+  reportEvidence: (reportId: number) => api<Evidence[]>(`/api/moderation/reports/${reportId}/evidence`),
+  queue: (status: DisputeStatus | undefined, page = 0) =>
+    api<Page<Dispute>>('/api/moderation/disputes', { query: { status, page, size: 15 } }),
+  detail: (id: number) => api<Dispute>(`/api/moderation/disputes/${id}`),
+  resolve: (id: number, buyerWins: boolean, note: string | null) =>
+    api<Dispute>(`/api/moderation/disputes/${id}/resolve`, { method: 'POST', body: { buyerWins, note } }),
 }
 
 /** Where and when to hand an item over, and the admin list of campus spots. */
