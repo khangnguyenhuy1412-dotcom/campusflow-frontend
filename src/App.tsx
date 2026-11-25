@@ -30,6 +30,7 @@ const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage').the
 const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage').then((module) => ({ default: module.AdminUsersPage })))
 const AdminSupportPage = lazy(() => import('./pages/admin/AdminSupportPage').then((module) => ({ default: module.AdminSupportPage })))
 const AdminCatalogPage = lazy(() => import('./pages/admin/AdminCatalogPage').then((module) => ({ default: module.AdminCatalogPage })))
+const AdminKeywordsPage = lazy(() => import('./pages/admin/AdminKeywordsPage').then((module) => ({ default: module.AdminKeywordsPage })))
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
 const WantedPage = lazy(() => import('./pages/WantedPage').then((module) => ({ default: module.WantedPage })))
 
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="reports" element={<AdminReportsPage />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="catalog" element={<AdminCatalogPage />} />
+            <Route path="keywords" element={<AdminKeywordsPage />} />
             <Route path="support" element={<AdminSupportPage />} />
             <Route path="support/:id" element={<AdminSupportPage />} />
             <Route path="audit" element={<AdminAuditPage />} />

@@ -65,13 +65,14 @@ export function AdminReportsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone="rose">{REPORT_REASON_LABELS[report.reason]}</Badge>
                     <Badge>{REPORT_TARGET_LABELS[report.targetType]}</Badge>
+                    {report.automatic && <Badge tone="violet">Tự động</Badge>}
                     <span className="text-xs text-slate-400">
                       #{report.id} · {timeAgo(report.createdAt)}
                     </span>
                   </div>
                   <p className="mt-1.5 truncate text-sm font-medium text-slate-800">{targetSummary(report)}</p>
                   <p className="truncate text-xs text-slate-500">
-                    Báo cáo bởi {report.reporter.fullName}
+                    {report.reporter ? `Báo cáo bởi ${report.reporter.fullName}` : 'Hệ thống tự phát hiện'}
                     {report.details ? ` — “${report.details}”` : ''}
                   </p>
                 </div>
@@ -145,7 +146,7 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
       staffSupportApi.open(
         person.id,
         `Về báo cáo #${report.id}`,
-        person.id === report.reporter.id
+        person.id === report.reporter?.id
           ? 'Chào bạn, đội kiểm duyệt đang xem báo cáo của bạn và cần thêm thông tin.'
           : 'Chào bạn, nội dung của bạn đang bị báo cáo. Bạn có thể giải thích thêm tại đây.',
         report.id,
@@ -198,15 +199,17 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
         <section>
           <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">Người báo cáo</p>
           <p className="text-sm">
-            <span className="font-medium">{report.reporter.fullName}</span>
+            <span className="font-medium">{report.reporter ? report.reporter.fullName : 'Bộ lọc từ khóa tự động'}</span>
             {report.details && <span className="text-slate-600"> — “{report.details}”</span>}
           </p>
         </section>
 
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="soft" loading={contact.isPending && contact.variables?.id === report.reporter.id} onClick={() => contact.mutate(report.reporter)}>
-            <MessageSquareText size={14} /> Nhắn người báo cáo
-          </Button>
+          {report.reporter && (
+            <Button size="sm" variant="soft" loading={contact.isPending && contact.variables?.id === report.reporter.id} onClick={() => contact.mutate(report.reporter!)}>
+              <MessageSquareText size={14} /> Nhắn người báo cáo
+            </Button>
+          )}
           {report.targetUser && (
             <Button size="sm" variant="soft" loading={contact.isPending && contact.variables?.id === report.targetUser.id} onClick={() => contact.mutate(report.targetUser!)}>
               <MessageSquareText size={14} /> Nhắn người bị báo cáo
