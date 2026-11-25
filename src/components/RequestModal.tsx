@@ -22,6 +22,11 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
   const navigate = useNavigate()
   const [message, setMessage] = useState('')
   const [offeredId, setOfferedId] = useState<number | null>(null)
+  const [haggle, setHaggle] = useState(false)
+  const [offerPrice, setOfferPrice] = useState('')
+  const isSale = item.itemType === 'SALE' && item.price > 0
+  const offer = haggle && isSale && offerPrice ? Number(offerPrice) : undefined
+  const offerInvalid = offer !== undefined && (offer < 1000 || offer >= item.price)
   const isExchange = item.itemType === 'EXCHANGE'
   const myItems = useQuery({
     queryKey: ['my-items', 'AVAILABLE', 'offer'],
@@ -30,7 +35,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
   })
 
   const send = useMutation({
-    mutationFn: () => exchangesApi.create(item.id, message.trim() || null, offeredId ?? undefined),
+    mutationFn: () => exchangesApi.create(item.id, message.trim() || null, offeredId ?? undefined, offer),
     onSuccess: (request) => {
       toast.success('Đã gửi yêu cầu! Người đăng sẽ nhận được thông báo.')
       onClose()
@@ -86,6 +91,36 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
           </div>
         )}
 
+        {isSale && (
+          <div className="rounded-2xl border border-slate-200 p-3">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+              <input type="checkbox" checked={haggle} onChange={(event) => setHaggle(event.target.checked)} className="h-4 w-4 accent-brand-600" />
+              Trả giá (đề nghị mức giá thấp hơn)
+            </label>
+            {haggle && (
+              <div className="mt-3">
+                <div className="relative">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={1000}
+                    step={1000}
+                    value={offerPrice}
+                    onChange={(event) => setOfferPrice(event.target.value)}
+                    placeholder={`Thấp hơn ${priceLabel(item.itemType, item.price)}`}
+                    aria-label="Giá đề nghị"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-4 pr-10 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
+                  />
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">đ</span>
+                </div>
+                <p className={cn('mt-1 text-xs', offerInvalid ? 'text-rose-600' : 'text-slate-500')}>
+                  {offerInvalid ? 'Giá đề nghị phải từ 1.000 đ và thấp hơn giá đăng.' : 'Người bán có thể đồng ý, từ chối hoặc trả giá lại.'}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
         <TextArea
           label="Lời nhắn cho người đăng"
           rows={4}
@@ -100,7 +135,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
           <Button variant="ghost" onClick={onClose}>
             Hủy
           </Button>
-          <Button loading={send.isPending} disabled={isExchange && offeredId === null} onClick={() => send.mutate()}>
+          <Button loading={send.isPending} disabled={(isExchange && offeredId === null) || offerInvalid || (haggle && isSale && !offerPrice)} onClick={() => send.mutate()}>
             Gửi yêu cầu
           </Button>
         </div>
