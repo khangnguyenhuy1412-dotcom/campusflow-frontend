@@ -30,6 +30,7 @@ import type {
   SupportMessage,
   SupportTicket,
   University,
+  UserSummary,
   WantedImage,
   WantedPost,
   WantedPostInput,
@@ -56,6 +57,36 @@ export const authApi = {
 export const catalogApi = {
   categories: () => api<Category[]>('/api/categories', { auth: false }),
   universities: () => api<University[]>('/api/universities', { auth: false }),
+}
+
+export interface CategoryInput {
+  name: string
+  slug: string
+  description: string | null
+  iconUrl: string | null
+}
+
+export interface UniversityInput {
+  name: string
+  shortName: string
+  emailDomain: string
+}
+
+/** Admin-only changes to the category list and the allowed university email domains. */
+export const adminCatalogApi = {
+  createCategory: (body: CategoryInput) => api<Category>('/api/admin/categories', { method: 'POST', body }),
+  updateCategory: (id: number, body: CategoryInput) => api<Category>(`/api/admin/categories/${id}`, { method: 'PUT', body }),
+  deleteCategory: (id: number) => api<void>(`/api/admin/categories/${id}`, { method: 'DELETE' }),
+  createUniversity: (body: UniversityInput) => api<University>('/api/admin/universities', { method: 'POST', body }),
+  updateUniversity: (id: number, body: UniversityInput) => api<University>(`/api/admin/universities/${id}`, { method: 'PUT', body }),
+  deleteUniversity: (id: number) => api<void>(`/api/admin/universities/${id}`, { method: 'DELETE' }),
+}
+
+/** Users you blocked: they cannot chat with you or send you exchange requests, and vice versa. */
+export const blocksApi = {
+  list: () => api<Page<UserSummary>>('/api/blocks', { query: { size: 50 } }),
+  block: (userId: number) => api<void>(`/api/blocks/${userId}`, { method: 'POST' }),
+  unblock: (userId: number) => api<void>(`/api/blocks/${userId}`, { method: 'DELETE' }),
 }
 
 function imagesForm(files: File[]): FormData {

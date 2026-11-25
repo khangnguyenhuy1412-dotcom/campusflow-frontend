@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Flag, Headset, LayoutDashboard, ScrollText, ShieldAlert, Users } from 'lucide-react'
+import { ArrowLeft, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { moderationApi } from '../../api/endpoints'
 import { useAuth } from '../../auth/useAuth'
@@ -29,6 +29,7 @@ export function AdminLayout() {
     ...(admin
       ? [
           { to: '/admin/users', end: false, icon: Users, label: 'Người dùng' },
+          { to: '/admin/catalog', end: false, icon: Shapes, label: 'Danh mục & trường' },
           { to: '/admin/audit', end: false, icon: ScrollText, label: 'Nhật ký' },
         ]
       : []),
