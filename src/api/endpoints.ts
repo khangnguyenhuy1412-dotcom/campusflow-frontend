@@ -11,6 +11,7 @@ import type {
   Category,
   ChatMessage,
   Conversation,
+  CounterpartSafety,
   Dispute,
   DisputeReason,
   DisputeStatus,
@@ -316,6 +317,7 @@ export const chatApi = {
     api<ChatMessage>(`/api/conversations/${id}/messages`, { method: 'POST', body: { content } }),
   sendAttachment: (id: number, file: File, caption: string) =>
     api<ChatMessage>(`/api/conversations/${id}/attachments`, { method: 'POST', formData: attachmentForm(file, caption) }),
+  safety: (id: number) => api<CounterpartSafety>(`/api/conversations/${id}/safety`),
   markRead: (id: number) => api<void>(`/api/conversations/${id}/read`, { method: 'POST' }),
 }
 
