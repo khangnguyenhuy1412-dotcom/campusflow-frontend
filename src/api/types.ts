@@ -165,6 +165,15 @@ export interface Meetup {
   updatedAt: string
 }
 
+export interface AiSuggestion {
+  /** Null when the suggested category is not one of ours. */
+  categoryId: number | null
+  categoryName: string | null
+  condition: ItemCondition | null
+  title: string
+  description: string
+}
+
 export interface Badge {
   code: 'FIRST_DEAL' | 'GENEROUS_GIVER' | 'TRUSTED_TRADER' | 'ECO_HERO' | string
   name: string
