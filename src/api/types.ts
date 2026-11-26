@@ -383,6 +383,16 @@ export interface ChatMessage {
   attachmentUrl: string | null
   attachmentType: AttachmentType | null
   createdAt: string
+  /** Scam patterns found in the text, shown to the reader: SUSPICIOUS_WORDS, EXTERNAL_LINK. */
+  warnings: string[]
+}
+
+export interface CounterpartSafety {
+  newAccount: boolean
+  joinedAt: string
+  verifiedDeals: number
+  reviewCount: number
+  reputationScore: number | null
 }
 
 export interface AppNotification {

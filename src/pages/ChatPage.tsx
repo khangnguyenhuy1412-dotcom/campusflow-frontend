@@ -8,6 +8,7 @@ import { chatApi } from '../api/endpoints'
 import type { ChatMessage, Conversation, Page } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { BlockButton } from '../components/BlockButton'
+import { CounterpartSafetyBanner, MessageWarning } from '../components/ChatSafety'
 import { AttachButton, AttachmentView, PendingAttachment } from '../components/MessageAttachment'
 import { Avatar, EmptyState, ErrorBox, Skeleton, Spinner } from '../components/ui'
 import { onChatMessage } from '../realtime/events'
@@ -204,6 +205,7 @@ function Thread({ conversationId }: { conversationId: number }) {
           <Skeleton className="h-10 w-48" />
         )}
       </header>
+      <CounterpartSafetyBanner conversationId={conversationId} />
 
       <div
         ref={scrollRef}
@@ -232,7 +234,7 @@ function Thread({ conversationId }: { conversationId: number }) {
             const previous = messages[index - 1]
             const grouped = previous?.senderId === message.senderId
             return (
-              <div key={message.id} className={cn('flex', mine ? 'justify-end' : 'justify-start', !grouped && 'pt-2')}>
+              <div key={message.id} className={cn('flex flex-col', mine ? 'items-end' : 'items-start', !grouped && 'pt-2')}>
                 <div
                   className={cn(
                     'group max-w-[78%] whitespace-pre-line break-words rounded-2xl text-sm shadow-sm',
@@ -245,6 +247,8 @@ function Thread({ conversationId }: { conversationId: number }) {
                   {message.attachmentUrl ? message.content && <span className="block px-2 pt-1.5">{message.content}</span> : message.content}
                   <span className={cn('ml-2 inline-block translate-y-0.5 text-[10px]', mine ? 'text-white/70' : 'text-slate-400')}>{formatTime(message.createdAt)}</span>
                 </div>
+                {/* Only the reader is warned; the sender knows what they wrote */}
+                {!mine && <MessageWarning warnings={message.warnings ?? []} />}
               </div>
             )
           })
