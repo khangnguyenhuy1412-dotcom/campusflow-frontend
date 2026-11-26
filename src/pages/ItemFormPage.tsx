@@ -12,6 +12,7 @@ import type { ItemCondition, ItemDetail, ItemImage, ItemInput, ItemType } from '
 import { useAuth } from '../auth/useAuth'
 import { ImagePicker, type PendingImage } from '../components/ImagePicker'
 import { Button, Card, EmptyState, ErrorBox, Field, Select, Spinner, TextArea } from '../components/ui'
+import { AiSuggestButton } from '../components/AiSuggestButton'
 import { PriceSuggestion } from '../components/PriceSuggestion'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
@@ -114,6 +115,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
   const itemType = useWatch({ control, name: 'itemType' })
   const categoryValue = useWatch({ control, name: 'categoryId' })
   const conditionValue = useWatch({ control, name: 'condition' })
+  const titleValue = useWatch({ control, name: 'title' })
   const locked = item !== null && item.status !== 'AVAILABLE' && item.status !== 'HIDDEN'
 
   async function onSubmit(values: FormValues) {
@@ -222,7 +224,23 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
             />
           </div>
 
-          <Field label="Tiêu đề" placeholder="VD: Giáo trình Giải tích 1 - bản 2023" error={errors.title?.message} {...register('title')} />
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="text-sm font-medium text-slate-700">Tiêu đề</span>
+              <AiSuggestButton
+                title={titleValue ?? ''}
+                photo={pending[0]?.file ?? null}
+                onSuggestion={(suggestion) => {
+                  const options = { shouldValidate: true, shouldDirty: true }
+                  setValue('title', suggestion.title, options)
+                  if (suggestion.categoryId !== null) setValue('categoryId', String(suggestion.categoryId), options)
+                  if (suggestion.condition) setValue('condition', suggestion.condition, options)
+                  if (suggestion.description) setValue('description', suggestion.description, options)
+                }}
+              />
+            </div>
+            <Field aria-label="Tiêu đề" placeholder="VD: Giáo trình Giải tích 1 - bản 2023" error={errors.title?.message} {...register('title')} />
+          </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <Select label="Danh mục" error={errors.categoryId?.message} {...register('categoryId')}>

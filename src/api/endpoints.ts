@@ -1,6 +1,7 @@
 import { api } from './client'
 import type {
   AdminStats,
+  AiSuggestion,
   AdminUser,
   AppNotification,
   AuditLog,
@@ -111,6 +112,17 @@ function evidenceForm(file: File, caption: string): FormData {
   form.append('file', file)
   if (caption) form.append('caption', caption)
   return form
+}
+
+/** Optional AI help on the listing form (the server holds the API key). */
+export const aiApi = {
+  status: () => api<{ enabled: boolean }>('/api/ai/status'),
+  suggest: (title: string, photo: File | null) => {
+    const form = new FormData()
+    form.append('title', title)
+    if (photo) form.append('photo', photo)
+    return api<AiSuggestion>('/api/ai/listing-suggestion', { method: 'POST', formData: form })
+  },
 }
 
 /** Timestamped, hashed evidence of a deal or a report, and complaints after a deal. */
