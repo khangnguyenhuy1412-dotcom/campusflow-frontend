@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { toast } from 'sonner'
 import { API_BASE_URL } from '../api/client'
-import type { AppNotification, ChatMessage, SupportMessage } from '../api/types'
+import type { AppNotification, ChatMessage, SupportMessage, UrgentRequest } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { tokenStore } from '../auth/tokenStore'
 import { emitChatMessage, emitSupportMessage } from './events'
@@ -41,6 +41,16 @@ export function RealtimeBridge() {
         client.subscribe('/user/queue/support', (frame) => {
           emitSupportMessage(JSON.parse(frame.body) as SupportMessage)
           queryClient.invalidateQueries({ queryKey: ['support'] })
+        })
+        // A student of the same university needs help right now
+        client.subscribe('/user/queue/urgent', (frame) => {
+          const request = JSON.parse(frame.body) as UrgentRequest
+          toast(`⚡ ${request.user.fullName} cần gấp`, {
+            description: request.content,
+            action: { label: 'Xem', onClick: () => window.location.assign('/urgent') },
+            duration: 10_000,
+          })
+          queryClient.invalidateQueries({ queryKey: ['urgent', 'board'] })
         })
         client.subscribe('/user/queue/notifications', (frame) => {
           const notification = JSON.parse(frame.body) as AppNotification

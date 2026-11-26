@@ -17,6 +17,7 @@ const FavoritesPage = lazy(() => import('./pages/FavoritesPage').then((module) =
 const StatsPage = lazy(() => import('./pages/StatsPage').then((module) => ({ default: module.StatsPage })))
 const PaymentPage = lazy(() => import('./pages/PaymentPage').then((module) => ({ default: module.PaymentPage })))
 const PaymentsHistoryPage = lazy(() => import('./pages/PaymentsHistoryPage').then((module) => ({ default: module.PaymentsHistoryPage })))
+const UrgentPage = lazy(() => import('./pages/UrgentPage').then((module) => ({ default: module.UrgentPage })))
 const MyItemsPage = lazy(() => import('./pages/MyItemsPage').then((module) => ({ default: module.MyItemsPage })))
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((module) => ({ default: module.ProfilePage })))
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then((module) => ({ default: module.RegisterPage })))
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="me/items" element={<MyItemsPage />} />
           <Route path="me/favorites" element={<FavoritesPage />} />
           <Route path="me/stats" element={<StatsPage />} />
+          <Route path="urgent" element={<UrgentPage />} />
           <Route path="me/payments" element={<PaymentsHistoryPage />} />
           <Route path="payments/:ref" element={<PaymentPage />} />
           <Route path="chat" element={<ChatPage />} />

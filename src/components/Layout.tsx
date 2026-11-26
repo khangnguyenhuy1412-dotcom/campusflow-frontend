@@ -78,6 +78,11 @@ export function Layout() {
                 Giao dịch
               </NavLink>
             )}
+            {status === 'authenticated' && (
+              <NavLink to="/urgent" className={NAV_LINK}>
+                ⚡ Cần gấp
+              </NavLink>
+            )}
           </nav>
           <form onSubmit={search} className="relative flex-1" role="search">
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
