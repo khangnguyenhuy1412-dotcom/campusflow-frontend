@@ -165,6 +165,26 @@ export interface Meetup {
   updatedAt: string
 }
 
+export interface UrgentRequest {
+  id: number
+  user: UserSummary
+  content: string
+  /** Campus spot name, if one was chosen. */
+  place: string | null
+  placeNote: string | null
+  status: 'OPEN' | 'RESOLVED' | 'CANCELLED'
+  expired: boolean
+  expiresAt: string
+  createdAt: string
+  responseCount: number
+  mine: boolean
+  helper: UserSummary | null
+  /** All offers for the requester; only your own for anyone else. */
+  responses: { id: number; user: UserSummary; message: string; createdAt: string }[]
+  /** The other person's contact once a helper was chosen (requester and helper only). */
+  contact: { fullName: string; email: string; phoneNumber: string | null } | null
+}
+
 export interface AiSuggestion {
   /** Null when the suggested category is not one of ours. */
   categoryId: number | null
