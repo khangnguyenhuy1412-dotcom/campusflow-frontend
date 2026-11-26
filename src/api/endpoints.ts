@@ -45,6 +45,7 @@ import type {
   SupportMessage,
   SupportTicket,
   University,
+  UrgentRequest,
   UserStats,
   UserSummary,
   WantedImage,
@@ -113,6 +114,19 @@ function evidenceForm(file: File, caption: string): FormData {
   form.append('file', file)
   if (caption) form.append('caption', caption)
   return form
+}
+
+/** "Cần gấp ở trường": quick help between students of the same university. */
+export const urgentApi = {
+  board: () => api<UrgentRequest[]>('/api/urgent-requests'),
+  mine: () => api<UrgentRequest[]>('/api/urgent-requests/mine'),
+  spots: () => api<MeetupSpot[]>('/api/urgent-requests/spots'),
+  get: (id: number) => api<UrgentRequest>(`/api/urgent-requests/${id}`),
+  create: (body: { content: string; spotId: number | null; placeNote: string | null; minutes: number }) =>
+    api<UrgentRequest>('/api/urgent-requests', { method: 'POST', body }),
+  respond: (id: number, message: string) => api<UrgentRequest>(`/api/urgent-requests/${id}/responses`, { method: 'POST', body: { message } }),
+  choose: (id: number, responseId: number) => api<UrgentRequest>(`/api/urgent-requests/${id}/responses/${responseId}/choose`, { method: 'POST' }),
+  cancel: (id: number) => api<UrgentRequest>(`/api/urgent-requests/${id}/cancel`, { method: 'POST' }),
 }
 
 /** Optional AI help on the listing form (the server holds the API key). */
