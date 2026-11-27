@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Ban, FileWarning, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
-import { moderationApi } from '../../api/endpoints'
+import { staffSupportApi } from '../../api/endpoints'
 import { useAuth } from '../../auth/useAuth'
 import { EmptyState } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -11,9 +11,10 @@ import { isAdmin, isStaff } from '../../lib/moderation'
 export function AdminLayout() {
   const { user } = useAuth()
   const admin = isAdmin(user?.roles)
-  const openReports = useQuery({
-    queryKey: ['moderation', 'open-count'],
-    queryFn: () => moderationApi.reports('OPEN', 0),
+  // What is waiting for the team; refreshed live by RealtimeBridge when users write or complain
+  const inbox = useQuery({
+    queryKey: ['moderation', 'inbox'],
+    queryFn: staffSupportApi.inbox,
     enabled: isStaff(user?.roles),
     refetchInterval: 60_000,
   })
@@ -24,9 +25,9 @@ export function AdminLayout() {
 
   const links = [
     ...(admin ? [{ to: '/admin', end: true, icon: LayoutDashboard, label: 'Tổng quan' }] : []),
-    { to: '/admin/reports', end: false, icon: Flag, label: 'Báo cáo vi phạm', badge: openReports.data?.totalElements },
-    { to: '/admin/disputes', end: false, icon: FileWarning, label: 'Khiếu nại' },
-    { to: '/admin/support', end: false, icon: Headset, label: 'Hỗ trợ' },
+    { to: '/admin/reports', end: false, icon: Flag, label: 'Báo cáo vi phạm', badge: inbox.data?.openReports },
+    { to: '/admin/disputes', end: false, icon: FileWarning, label: 'Khiếu nại', badge: inbox.data?.openDisputes },
+    { to: '/admin/support', end: false, icon: Headset, label: 'Hỗ trợ', badge: inbox.data?.ticketsAwaitingReply },
     ...(admin
       ? [
           { to: '/admin/users', end: false, icon: Users, label: 'Người dùng' },
@@ -67,9 +68,12 @@ export function AdminLayout() {
               {badge ? <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white">{badge}</span> : null}
             </NavLink>
           ))}
-          <NavLink to="/" className="mt-1 hidden items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-500 hover:bg-slate-100 lg:flex">
-            <ArrowLeft size={17} /> Về trang chính
-          </NavLink>
+          {/* Moderators are students who also trade; admin accounts have no marketplace to go back to */}
+          {!admin && (
+            <NavLink to="/" className="mt-1 hidden items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-500 hover:bg-slate-100 lg:flex">
+              <ArrowLeft size={17} /> Về trang chính
+            </NavLink>
+          )}
         </nav>
       </aside>
       <div className="min-w-0">

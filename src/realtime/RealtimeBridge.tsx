@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { API_BASE_URL } from '../api/client'
 import type { AppNotification, ChatMessage, SupportMessage, UrgentRequest } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { isStaff } from '../lib/moderation'
 import { tokenStore } from '../auth/tokenStore'
 import { emitChatMessage, emitSupportMessage } from './events'
 
@@ -21,6 +22,7 @@ export function RealtimeBridge() {
   const { status, user } = useAuth()
   const queryClient = useQueryClient()
   const userId = user?.id
+  const staff = isStaff(user?.roles)
 
   useEffect(() => {
     if (status !== 'authenticated' || !userId) return
@@ -39,9 +41,35 @@ export function RealtimeBridge() {
           queryClient.invalidateQueries({ queryKey: ['chat-unread'] })
         })
         client.subscribe('/user/queue/support', (frame) => {
-          emitSupportMessage(JSON.parse(frame.body) as SupportMessage)
+          const message = JSON.parse(frame.body) as SupportMessage
+          emitSupportMessage(message)
           queryClient.invalidateQueries({ queryKey: ['support'] })
+          if (staff && !message.fromStaff) {
+            // A student wrote to the team: refresh the counters and say so unless that thread is open
+            queryClient.invalidateQueries({ queryKey: ['moderation', 'inbox'] })
+            queryClient.invalidateQueries({ queryKey: ['dispute-tickets'] })
+            if (!window.location.pathname.startsWith(`/admin/support/${message.ticketId}`)) {
+              toast('💬 Tin nhắn hỗ trợ mới', {
+                description: message.content || 'Ảnh / video đính kèm',
+                action: { label: 'Mở', onClick: () => window.location.assign(`/admin/support/${message.ticketId}`) },
+              })
+            }
+          }
         })
+        if (staff) {
+          // New complaints and reports for the moderation team
+          client.subscribe('/user/queue/staff', (frame) => {
+            const alert = JSON.parse(frame.body) as { kind: 'DISPUTE' | 'REPORT'; id: number; title: string }
+            const dispute = alert.kind === 'DISPUTE'
+            toast(dispute ? '⚠️ Khiếu nại giao dịch mới' : '🚩 Báo cáo vi phạm mới', {
+              description: dispute ? alert.title : undefined,
+              action: { label: 'Xem', onClick: () => window.location.assign(dispute ? `/admin/disputes?open=${alert.id}` : '/admin/reports') },
+              duration: 10_000,
+            })
+            queryClient.invalidateQueries({ queryKey: ['moderation'] })
+            queryClient.invalidateQueries({ queryKey: ['disputes'] })
+          })
+        }
         // A student of the same university needs help right now
         client.subscribe('/user/queue/urgent', (frame) => {
           const request = JSON.parse(frame.body) as UrgentRequest
@@ -65,7 +93,7 @@ export function RealtimeBridge() {
     return () => {
       void client.deactivate()
     }
-  }, [status, userId, queryClient])
+  }, [status, userId, staff, queryClient])
 
   return null
 }

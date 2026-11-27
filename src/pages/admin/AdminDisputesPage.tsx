@@ -1,13 +1,17 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileWarning, Scale } from 'lucide-react'
+import { ExternalLink, Eye, FileWarning, MessageCircle, Scale } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { disputesApi } from '../../api/endpoints'
-import type { DisputeStatus } from '../../api/types'
+import { assetUrl } from '../../api/client'
+import { disputesApi, staffSupportApi } from '../../api/endpoints'
+import type { Dispute, DisputeStatus, UserSummary } from '../../api/types'
+import { useAuth } from '../../auth/useAuth'
 import { EvidenceList } from '../../components/EvidenceList'
+import { AttachmentView } from '../../components/MessageAttachment'
 import { Pagination } from '../../components/Pagination'
 import { Badge, Button, Card, EmptyState, ErrorBox, Modal, PageHeader, Skeleton, Tabs, TextArea } from '../../components/ui'
+import { cn } from '../../lib/cn'
 import { errorMessage } from '../../lib/errors'
 import { formatPrice, timeAgo } from '../../lib/format'
 import { DISPUTE_REASON_LABELS, DISPUTE_STATUS_LABELS } from '../../lib/moderation'
@@ -19,7 +23,8 @@ export function AdminDisputesPage() {
   const [params, setParams] = useSearchParams()
   const filter: Filter = params.get('status') === 'ALL' ? 'ALL' : 'OPEN'
   const page = Number(params.get('page')) || 0
-  const [openId, setOpenId] = useState<number | null>(null)
+  // Opened directly from a live alert or a support conversation: /admin/disputes?open=12
+  const [openId, setOpenId] = useState<number | null>(() => Number(params.get('open')) || null)
   const disputes = useQuery({
     queryKey: ['moderation', 'disputes', filter, page],
     queryFn: () => disputesApi.queue(filter === 'OPEN' ? 'OPEN' : undefined, page),
@@ -80,19 +85,21 @@ export function AdminDisputesPage() {
 
 function DisputeDetail({ id, onClose }: { id: number; onClose: () => void }) {
   const queryClient = useQueryClient()
+  const { user } = useAuth()
   const dispute = useQuery({ queryKey: ['moderation', 'dispute', id], queryFn: () => disputesApi.detail(id) })
   const [note, setNote] = useState('')
   const resolve = useMutation({
     mutationFn: (buyerWins: boolean) => disputesApi.resolve(id, buyerWins, note.trim() || null),
     onSuccess: () => {
       toast.success('Đã ra quyết định và thông báo cho hai bên')
-      void queryClient.invalidateQueries({ queryKey: ['moderation', 'disputes'] })
-      void queryClient.invalidateQueries({ queryKey: ['moderation', 'dispute', id] })
+      void queryClient.invalidateQueries({ queryKey: ['moderation'] })
       onClose()
     },
     onError: (error) => toast.error(errorMessage(error)),
   })
   const data = dispute.data
+  // Nobody decides their own case (the backend refuses it too)
+  const involved = Boolean(data && user && (data.buyer.id === user.id || data.seller.id === user.id))
 
   return (
     <Modal open onClose={onClose} title={`Khiếu nại #${id}`} size="lg">
@@ -100,14 +107,20 @@ function DisputeDetail({ id, onClose }: { id: number; onClose: () => void }) {
         dispute.isError ? <ErrorBox message={errorMessage(dispute.error)} /> : <Skeleton className="h-60" />
       ) : (
         <div className="space-y-5">
-          <section className="text-sm">
-            <Link to={`/exchanges/${data.exchangeRequestId}`} target="_blank" className="font-semibold hover:underline">
-              {data.item.title}
-            </Link>
-            <p className="text-slate-500">
-              {data.item.itemType === 'SALE' ? formatPrice(data.item.price) : 'Không mất phí'} · bàn giao lúc{' '}
-              {data.completedAt ? new Date(data.completedAt).toLocaleString('vi-VN') : '—'}
-            </p>
+          <section className="flex items-center gap-3 text-sm">
+            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+              {data.item.thumbnailUrl && <img src={assetUrl(data.item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold">{data.item.title}</p>
+              <p className="text-slate-500">
+                {data.item.itemType === 'SALE' ? formatPrice(data.item.price) : 'Không mất phí'} · giao dịch #{data.exchangeRequestId} · bàn giao lúc{' '}
+                {data.completedAt ? new Date(data.completedAt).toLocaleString('vi-VN') : '—'}
+              </p>
+            </div>
+            <a href={`/items/${data.item.id}`} target="_blank" rel="noreferrer" className="flex shrink-0 items-center gap-1 text-xs font-medium text-brand-600 hover:underline">
+              Xem tin công khai <ExternalLink size={13} />
+            </a>
           </section>
           <section className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-sky-50 p-3 text-sm">
@@ -124,18 +137,26 @@ function DisputeDetail({ id, onClose }: { id: number; onClose: () => void }) {
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Bằng chứng ({data.evidence.length})</p>
             <EvidenceList files={data.evidence} />
           </section>
+          <ContactSides dispute={data} />
+          <DealChat disputeId={id} />
           {data.status === 'OPEN' ? (
-            <section className="space-y-3 border-t border-slate-100 pt-4">
-              <TextArea label="Ghi chú quyết định (gửi cho cả hai bên)" rows={2} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button variant="secondary" loading={resolve.isPending && resolve.variables === false} onClick={() => resolve.mutate(false)}>
-                  Bác khiếu nại (đúng cho người bán)
-                </Button>
-                <Button loading={resolve.isPending && resolve.variables === true} onClick={() => resolve.mutate(true)}>
-                  Chấp nhận khiếu nại (đúng cho người mua)
-                </Button>
-              </div>
-            </section>
+            involved ? (
+              <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+                Khiếu nại này liên quan đến chính bạn, nên bạn không thể phân xử. Hãy để quản trị viên khác xử lý.
+              </p>
+            ) : (
+              <section className="space-y-3 border-t border-slate-100 pt-4">
+                <TextArea label="Ghi chú quyết định (gửi cho cả hai bên)" rows={2} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Button variant="secondary" loading={resolve.isPending && resolve.variables === false} onClick={() => resolve.mutate(false)}>
+                    Bác khiếu nại (đúng cho người bán)
+                  </Button>
+                  <Button loading={resolve.isPending && resolve.variables === true} onClick={() => resolve.mutate(true)}>
+                    Chấp nhận khiếu nại (đúng cho người mua)
+                  </Button>
+                </div>
+              </section>
+            )
           ) : (
             <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
               {DISPUTE_STATUS_LABELS[data.status]}
@@ -145,6 +166,110 @@ function DisputeDetail({ id, onClose }: { id: number; onClose: () => void }) {
         </div>
       )}
     </Modal>
+  )
+}
+
+/** Talk to each side separately: one support conversation with the buyer, one with the seller. */
+function ContactSides({ dispute }: { dispute: Dispute }) {
+  const navigate = useNavigate()
+  const tickets = useQuery({ queryKey: ['dispute-tickets', dispute.id], queryFn: () => disputesApi.tickets(dispute.id) })
+  const [writingTo, setWritingTo] = useState<UserSummary | null>(null)
+  const [message, setMessage] = useState('')
+  const send = useMutation({
+    mutationFn: (person: UserSummary) =>
+      staffSupportApi.open(person.id, `Khiếu nại #${dispute.id}: ${dispute.item.title}`.slice(0, 200), message.trim(), { disputeId: dispute.id }),
+    onSuccess: (ticket) => navigate(`/admin/support/${ticket.id}`),
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+  const sides: [string, UserSummary][] = [
+    ['Người mua', dispute.buyer],
+    ['Người bán', dispute.seller],
+  ]
+
+  return (
+    <section>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Trao đổi với từng bên</p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {sides.map(([label, person]) => {
+          const ticket = tickets.data?.find((found) => found.user.id === person.id && found.status === 'OPEN')
+          return (
+            <div key={person.id} className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 text-sm">
+              <div className="min-w-0">
+                <p className="text-xs text-slate-400">{label}</p>
+                <p className="truncate font-medium">{person.fullName}</p>
+              </div>
+              {ticket ? (
+                <Link to={`/admin/support/${ticket.id}`} className="flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1.5 font-medium text-brand-700 hover:bg-brand-100">
+                  <MessageCircle size={15} /> Mở trò chuyện
+                  {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white">{ticket.unreadCount}</span>}
+                </Link>
+              ) : (
+                <Button size="sm" variant="secondary" onClick={() => setWritingTo(person)}>
+                  <MessageCircle size={15} /> Nhắn {label.toLowerCase()}
+                </Button>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      {writingTo && (
+        <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
+          <TextArea
+            label={`Tin nhắn cho ${writingTo.fullName} (họ chỉ thấy "Ban quản trị CampusFlow")`}
+            rows={3}
+            maxLength={2000}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="Chào bạn, ban quản trị đang xem khiếu nại về giao dịch này và cần thêm thông tin…"
+          />
+          <div className="flex justify-end gap-2">
+            <Button size="sm" variant="ghost" onClick={() => setWritingTo(null)}>
+              Hủy
+            </Button>
+            <Button size="sm" disabled={!message.trim()} loading={send.isPending} onClick={() => send.mutate(writingTo)}>
+              Gửi và mở trò chuyện
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** The buyer-seller chat of the deal, read-only. Loaded only on request because every look is audited. */
+function DealChat({ disputeId }: { disputeId: number }) {
+  const [show, setShow] = useState(false)
+  const chat = useQuery({ queryKey: ['moderation', 'deal-chat', disputeId], queryFn: () => disputesApi.dealChat(disputeId), enabled: show })
+
+  return (
+    <section>
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Tin nhắn giữa hai bên</p>
+      {!show ? (
+        <Button size="sm" variant="secondary" onClick={() => setShow(true)}>
+          <Eye size={15} /> Xem tin nhắn giao dịch (được ghi vào nhật ký)
+        </Button>
+      ) : chat.isPending ? (
+        <Skeleton className="h-24" />
+      ) : chat.isError ? (
+        <ErrorBox message={errorMessage(chat.error)} />
+      ) : chat.data.length === 0 ? (
+        <p className="text-sm text-slate-500">Hai bên không nhắn tin với nhau trên CampusFlow về món này.</p>
+      ) : (
+        <div className="max-h-80 space-y-2 overflow-y-auto rounded-xl bg-slate-50 p-3">
+          {chat.data.map((message) => (
+            <div key={message.id} className={cn('flex', message.party === 'SELLER' && 'justify-end')}>
+              <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-sm', message.party === 'BUYER' ? 'bg-sky-100 text-sky-950' : 'bg-violet-100 text-violet-950')}>
+                <p className="text-[11px] font-semibold opacity-70">
+                  {message.party === 'BUYER' ? 'Người mua' : 'Người bán'} · {new Date(message.createdAt).toLocaleString('vi-VN')}
+                </p>
+                {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} />}
+                {message.content && <p className="whitespace-pre-line">{message.content}</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
 

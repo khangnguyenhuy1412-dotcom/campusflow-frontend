@@ -143,6 +143,24 @@ export interface Dispute {
   evidence: Evidence[]
 }
 
+/** One message of the buyer-seller chat about a disputed deal, read-only for staff. */
+export interface DealChatMessage {
+  id: number
+  party: 'BUYER' | 'SELLER'
+  senderName: string
+  content: string
+  attachmentUrl: string | null
+  attachmentType: 'IMAGE' | 'VIDEO' | null
+  createdAt: string
+}
+
+/** Work waiting for the moderation team. */
+export interface StaffInbox {
+  openReports: number
+  openDisputes: number
+  ticketsAwaitingReply: number
+}
+
 export interface MeetupSpot {
   id: number
   universityId: number
@@ -508,6 +526,8 @@ export interface SupportTicket {
   status: 'OPEN' | 'CLOSED'
   openedByStaff: boolean
   relatedReportId: number | null
+  /** Set when the conversation is about a deal complaint (one per side). */
+  relatedDisputeId: number | null
   user: UserSummary
   unreadCount: number
   lastMessageAt: string | null
