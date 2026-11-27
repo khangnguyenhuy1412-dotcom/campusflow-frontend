@@ -12,6 +12,7 @@ import type {
   ChatMessage,
   Conversation,
   CounterpartSafety,
+  DealChatMessage,
   Dispute,
   DisputeReason,
   DisputeStatus,
@@ -43,6 +44,7 @@ import type {
   ReportTargetType,
   Review,
   SupportMessage,
+  StaffInbox,
   SupportTicket,
   University,
   UrgentRequest,
@@ -157,6 +159,9 @@ export const disputesApi = {
   queue: (status: DisputeStatus | undefined, page = 0) =>
     api<Page<Dispute>>('/api/moderation/disputes', { query: { status, page, size: 15 } }),
   detail: (id: number) => api<Dispute>(`/api/moderation/disputes/${id}`),
+  /** Read-only buyer-seller chat of the deal; every call is written to the audit log. */
+  dealChat: (id: number) => api<DealChatMessage[]>(`/api/moderation/disputes/${id}/chat`),
+  tickets: (id: number) => api<SupportTicket[]>(`/api/moderation/disputes/${id}/tickets`),
   resolve: (id: number, buyerWins: boolean, note: string | null) =>
     api<Dispute>(`/api/moderation/disputes/${id}/resolve`, { method: 'POST', body: { buyerWins, note } }),
 }
@@ -366,17 +371,21 @@ function ticketApi(base: string) {
 
 export const supportApi = {
   ...ticketApi('/api/support/tickets'),
-  open: (subject: string, message: string, relatedReportId?: number) =>
-    api<SupportTicket>('/api/support/tickets', { method: 'POST', body: { subject, message, relatedReportId: relatedReportId ?? null } }),
+  open: (subject: string, message: string, related: { reportId?: number; disputeId?: number } = {}) =>
+    api<SupportTicket>('/api/support/tickets', {
+      method: 'POST',
+      body: { subject, message, relatedReportId: related.reportId ?? null, relatedDisputeId: related.disputeId ?? null },
+    }),
 }
 
 export const staffSupportApi = {
   ...ticketApi('/api/moderation/support-tickets'),
-  open: (userId: number, subject: string, message: string, relatedReportId?: number) =>
+  open: (userId: number, subject: string, message: string, related: { reportId?: number; disputeId?: number } = {}) =>
     api<SupportTicket>('/api/moderation/support-tickets', {
       method: 'POST',
-      body: { userId, subject, message, relatedReportId: relatedReportId ?? null },
+      body: { userId, subject, message, relatedReportId: related.reportId ?? null, relatedDisputeId: related.disputeId ?? null },
     }),
+  inbox: () => api<StaffInbox>('/api/moderation/inbox'),
 }
 
 export const moderationApi = {
