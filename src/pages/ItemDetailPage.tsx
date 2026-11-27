@@ -33,6 +33,7 @@ import { RequestModal } from '../components/RequestModal'
 import { Avatar, Badge, Button, Card, ErrorBox, Skeleton } from '../components/ui'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
+import { isAdmin } from '../lib/moderation'
 import { CONDITION_LABELS, formatDate, ITEM_TYPE_LABELS, priceLabel, REQUEST_ACTION_LABELS, STATUS_LABELS, timeAgo } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -171,6 +172,7 @@ function ActionPanel({ item }: { item: ItemDetail }) {
   const queryClient = useQueryClient()
   const [requesting, setRequesting] = useState(false)
   const isOwner = user?.id === item.owner.id
+  const admin = isAdmin(user?.roles)
   const available = item.status === 'AVAILABLE'
 
   const startChat = useMutation({
@@ -274,7 +276,18 @@ function ActionPanel({ item }: { item: ItemDetail }) {
         </p>
       </div>
 
-      {isOwner ? (
+      {admin ? (
+        // Admin accounts only moderate; buying, chatting and saving are for students
+        <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-100">
+          <p className="flex items-center gap-2 font-semibold">
+            <ShieldCheck size={16} /> Tài khoản quản trị chỉ xem để kiểm duyệt
+          </p>
+          <p>Gỡ tin hoặc xử lý báo cáo về tin này trong trang quản trị.</p>
+          <Link to="/admin/reports" className="inline-block font-semibold text-amber-800 underline underline-offset-2">
+            Mở hàng chờ báo cáo →
+          </Link>
+        </div>
+      ) : isOwner ? (
         <div className="space-y-2">
           <p className="flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">
             <Sparkles size={16} /> Đây là tin của bạn
@@ -323,7 +336,7 @@ function ActionPanel({ item }: { item: ItemDetail }) {
         <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-500" />
         Hẹn gặp ở nơi công cộng trong trường, kiểm tra đồ trước khi nhận và dùng mã bàn giao QR để xác nhận giao dịch.
       </p>
-      {!isOwner && (
+      {!isOwner && !admin && (
         <div className="flex justify-end">
           <ReportButton targetType="ITEM" targetId={item.id} />
         </div>
