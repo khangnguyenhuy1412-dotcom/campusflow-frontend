@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth'
 import { NotificationBell } from './NotificationBell'
 import { UserMenu } from './UserMenu'
 import { cn } from '../lib/cn'
+import { isAdmin } from '../lib/moderation'
 import { Spinner } from './ui'
 
 export function Logo() {
@@ -60,6 +61,9 @@ export function Layout() {
   }
 
   const isStaff = user?.roles.some((role) => role === 'ROLE_ADMIN' || role === 'ROLE_MODERATOR')
+  // Admins manage the platform and do not trade, so they get no posting, deals or chat
+  const admin = isAdmin(user?.roles)
+  const member = status === 'authenticated' && !admin
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -73,12 +77,12 @@ export function Layout() {
             <NavLink to="/wanted" className={NAV_LINK}>
               Tìm đồ
             </NavLink>
-            {status === 'authenticated' && (
+            {member && (
               <NavLink to="/exchanges" className={NAV_LINK}>
                 Giao dịch
               </NavLink>
             )}
-            {status === 'authenticated' && (
+            {member && (
               <NavLink to="/urgent" className={NAV_LINK}>
                 ⚡ Cần gấp
               </NavLink>
@@ -97,19 +101,28 @@ export function Layout() {
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {status === 'authenticated' && user ? (
               <>
-                {isStaff && (
+                {isStaff && !admin && (
                   <Link to="/admin" title="Trang quản trị" className="hidden rounded-xl bg-amber-50 p-2 text-amber-600 transition hover:bg-amber-100 md:block">
                     <ShieldAlert size={18} />
                   </Link>
                 )}
-                <ChatLink />
+                {!admin && <ChatLink />}
                 <NotificationBell />
-                <Link
-                  to="/items/new"
-                  className="hidden h-10 items-center gap-1.5 rounded-xl bg-brand-gradient px-4 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:brightness-110 md:inline-flex"
-                >
-                  <Plus size={18} /> Đăng tin
-                </Link>
+                {admin ? (
+                  <Link
+                    to="/admin"
+                    className="hidden h-10 items-center gap-1.5 rounded-xl bg-amber-500 px-4 text-sm font-semibold text-white shadow-md shadow-amber-500/25 transition hover:bg-amber-600 md:inline-flex"
+                  >
+                    <ShieldAlert size={18} /> Quản trị
+                  </Link>
+                ) : (
+                  <Link
+                    to="/items/new"
+                    className="hidden h-10 items-center gap-1.5 rounded-xl bg-brand-gradient px-4 text-sm font-semibold text-white shadow-md shadow-brand-500/25 transition hover:brightness-110 md:inline-flex"
+                  >
+                    <Plus size={18} /> Đăng tin
+                  </Link>
+                )}
                 <UserMenu user={user} />
               </>
             ) : status === 'anonymous' ? (
@@ -127,6 +140,14 @@ export function Layout() {
             ) : null}
           </div>
         </div>
+        {admin && (
+          <div className="border-t border-amber-100 bg-amber-50/90 px-4 py-2 text-center text-sm text-amber-800">
+            Bạn đang dùng <b>tài khoản quản trị</b>: chỉ xem để kiểm duyệt, không mua bán hay nhắn tin.{' '}
+            <Link to="/admin" className="font-semibold underline underline-offset-2">
+              Về trang quản trị
+            </Link>
+          </div>
+        )}
         {user && !user.verified && (
           <div className="border-t border-amber-100 bg-amber-50/90 px-4 py-2 text-center text-sm text-amber-800">
             Xác thực email sinh viên để đăng tin, bình luận và giao dịch.{' '}
@@ -160,6 +181,21 @@ function MobileNav() {
   const { status, user } = useAuth()
   const tab = ({ isActive }: { isActive: boolean }) =>
     cn('flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium', isActive ? 'text-brand-600' : 'text-slate-500')
+  if (isAdmin(user?.roles)) {
+    return (
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-slate-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+        <NavLink to="/" end className={tab}>
+          <Compass size={22} /> Khám phá
+        </NavLink>
+        <NavLink to="/admin" className={tab}>
+          <ShieldAlert size={22} /> Quản trị
+        </NavLink>
+        <NavLink to="/settings" className={tab}>
+          <UserRound size={22} /> Tài khoản
+        </NavLink>
+      </nav>
+    )
+  }
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-slate-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
       <NavLink to="/" end className={tab}>

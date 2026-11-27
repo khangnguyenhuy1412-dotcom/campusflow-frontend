@@ -8,6 +8,7 @@ import { useAuth } from '../auth/useAuth'
 import { AuthCard } from '../components/AuthCard'
 import { Button, ErrorBox, Field, SuccessBox } from '../components/ui'
 import { errorMessage } from '../lib/errors'
+import { isAdmin } from '../lib/moderation'
 import { emailSchema } from '../lib/schemas'
 
 const schema = z.object({
@@ -22,7 +23,7 @@ function safeRedirect(target: unknown): string {
 }
 
 export function LoginPage() {
-  const { signIn, status } = useAuth()
+  const { signIn, status, user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const state = location.state as { from?: string; message?: string } | null
@@ -33,13 +34,17 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
 
-  if (status === 'authenticated') return <Navigate to={safeRedirect(state?.from)} replace />
+  // Admin accounts only manage the platform, so they land in the admin area unless a link sent them elsewhere
+  const landing = (roles: string[] | undefined) => (state?.from ? safeRedirect(state.from) : isAdmin(roles) ? '/admin' : '/')
+
+  if (status === 'authenticated') return <Navigate to={landing(user?.roles)} replace />
 
   async function onSubmit(values: FormValues) {
     setError(null)
     try {
-      signIn(await authApi.login(values.email, values.password))
-      navigate(safeRedirect(state?.from), { replace: true })
+      const session = await authApi.login(values.email, values.password)
+      signIn(session)
+      navigate(landing(session.user.roles), { replace: true })
     } catch (err) {
       setError(errorMessage(err))
     }

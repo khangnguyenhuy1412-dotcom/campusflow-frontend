@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useFavorites } from '../hooks/useFavorites'
 import { cn } from '../lib/cn'
+import { isAdmin } from '../lib/moderation'
 
 /**
  * Heart that saves a listing. "overlay" sits on a card photo, "button" is a full-size button on
@@ -14,7 +15,7 @@ export function FavoriteButton({ itemId, ownerId, variant = 'overlay', className
   const favorites = useFavorites()
   const navigate = useNavigate()
   const location = useLocation()
-  if (user?.id === ownerId) return null
+  if (user?.id === ownerId || isAdmin(user?.roles)) return null
   const saved = favorites.isSaved(itemId)
 
   function click(event: MouseEvent) {

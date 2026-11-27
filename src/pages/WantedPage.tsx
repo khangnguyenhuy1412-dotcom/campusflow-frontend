@@ -18,6 +18,7 @@ import { Avatar, Badge, Button, Card, EmptyState, ErrorBox, Field, Modal, Select
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { formatDate, formatPrice, timeAgo } from '../lib/format'
+import { isAdmin } from '../lib/moderation'
 
 type View = 'board' | 'mine'
 
@@ -26,7 +27,9 @@ export function WantedPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
-  const view: View = params.get('mine') && status === 'authenticated' ? 'mine' : 'board'
+  // Admin accounts browse wanted posts to moderate them but do not post their own
+  const member = !isAdmin(user?.roles)
+  const view: View = params.get('mine') && status === 'authenticated' && member ? 'mine' : 'board'
   const categoryId = Number(params.get('categoryId')) || undefined
   const page = Number(params.get('page')) || 0
   const [creating, setCreating] = useState(false)
@@ -55,17 +58,19 @@ export function WantedPage() {
               Đăng tin tìm đồ, CampusFlow sẽ tự <b>báo cho bạn ngay</b> khi có người đăng món khớp từ khóa. Người có đồ cũng thấy bạn đang cần.
             </p>
           </div>
-          <button
-            onClick={openCreate}
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-brand-700 shadow-lg transition hover:bg-brand-50 active:scale-[0.98]"
-          >
-            <Plus size={18} /> Đăng tin tìm đồ
-          </button>
+          {member && (
+            <button
+              onClick={openCreate}
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-brand-700 shadow-lg transition hover:bg-brand-50 active:scale-[0.98]"
+            >
+              <Plus size={18} /> Đăng tin tìm đồ
+            </button>
+          )}
         </div>
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {status === 'authenticated' ? (
+        {status === 'authenticated' && member ? (
           <Tabs<View>
             value={view}
             onChange={(value) => setParams(value === 'mine' ? { mine: '1' } : {})}
@@ -107,9 +112,11 @@ export function WantedPage() {
           title={view === 'mine' ? 'Bạn chưa đăng tin tìm đồ nào' : 'Chưa có ai đăng tin tìm đồ'}
           description="Hãy là người đầu tiên: mô tả món bạn cần, hệ thống sẽ báo khi có tin phù hợp."
           action={
-            <Button variant="soft" onClick={openCreate}>
-              <Plus size={16} /> Đăng tin tìm đồ
-            </Button>
+            member ? (
+              <Button variant="soft" onClick={openCreate}>
+                <Plus size={16} /> Đăng tin tìm đồ
+              </Button>
+            ) : undefined
           }
         />
       ) : (
