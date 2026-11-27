@@ -106,7 +106,14 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
               <p className="truncate text-xs text-slate-500">
                 {staffView ? `${info.user.fullName} · ` : ''}#{info.id} · mở {timeAgo(info.createdAt)}
                 {info.relatedReportId ? ` · liên quan báo cáo #${info.relatedReportId}` : ''}
+                {info.relatedDisputeId && !staffView ? ` · về khiếu nại #${info.relatedDisputeId}` : ''}
               </p>
+              {/* Staff jump from the conversation to the complaint it is about */}
+              {info.relatedDisputeId && staffView && (
+                <Link to={`/admin/disputes?open=${info.relatedDisputeId}`} className="text-xs font-medium text-amber-700 hover:underline">
+                  Mở khiếu nại #{info.relatedDisputeId} →
+                </Link>
+              )}
             </div>
             {closed ? (
               <Badge>
