@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileWarning, Film, ShieldAlert } from 'lucide-react'
+import { FileWarning, Film, Headset, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { disputesApi } from '../api/endpoints'
+import { disputesApi, supportApi } from '../api/endpoints'
 import type { DisputeReason, ExchangeRequest } from '../api/types'
 import { errorMessage } from '../lib/errors'
 import { DISPUTE_REASON_LABELS, DISPUTE_STATUS_LABELS } from '../lib/moderation'
@@ -205,6 +206,50 @@ export function DisputePanel({ request, isOwner }: { request: ExchangeRequest; i
           {current.resolutionNote ? ` — ${current.resolutionNote}` : ''}
         </p>
       )}
+      {!decided && <AskTheTeam disputeId={current.id} itemTitle={current.item.title} />}
+      <p className="text-xs text-slate-400">
+        Khi xử lý khiếu nại, ban quản trị có thể xem tin nhắn giữa hai bạn về món này. Mỗi lần xem đều được ghi lại.
+      </p>
     </Card>
+  )
+}
+
+/** Each side talks to the moderation team privately about the complaint (repeat messages join one conversation). */
+function AskTheTeam({ disputeId, itemTitle }: { disputeId: number; itemTitle: string }) {
+  const navigate = useNavigate()
+  const [writing, setWriting] = useState(false)
+  const [message, setMessage] = useState('')
+  const send = useMutation({
+    mutationFn: () => supportApi.open(`Khiếu nại #${disputeId}: ${itemTitle}`.slice(0, 200), message.trim(), { disputeId }),
+    onSuccess: (ticket) => navigate(`/support/${ticket.id}`),
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
+  if (!writing) {
+    return (
+      <Button size="sm" variant="secondary" onClick={() => setWriting(true)}>
+        <Headset size={16} /> Nhắn ban quản trị về khiếu nại này
+      </Button>
+    )
+  }
+  return (
+    <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+      <TextArea
+        label="Tin nhắn cho ban quản trị (bên kia không đọc được)"
+        rows={3}
+        maxLength={2000}
+        value={message}
+        onChange={(event) => setMessage(event.target.value)}
+        placeholder="Bạn muốn bổ sung thông tin gì? Có thể gửi thêm ảnh/video trong cuộc trò chuyện."
+      />
+      <div className="flex justify-end gap-2">
+        <Button size="sm" variant="ghost" onClick={() => setWriting(false)}>
+          Hủy
+        </Button>
+        <Button size="sm" loading={send.isPending} disabled={!message.trim()} onClick={() => send.mutate()}>
+          Gửi
+        </Button>
+      </div>
+    </div>
   )
 }

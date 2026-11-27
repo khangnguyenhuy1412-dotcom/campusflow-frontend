@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { Compass, MessageCircle, Plus, Search, ShieldAlert, Sparkles, UserRound } from 'lucide-react'
+import { Compass, FileWarning, Headset, MessageCircle, Plus, Search, ShieldAlert, Sparkles, UserRound } from 'lucide-react'
 import { Suspense, useState, type FormEvent } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { chatApi } from '../api/endpoints'
 import { useAuth } from '../auth/useAuth'
 import { NotificationBell } from './NotificationBell'
@@ -10,9 +10,12 @@ import { cn } from '../lib/cn'
 import { isAdmin } from '../lib/moderation'
 import { Spinner } from './ui'
 
-export function Logo() {
+/** Pages an admin account may open: the admin area, account settings and read-only public pages. */
+const ADMIN_ALLOWED_PATHS = [/^\/admin(\/|$)/, /^\/settings$/, /^\/items\/\d+$/, /^\/users\/\d+$/]
+
+export function Logo({ to = '/' }: { to?: string }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2">
+    <Link to={to} className="flex shrink-0 items-center gap-2">
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-md shadow-brand-500/30">
         <Sparkles size={18} />
       </span>
@@ -64,12 +67,17 @@ export function Layout() {
   // Admins manage the platform and do not trade, so they get no posting, deals or chat
   const admin = isAdmin(user?.roles)
   const member = status === 'authenticated' && !admin
+  // Admins only see the admin area; public listing and profile pages stay readable (opened from reports)
+  if (admin && !ADMIN_ALLOWED_PATHS.some((pattern) => pattern.test(location.pathname))) {
+    return <Navigate to="/admin" replace />
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-5">
-          <Logo />
+          <Logo to={admin ? '/admin' : '/'} />
+          {!admin && (
           <nav className="hidden items-center gap-1 lg:flex">
             <NavLink to="/" end className={NAV_LINK}>
               Khám phá
@@ -88,6 +96,10 @@ export function Layout() {
               </NavLink>
             )}
           </nav>
+          )}
+          {admin ? (
+            <p className="flex-1 truncate text-sm font-semibold text-slate-500">Trang quản trị</p>
+          ) : (
           <form onSubmit={search} className="relative flex-1" role="search">
             <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -98,6 +110,7 @@ export function Layout() {
               className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
             />
           </form>
+          )}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {status === 'authenticated' && user ? (
               <>
@@ -140,9 +153,9 @@ export function Layout() {
             ) : null}
           </div>
         </div>
-        {admin && (
+        {admin && !location.pathname.startsWith('/admin') && (
           <div className="border-t border-amber-100 bg-amber-50/90 px-4 py-2 text-center text-sm text-amber-800">
-            Bạn đang dùng <b>tài khoản quản trị</b>: chỉ xem để kiểm duyệt, không mua bán hay nhắn tin.{' '}
+            Bạn đang xem trang công khai bằng <b>tài khoản quản trị</b>: chỉ xem để kiểm duyệt, không mua bán.{' '}
             <Link to="/admin" className="font-semibold underline underline-offset-2">
               Về trang quản trị
             </Link>
@@ -164,7 +177,7 @@ export function Layout() {
         </Suspense>
       </main>
 
-      <footer className="hidden border-t border-slate-200/70 bg-white/60 lg:block">
+      <footer className={cn('hidden border-t border-slate-200/70 bg-white/60', !admin && 'lg:block')}>
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-6 text-sm text-slate-500">
           <Logo />
           <p>Cho tặng · Trao đổi · Thanh lý — dành riêng cho sinh viên</p>
@@ -184,11 +197,14 @@ function MobileNav() {
   if (isAdmin(user?.roles)) {
     return (
       <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-slate-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-        <NavLink to="/" end className={tab}>
-          <Compass size={22} /> Khám phá
-        </NavLink>
-        <NavLink to="/admin" className={tab}>
+        <NavLink to="/admin" end className={tab}>
           <ShieldAlert size={22} /> Quản trị
+        </NavLink>
+        <NavLink to="/admin/disputes" className={tab}>
+          <FileWarning size={22} /> Khiếu nại
+        </NavLink>
+        <NavLink to="/admin/support" className={tab}>
+          <Headset size={22} /> Hỗ trợ
         </NavLink>
         <NavLink to="/settings" className={tab}>
           <UserRound size={22} /> Tài khoản

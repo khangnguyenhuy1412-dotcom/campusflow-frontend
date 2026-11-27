@@ -150,7 +150,7 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
         person.id === report.reporter?.id
           ? 'Chào bạn, đội kiểm duyệt đang xem báo cáo của bạn và cần thêm thông tin.'
           : 'Chào bạn, nội dung của bạn đang bị báo cáo. Bạn có thể giải thích thêm tại đây.',
-        report.id,
+        { reportId: report.id },
       ),
     onSuccess: (ticket) => {
       onClose()
