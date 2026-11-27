@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useFollowing } from '../hooks/useFollowing'
 import { cn } from '../lib/cn'
+import { isAdmin } from '../lib/moderation'
 
 /** Follow a seller to be notified of their new listings. Guests go to login; hidden on your own profile. */
 export function FollowButton({ userId, className }: { userId: number; className?: string }) {
@@ -10,7 +11,7 @@ export function FollowButton({ userId, className }: { userId: number; className?
   const following = useFollowing()
   const navigate = useNavigate()
   const location = useLocation()
-  if (user?.id === userId) return null
+  if (user?.id === userId || isAdmin(user?.roles)) return null
   const active = following.isFollowing(userId)
 
   function click() {

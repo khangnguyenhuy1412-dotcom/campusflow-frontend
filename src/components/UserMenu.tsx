@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import type { CurrentUser } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { useClickOutside } from '../hooks/useClickOutside'
-import { isStaff } from '../lib/moderation'
+import { isAdmin, isStaff } from '../lib/moderation'
 import { Avatar } from './ui'
 
 export function UserMenu({ user }: { user: CurrentUser }) {
@@ -15,7 +15,11 @@ export function UserMenu({ user }: { user: CurrentUser }) {
   const close = useCallback(() => setOpen(false), [])
   useClickOutside(ref, open, close)
 
-  const links = [
+  // Admin accounts only manage the platform, so they get no marketplace pages
+  const links = isAdmin(user.roles) ? [
+    { to: '/admin', icon: ShieldAlert, label: 'Trang quản trị' },
+    { to: '/settings', icon: Settings, label: 'Cài đặt tài khoản' },
+  ] : [
     { to: `/users/${user.id}`, icon: UserRound, label: 'Trang cá nhân' },
     { to: '/me/items', icon: Package, label: 'Tin đăng của tôi' },
     { to: '/me/favorites', icon: Heart, label: 'Tin đã lưu' },

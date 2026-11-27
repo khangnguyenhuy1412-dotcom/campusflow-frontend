@@ -6,6 +6,7 @@ import { useAuth } from '../auth/useAuth'
 import { useBlockedUsers } from '../hooks/useBlockedUsers'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
+import { isAdmin } from '../lib/moderation'
 
 /**
  * Block / unblock another user. Blocking stops chats and exchange requests in both directions;
@@ -26,7 +27,7 @@ export function BlockButton({ userId, userName, variant = 'text', className }: {
     onError: (error) => toast.error(errorMessage(error)),
   })
 
-  if (status !== 'authenticated' || user?.id === userId) return null
+  if (status !== 'authenticated' || user?.id === userId || isAdmin(user?.roles)) return null
 
   function click() {
     if (blocked || window.confirm(`Chặn ${userName}? Bạn và người này sẽ không thể nhắn tin hay gửi yêu cầu giao dịch cho nhau. Họ sẽ không nhận được thông báo.`)) {
