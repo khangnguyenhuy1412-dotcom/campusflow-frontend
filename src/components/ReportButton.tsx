@@ -8,7 +8,7 @@ import type { ReportReason, ReportTargetType } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
-import { REPORT_REASON_LABELS, REPORT_TARGET_LABELS } from '../lib/moderation'
+import { isAdmin, REPORT_REASON_LABELS, REPORT_TARGET_LABELS } from '../lib/moderation'
 import { AttachButton, PendingAttachment } from './MessageAttachment'
 import { Button, ErrorBox, Modal, TextArea } from './ui'
 
@@ -50,6 +50,9 @@ export function ReportButton({ targetType, targetId, variant = 'text', className
       setFiles([])
     },
   })
+
+  // Admins act on content directly in the admin area instead of reporting it
+  if (isAdmin(user?.roles)) return null
 
   function start() {
     if (status !== 'authenticated') return navigate('/login', { state: { from: location.pathname } })

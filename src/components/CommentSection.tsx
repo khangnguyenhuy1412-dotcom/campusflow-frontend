@@ -6,6 +6,7 @@ import type { ItemComment, ItemDetail } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { errorMessage } from '../lib/errors'
 import { timeAgo } from '../lib/format'
+import { isAdmin } from '../lib/moderation'
 import { ReportButton } from './ReportButton'
 import { Avatar, Badge, Button, Card, ErrorBox, Spinner, TextArea } from './ui'
 
@@ -75,6 +76,10 @@ function CommentComposer({ item, parentId, onDone }: { item: ItemDetail; parentI
       </p>
     )
   }
+  if (isAdmin(user.roles)) {
+    // Admins moderate comments (hide / restore) but do not join the conversation
+    return parentId ? null : <p className="text-sm text-slate-500">Tài khoản quản trị chỉ xem và kiểm duyệt bình luận.</p>
+  }
   if (!user.verified) {
     return parentId ? null : (
       <p className="text-sm text-slate-600">
@@ -123,7 +128,7 @@ function CommentComposer({ item, parentId, onDone }: { item: ItemDetail; parentI
 function CommentThread({ comment, item }: { comment: ItemComment; item: ItemDetail }) {
   const { user } = useAuth()
   const [replying, setReplying] = useState(false)
-  const canReply = user?.verified && comment.state === 'VISIBLE'
+  const canReply = user?.verified && !isAdmin(user.roles) && comment.state === 'VISIBLE'
 
   return (
     <div>

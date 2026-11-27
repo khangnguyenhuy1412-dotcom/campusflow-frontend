@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
+import { MembersOnly } from './components/MembersOnly'
 import { RequireAuth } from './components/RequireAuth'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -52,18 +53,21 @@ export default function App() {
 
         <Route element={<RequireAuth />}>
           <Route path="settings" element={<SettingsPage />} />
-          <Route path="me/items" element={<MyItemsPage />} />
-          <Route path="me/favorites" element={<FavoritesPage />} />
-          <Route path="me/stats" element={<StatsPage />} />
-          <Route path="urgent" element={<UrgentPage />} />
-          <Route path="me/payments" element={<PaymentsHistoryPage />} />
-          <Route path="payments/:ref" element={<PaymentPage />} />
-          <Route path="chat" element={<ChatPage />} />
-          <Route path="chat/:id" element={<ChatPage />} />
-          <Route path="exchanges" element={<ExchangesPage />} />
-          <Route path="exchanges/:id" element={<ExchangeDetailPage />} />
-          <Route path="support" element={<SupportPage />} />
-          <Route path="support/:id" element={<SupportPage />} />
+          {/* Students only: admin accounts manage the platform and do not trade */}
+          <Route element={<MembersOnly />}>
+            <Route path="me/items" element={<MyItemsPage />} />
+            <Route path="me/favorites" element={<FavoritesPage />} />
+            <Route path="me/stats" element={<StatsPage />} />
+            <Route path="urgent" element={<UrgentPage />} />
+            <Route path="me/payments" element={<PaymentsHistoryPage />} />
+            <Route path="payments/:ref" element={<PaymentPage />} />
+            <Route path="chat" element={<ChatPage />} />
+            <Route path="chat/:id" element={<ChatPage />} />
+            <Route path="exchanges" element={<ExchangesPage />} />
+            <Route path="exchanges/:id" element={<ExchangeDetailPage />} />
+            <Route path="support" element={<SupportPage />} />
+            <Route path="support/:id" element={<SupportPage />} />
+          </Route>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
             <Route path="reports" element={<AdminReportsPage />} />
@@ -77,8 +81,10 @@ export default function App() {
           </Route>
         </Route>
         <Route element={<RequireAuth verified />}>
-          <Route path="items/new" element={<ItemFormPage />} />
-          <Route path="items/:id/edit" element={<ItemFormPage />} />
+          <Route element={<MembersOnly />}>
+            <Route path="items/new" element={<ItemFormPage />} />
+            <Route path="items/:id/edit" element={<ItemFormPage />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
