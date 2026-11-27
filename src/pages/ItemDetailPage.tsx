@@ -46,7 +46,8 @@ export function ItemDetailPage() {
   if (item.isError) return <ErrorBox message={errorMessage(item.error)} />
 
   return (
-    <div className="space-y-8">
+    // keyed by item: moving to another listing (e.g. from "Tin tương tự") starts with fresh forms and panels
+    <div key={item.data.id} className="space-y-8">
       <nav className="flex items-center gap-1.5 text-sm text-slate-500">
         <Link to="/" className="hover:text-slate-800">
           Trang chủ
