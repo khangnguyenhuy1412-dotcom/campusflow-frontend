@@ -1,10 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, Eye, FileWarning, MessageCircle, Scale } from 'lucide-react'
+import { ExternalLink, Eye, FileWarning, MessageCircle, Scale, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { assetUrl } from '../../api/client'
-import { disputesApi, staffSupportApi } from '../../api/endpoints'
+import { assistantApi, disputesApi, staffSupportApi } from '../../api/endpoints'
 import type { Dispute, DisputeStatus, UserSummary } from '../../api/types'
 import { useAuth } from '../../auth/useAuth'
 import { EvidenceList } from '../../components/EvidenceList'
@@ -137,6 +137,7 @@ function DisputeDetail({ id, onClose }: { id: number; onClose: () => void }) {
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Bằng chứng ({data.evidence.length})</p>
             <EvidenceList files={data.evidence} />
           </section>
+          <AiSummary disputeId={id} />
           <ContactSides dispute={data} />
           <DealChat disputeId={id} />
           {data.status === 'OPEN' ? (
@@ -166,6 +167,32 @@ function DisputeDetail({ id, onClose }: { id: number; onClose: () => void }) {
         </div>
       )}
     </Modal>
+  )
+}
+
+/** A neutral AI summary of the complaint for the moderator; it never suggests a verdict. Hidden without an API key. */
+function AiSummary({ disputeId }: { disputeId: number }) {
+  const aiOn = useQuery({ queryKey: ['assistant', 'status'], queryFn: assistantApi.status, staleTime: Infinity }).data?.enabled ?? false
+  const summary = useMutation({
+    mutationFn: () => assistantApi.disputeSummary(disputeId),
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+  if (!aiOn) return null
+  return (
+    <section className="rounded-xl bg-violet-50/70 p-3 text-sm ring-1 ring-violet-100">
+      {summary.data ? (
+        <>
+          <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-violet-500">
+            <Sparkles size={13} /> Tóm tắt bằng AI (chỉ để tham khảo, bạn quyết định)
+          </p>
+          <p className="whitespace-pre-line text-slate-700">{summary.data.text}</p>
+        </>
+      ) : (
+        <Button size="sm" variant="secondary" loading={summary.isPending} onClick={() => summary.mutate()}>
+          <Sparkles size={15} /> Tóm tắt bằng AI (đọc cả tin nhắn giao dịch, có ghi nhật ký)
+        </Button>
+      )}
+    </section>
   )
 }
 
