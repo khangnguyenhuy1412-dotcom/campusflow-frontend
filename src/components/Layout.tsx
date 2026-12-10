@@ -4,6 +4,7 @@ import { Suspense, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { chatApi } from '../api/endpoints'
 import { useAuth } from '../auth/useAuth'
+import { AdminHelpBubble, HelpBubble } from './HelpBubble'
 import { NotificationBell } from './NotificationBell'
 import { UserMenu } from './UserMenu'
 import { cn } from '../lib/cn'
@@ -184,6 +185,8 @@ export function Layout() {
         </div>
       </footer>
 
+      {member && <HelpBubble />}
+      {admin && <AdminHelpBubble />}
       <MobileNav />
     </div>
   )
