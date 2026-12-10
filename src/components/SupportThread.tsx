@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Headset, Loader2, Lock, SendHorizontal } from 'lucide-react'
+import { ArrowLeft, Headset, Loader2, Lock, SendHorizontal, Sparkles } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -24,7 +24,18 @@ interface TicketApi {
  * One support conversation. Students see every staff reply as "Đội hỗ trợ CampusFlow";
  * staff (`staffView`) see who wrote what.
  */
-export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: number; api: TicketApi; staffView: boolean; backTo: string }) {
+/**
+ * @param onBack      shown instead of the back link when the thread is embedded (the help bubble)
+ * @param suggestDraft staff only: asks the AI for a reply draft that fills the box (staff edit and send it)
+ */
+export function SupportThread({ ticketId, api, staffView, backTo, onBack, suggestDraft }: {
+  ticketId: number
+  api: TicketApi
+  staffView: boolean
+  backTo: string
+  onBack?: () => void
+  suggestDraft?: (ticketId: number) => Promise<string>
+}) {
   const queryClient = useQueryClient()
   const ticket = useQuery({ queryKey: ['support', 'ticket', staffView, ticketId], queryFn: () => api.get(ticketId) })
   const history = useQuery({ queryKey: ['support', 'messages', staffView, ticketId], queryFn: () => api.messages(ticketId), staleTime: Infinity })
@@ -54,6 +65,11 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
       setFile(attachment)
       toast.error(errorMessage(error))
     },
+  })
+  const drafting = useMutation({
+    mutationFn: () => suggestDraft!(ticketId),
+    onSuccess: (text) => setDraft(text),
+    onError: (error) => toast.error(errorMessage(error)),
   })
   const close = useMutation({
     mutationFn: () => api.close(ticketId),
@@ -89,9 +105,15 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
-        <Link to={backTo} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Quay lại">
-          <ArrowLeft size={20} />
-        </Link>
+        {onBack ? (
+          <button type="button" onClick={onBack} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100" aria-label="Quay lại">
+            <ArrowLeft size={20} />
+          </button>
+        ) : (
+          <Link to={backTo} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Quay lại">
+            <ArrowLeft size={20} />
+          </Link>
+        )}
         {info ? (
           <>
             {staffView ? (
@@ -164,6 +186,14 @@ export function SupportThread({ ticketId, api, staffView, backTo }: { ticketId: 
       ) : (
         <>
           {file && <PendingAttachment file={file} onRemove={() => setFile(null)} />}
+          {staffView && suggestDraft && (
+            <div className="flex items-center gap-2 border-t border-slate-100 px-3 pt-2 text-xs text-slate-500">
+              <Button size="sm" variant="ghost" loading={drafting.isPending} onClick={() => drafting.mutate()}>
+                <Sparkles size={14} /> Gợi ý trả lời bằng AI
+              </Button>
+              <span>AI chỉ soạn nháp, bạn sửa rồi mới gửi.</span>
+            </div>
+          )}
           <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-100 p-3">
             <AttachButton onPick={setFile} disabled={send.isPending} />
             <textarea

@@ -161,6 +161,19 @@ export interface StaffInbox {
   ticketsAwaitingReply: number
 }
 
+/** One turn of the chat with "Trợ lý CampusFlow"; the web app keeps the history. */
+export interface AssistantTurn {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface AssistantReply {
+  /** Listings are written as #id in the text. */
+  reply: string
+  items: ItemSummary[]
+  suggestStaff: boolean
+}
+
 export interface MeetupSpot {
   id: number
   universityId: number

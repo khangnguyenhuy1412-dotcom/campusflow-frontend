@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Headset } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { staffSupportApi } from '../../api/endpoints'
+import { assistantApi, staffSupportApi } from '../../api/endpoints'
 import { SupportThread } from '../../components/SupportThread'
 import { EmptyState, ErrorBox, Skeleton, Tabs } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -13,6 +13,8 @@ type Filter = 'OPEN' | 'CLOSED'
 
 /** Staff inbox: every ticket, with the student's identity and every staff member's name visible. */
 export function AdminSupportPage() {
+  // AI reply drafts only when the server has an API key
+  const aiOn = useQuery({ queryKey: ['assistant', 'status'], queryFn: assistantApi.status, staleTime: Infinity }).data?.enabled ?? false
   const id = Number(useParams().id) || null
   const [filter, setFilter] = useState<Filter>('OPEN')
   const tickets = useQuery({
@@ -54,7 +56,14 @@ export function AdminSupportPage() {
       </aside>
       <section className={cn('flex min-h-0 flex-col', id === null && 'hidden xl:flex')}>
         {id ? (
-          <SupportThread key={id} ticketId={id} api={staffSupportApi} staffView backTo="/admin/support" />
+          <SupportThread
+            key={id}
+            ticketId={id}
+            api={staffSupportApi}
+            staffView
+            backTo="/admin/support"
+            suggestDraft={aiOn ? async (ticketId) => (await assistantApi.supportDraft(ticketId)).text : undefined}
+          />
         ) : (
           <div className="flex flex-1 items-center justify-center p-6">
             <EmptyState icon={<Headset size={26} />} title="Chọn một yêu cầu để trả lời" description="Sinh viên thấy câu trả lời từ “Đội hỗ trợ CampusFlow”, không thấy tên nhân viên." />
