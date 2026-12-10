@@ -12,6 +12,8 @@ import type {
   ChatMessage,
   Conversation,
   CounterpartSafety,
+  AssistantReply,
+  AssistantTurn,
   DealChatMessage,
   Dispute,
   DisputeReason,
@@ -338,6 +340,17 @@ export const chatApi = {
     api<ChatMessage>(`/api/conversations/${id}/attachments`, { method: 'POST', formData: attachmentForm(file, caption) }),
   safety: (id: number) => api<CounterpartSafety>(`/api/conversations/${id}/safety`),
   markRead: (id: number) => api<void>(`/api/conversations/${id}/read`, { method: 'POST' }),
+}
+
+/** "Trợ lý CampusFlow" (Claude Haiku); off when the server has no API key. */
+export const assistantApi = {
+  status: () => api<{ enabled: boolean }>('/api/assistant/status'),
+  chat: (messages: AssistantTurn[], contextItemId?: number) =>
+    api<AssistantReply>('/api/assistant/chat', { method: 'POST', body: { messages, contextItemId: contextItemId ?? null } }),
+  /** Staff: neutral summary of a complaint (reads the deal chat, which is audited). */
+  disputeSummary: (disputeId: number) => api<{ text: string }>(`/api/moderation/disputes/${disputeId}/ai-summary`, { method: 'POST' }),
+  /** Staff: draft of the next support reply, to edit before sending. */
+  supportDraft: (ticketId: number) => api<{ text: string }>(`/api/moderation/support-tickets/${ticketId}/ai-draft`, { method: 'POST' }),
 }
 
 export const notificationsApi = {
