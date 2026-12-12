@@ -228,7 +228,7 @@ function ContactSides({ dispute }: { dispute: Dispute }) {
               {ticket ? (
                 <Link to={`/admin/support/${ticket.id}`} className="flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-1.5 font-medium text-brand-700 hover:bg-brand-100">
                   <MessageCircle size={15} /> Mở trò chuyện
-                  {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white">{ticket.unreadCount}</span>}
+                  {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{ticket.unreadCount}</span>}
                 </Link>
               ) : (
                 <Button size="sm" variant="secondary" onClick={() => setWritingTo(person)}>
@@ -286,7 +286,7 @@ function DealChat({ disputeId }: { disputeId: number }) {
           {chat.data.map((message) => (
             <div key={message.id} className={cn('flex', message.party === 'SELLER' && 'justify-end')}>
               <div className={cn('max-w-[80%] rounded-2xl px-3 py-2 text-sm', message.party === 'BUYER' ? 'bg-sky-100 text-sky-950' : 'bg-violet-100 text-violet-950')}>
-                <p className="text-[11px] font-semibold opacity-70">
+                <p className="text-xs font-semibold opacity-70">
                   {message.party === 'BUYER' ? 'Người mua' : 'Người bán'} · {new Date(message.createdAt).toLocaleString('vi-VN')}
                 </p>
                 {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} />}

@@ -4,10 +4,10 @@ import { usersApi } from '../api/endpoints'
 import { cn } from '../lib/cn'
 
 const STYLES: Record<string, { icon: LucideIcon; tone: string }> = {
-  FIRST_DEAL: { icon: Handshake, tone: 'from-sky-400 to-sky-600' },
-  GENEROUS_GIVER: { icon: Gift, tone: 'from-rose-400 to-pink-600' },
-  TRUSTED_TRADER: { icon: Award, tone: 'from-amber-400 to-orange-500' },
-  ECO_HERO: { icon: Leaf, tone: 'from-emerald-400 to-green-600' },
+  FIRST_DEAL: { icon: Handshake, tone: 'bg-sky-600' },
+  GENEROUS_GIVER: { icon: Gift, tone: 'bg-rose-600' },
+  TRUSTED_TRADER: { icon: Award, tone: 'bg-amber-500' },
+  ECO_HERO: { icon: Leaf, tone: 'bg-deal-700' },
 }
 
 /**
@@ -22,7 +22,7 @@ export function BadgeList({ userId, isMe }: { userId: number; isMe: boolean }) {
   return (
     <div className="flex flex-wrap gap-2">
       {shown.map((badge) => {
-        const style = STYLES[badge.code] ?? { icon: Award, tone: 'from-slate-400 to-slate-600' }
+        const style = STYLES[badge.code] ?? { icon: Award, tone: 'bg-slate-500' }
         const Icon = style.icon
         return (
           <div
@@ -36,7 +36,7 @@ export function BadgeList({ userId, isMe }: { userId: number; isMe: boolean }) {
             <span
               className={cn(
                 'flex h-7 w-7 items-center justify-center rounded-full text-white',
-                badge.earned ? `bg-gradient-to-br ${style.tone}` : 'bg-slate-300',
+                badge.earned ? style.tone : 'bg-slate-300',
               )}
             >
               <Icon size={15} />

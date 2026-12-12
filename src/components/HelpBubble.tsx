@@ -60,7 +60,7 @@ function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean
         onClick={onToggle}
         aria-label={open ? 'Đóng hỗ trợ' : label}
         aria-expanded={open}
-        className="fixed bottom-20 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-lg shadow-brand-500/40 transition hover:brightness-110 active:scale-95 lg:bottom-6 lg:right-6"
+        className="fixed bottom-20 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-block-sm transition hover:bg-brand-700 active:scale-95 lg:bottom-6 lg:right-6"
       >
         {open ? <X size={24} /> : <MessageCircleQuestion size={26} />}
         {!open && badge ? (
@@ -240,7 +240,7 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
             <SendHorizontal size={17} />
           </button>
         </div>
-        <p className="px-1 text-[11px] leading-snug text-slate-400">Trợ lý AI có thể sai. Câu hỏi được xử lý bởi dịch vụ AI bên ngoài (Anthropic).</p>
+        <p className="px-1 text-xs leading-snug text-slate-400">Trợ lý AI có thể sai. Câu hỏi được xử lý bởi dịch vụ AI bên ngoài (Anthropic).</p>
       </form>
     </>
   )
@@ -340,7 +340,7 @@ function StaffChat({ initialMessage, onUsed }: { initialMessage: string; onUsed:
                 <p className="truncate text-sm font-medium">{ticket.subject}</p>
                 <p className="text-xs text-slate-500">#{ticket.id} · {timeAgo(ticket.lastMessageAt ?? ticket.createdAt)}</p>
               </div>
-              {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white">{ticket.unreadCount}</span>}
+              {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{ticket.unreadCount}</span>}
             </button>
           ))
         )}
@@ -390,7 +390,7 @@ export function AdminHelpBubble() {
                   {ticket.relatedDisputeId ? ` · khiếu nại #${ticket.relatedDisputeId}` : ''}
                 </p>
               </div>
-              {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white">{ticket.unreadCount}</span>}
+              {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{ticket.unreadCount}</span>}
             </button>
           ))
         )}

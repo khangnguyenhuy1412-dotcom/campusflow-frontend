@@ -65,7 +65,7 @@ export function AdminLayout() {
             >
               <Icon size={17} />
               {label}
-              {badge ? <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white">{badge}</span> : null}
+              {badge ? <span className="ml-auto rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{badge}</span> : null}
             </NavLink>
           ))}
           {/* Moderators are students who also trade; admin accounts have no marketplace to go back to */}

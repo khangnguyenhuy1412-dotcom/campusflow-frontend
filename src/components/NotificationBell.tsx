@@ -96,7 +96,7 @@ export function NotificationBell() {
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-slate-900">{notification.title}</span>
                     <span className="line-clamp-2 block text-xs text-slate-500">{notification.message}</span>
-                    <span className="mt-1 block text-[11px] text-slate-400">{timeAgo(notification.createdAt)}</span>
+                    <span className="mt-1 block text-xs text-slate-400">{timeAgo(notification.createdAt)}</span>
                   </span>
                   {!notification.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />}
                 </button>

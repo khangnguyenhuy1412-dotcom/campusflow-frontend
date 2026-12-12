@@ -20,7 +20,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
           <h2 className="mt-3 text-3xl font-extrabold leading-tight">
             Chợ đồ dùng
             <br />
-            <span className="bg-gradient-to-r from-brand-300 to-fuchsia-300 bg-clip-text text-transparent">của sinh viên, cho sinh viên.</span>
+            <span className="text-amber-300">của sinh viên, cho sinh viên.</span>
           </h2>
           <ul className="mt-10 space-y-4">
             {POINTS.map(({ icon: Icon, text }) => (

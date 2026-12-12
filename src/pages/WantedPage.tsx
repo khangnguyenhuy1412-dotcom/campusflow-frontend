@@ -49,7 +49,7 @@ export function WantedPage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-xl shadow-brand-600/20 sm:p-10">
+      <section className="relative overflow-hidden rounded-3xl bg-brand-600 p-6 text-white sm:p-10">
         <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
         <div className="relative flex flex-wrap items-center justify-between gap-6">
           <div className="max-w-xl">

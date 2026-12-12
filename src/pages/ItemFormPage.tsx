@@ -20,9 +20,9 @@ import { CONDITION_LABELS } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
 const TYPES: { value: ItemType; label: string; hint: string; icon: typeof Tag; tone: string }[] = [
-  { value: 'SALE', label: 'Bán', hint: 'Thanh lý lấy tiền', icon: Tag, tone: 'from-brand-500 to-violet-500' },
-  { value: 'GIVEAWAY', label: 'Cho tặng', hint: 'Miễn phí cho bạn cần', icon: Gift, tone: 'from-emerald-400 to-teal-500' },
-  { value: 'EXCHANGE', label: 'Trao đổi', hint: 'Đổi lấy món khác', icon: Repeat2, tone: 'from-amber-400 to-orange-500' },
+  { value: 'SALE', label: 'Bán', hint: 'Thanh lý lấy tiền', icon: Tag, tone: 'bg-brand-600' },
+  { value: 'GIVEAWAY', label: 'Cho tặng', hint: 'Miễn phí cho bạn cần', icon: Gift, tone: 'bg-deal-700' },
+  { value: 'EXCHANGE', label: 'Trao đổi', hint: 'Đổi lấy món khác', icon: Repeat2, tone: 'bg-amber-500' },
 ]
 
 const schema = z
@@ -209,10 +209,10 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                       onClick={() => field.onChange(value)}
                       className={cn(
                         'flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition sm:p-4',
-                        field.value === value ? 'border-brand-500 bg-brand-50/60 shadow-md shadow-brand-500/10' : 'border-slate-200 hover:border-slate-300',
+                        field.value === value ? 'border-brand-600 bg-brand-50 shadow-block-sm' : 'border-brand-100 hover:border-brand-400',
                       )}
                     >
-                      <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white', tone)}>
+                      <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl text-white', tone)}>
                         <Icon size={20} />
                       </span>
                       <span className="text-sm font-semibold">{label}</span>
@@ -328,7 +328,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
 
         {error && <ErrorBox message={error} />}
 
-        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border border-slate-200 bg-white/90 p-3 shadow-lg backdrop-blur lg:bottom-4">
+        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border-2 border-brand-100 bg-white p-3 shadow-lg lg:bottom-4">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             Hủy
           </Button>

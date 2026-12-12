@@ -162,7 +162,7 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
             const mine = staffView ? message.fromStaff : !message.fromStaff
             return (
               <div key={message.id} className={cn('flex flex-col', mine ? 'items-end' : 'items-start')}>
-                <span className="mb-1 px-1 text-[11px] text-slate-400">
+                <span className="mb-1 px-1 text-xs text-slate-400">
                   {message.fromStaff && !staffView ? 'Đội hỗ trợ CampusFlow' : message.senderName} · {formatTime(message.createdAt)}
                 </span>
                 <div
@@ -211,7 +211,7 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
             <button
               type="submit"
               disabled={(!draft.trim() && !file) || send.isPending}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-md shadow-brand-500/30 transition hover:brightness-110 disabled:opacity-40"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-block-sm transition hover:bg-brand-700 disabled:opacity-40"
               aria-label="Gửi"
             >
               {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}
