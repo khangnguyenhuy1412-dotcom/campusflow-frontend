@@ -53,6 +53,12 @@
 }
 
 @layer base {
+  /* Declaring dark support stops Chrome Auto Dark Mode from inverting the colours (tested: "only light" did not);
+     every surface sets its own colours, so the page keeps its designed light look */
+  :root {
+    color-scheme: light dark;
+  }
+
   body {
     @apply bg-canvas text-slate-800 antialiased;
   }
