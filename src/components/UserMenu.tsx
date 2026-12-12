@@ -5,6 +5,7 @@ import type { CurrentUser } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { useClickOutside } from '../hooks/useClickOutside'
 import { isAdmin, isStaff } from '../lib/moderation'
+import { ThemeToggle } from './ThemeToggle'
 import { Avatar } from './ui'
 
 export function UserMenu({ user }: { user: CurrentUser }) {
@@ -45,7 +46,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
         <ChevronDown size={16} className="hidden text-slate-500 sm:block" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-64 animate-pop-in overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+        <div className="absolute right-0 top-full z-30 mt-2 w-64 animate-pop-in overflow-hidden rounded-2xl border border-slate-200 bg-surface p-1.5 shadow-xl">
           <div className="flex items-center gap-3 px-3 py-3">
             <Avatar name={user.fullName} url={user.avatarUrl} size={40} />
             <div className="min-w-0">
@@ -60,6 +61,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
               {label}
             </Link>
           ))}
+          <ThemeToggle withLabel className="sm:hidden" />
           <div className="my-1 h-px bg-slate-100" />
           <button
             onClick={async () => {

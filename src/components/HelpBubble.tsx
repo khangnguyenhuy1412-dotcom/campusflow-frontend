@@ -51,7 +51,7 @@ function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean
       {open && (
         <section
           aria-label={label}
-          className="fixed bottom-36 right-3 z-30 flex h-[min(560px,calc(100dvh-11rem))] w-[min(390px,calc(100vw-1.5rem))] animate-pop-in flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl lg:bottom-24 lg:right-6"
+          className="fixed bottom-36 right-3 z-30 flex h-[min(560px,calc(100dvh-11rem))] w-[min(390px,calc(100vw-1.5rem))] animate-pop-in flex-col overflow-hidden rounded-3xl border border-slate-200 bg-surface shadow-2xl lg:bottom-24 lg:right-6"
         >
           {children}
         </section>
@@ -60,7 +60,7 @@ function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean
         onClick={onToggle}
         aria-label={open ? 'Đóng hỗ trợ' : label}
         aria-expanded={open}
-        className="fixed bottom-20 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-white transition hover:bg-brand-700 active:scale-95 lg:bottom-6 lg:right-6"
+        className="fixed bottom-20 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-white transition hover:bg-brand-500 active:scale-95 lg:bottom-6 lg:right-6"
       >
         {open ? <X size={24} /> : <MessageCircleQuestion size={26} />}
         {!open && badge ? (
@@ -172,7 +172,7 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
     <>
       <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-3">
         {lines.length === 0 && (
-          <div className="space-y-3 rounded-2xl bg-white p-3 text-sm text-slate-600 ring-1 ring-slate-100">
+          <div className="space-y-3 rounded-2xl bg-surface p-3 text-sm text-slate-600 ring-1 ring-slate-100">
             <p className="flex items-center gap-2 font-semibold text-slate-800">
               <Bot size={18} className="text-brand-600" /> Trợ lý CampusFlow
             </p>
@@ -193,7 +193,7 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
             </div>
           ) : (
             <div key={index} className="space-y-2">
-              <div className="max-w-[92%] whitespace-pre-line break-words rounded-2xl rounded-bl-md bg-white px-3.5 py-2 text-sm text-slate-800 ring-1 ring-slate-100">
+              <div className="max-w-[92%] whitespace-pre-line break-words rounded-2xl rounded-bl-md bg-surface px-3.5 py-2 text-sm text-slate-800 ring-1 ring-slate-100">
                 <LinkedText text={line.content} />
               </div>
               {line.items && line.items.length > 0 && (
@@ -234,7 +234,7 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
             maxLength={2000}
             placeholder="Hỏi trợ lý…"
             aria-label="Câu hỏi cho trợ lý"
-            className="max-h-28 min-h-10 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-brand-300 focus:bg-white"
+            className="max-h-28 min-h-10 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-brand-300 focus:bg-surface"
           />
           <button type="submit" disabled={!draft.trim() || ask.isPending} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white disabled:opacity-40" aria-label="Gửi">
             <SendHorizontal size={17} />
@@ -266,7 +266,7 @@ function LinkedText({ text }: { text: string }) {
 
 function ItemRow({ item }: { item: ItemSummary }) {
   return (
-    <Link to={`/items/${item.id}`} className="flex items-center gap-2.5 rounded-xl bg-white p-2 ring-1 ring-slate-100 transition hover:ring-brand-200">
+    <Link to={`/items/${item.id}`} className="flex items-center gap-2.5 rounded-xl bg-surface p-2 ring-1 ring-slate-100 transition hover:ring-brand-200">
       <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-slate-100">
         {item.thumbnailUrl && <img src={assetUrl(item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
       </span>

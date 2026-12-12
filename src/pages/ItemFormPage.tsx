@@ -328,7 +328,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
 
         {error && <ErrorBox message={error} />}
 
-        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border border-line bg-white p-3 shadow-lg lg:bottom-4">
+        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border border-line bg-surface p-3 shadow-lg lg:bottom-4">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             Hủy
           </Button>

@@ -48,9 +48,9 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 // Quiet buttons: ink-blue for the main action, outlines for the rest
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-60',
+    'bg-brand-600 text-white hover:bg-brand-500 disabled:opacity-60',
   deal: 'bg-deal-700 text-white hover:bg-deal-800 disabled:opacity-60',
-  secondary: 'border border-slate-300 bg-white text-ink hover:border-ink disabled:opacity-60',
+  secondary: 'border border-slate-300 bg-surface text-ink hover:border-ink disabled:opacity-60',
   soft: 'bg-mist text-ink hover:bg-line disabled:opacity-60',
   ghost: 'text-slate-600 hover:bg-mist hover:text-ink disabled:opacity-50',
   danger: 'bg-red-50 text-red-700 ring-1 ring-red-200 hover:bg-red-100 disabled:opacity-60',
@@ -87,7 +87,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 })
 
 const CONTROL =
-  'w-full min-h-11 rounded-[10px] border bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-ink focus:ring-2 focus:ring-ink/10'
+  'w-full min-h-11 rounded-[10px] border bg-surface px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-ink focus:ring-2 focus:ring-ink/10'
 
 function FieldShell({ label, error, hint, htmlFor, children }: { label?: string; error?: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
@@ -207,7 +207,7 @@ export function Badge({ children, tone = 'slate', className = '' }: { children: 
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-2xl border border-line bg-white p-5', className)}>{children}</div>
+  return <div className={cn('rounded-2xl border border-line bg-surface p-5', className)}>{children}</div>
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
@@ -224,7 +224,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function EmptyState({ icon, title, description, action }: { icon: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-surface px-6 py-14 text-center">
       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-mist text-ink">{icon}</div>
       <p className="font-display text-lg font-bold text-ink">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
@@ -235,7 +235,7 @@ export function EmptyState({ icon, title, description, action }: { icon: ReactNo
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (value: T) => void; tabs: { value: T; label: ReactNode }[] }) {
   return (
-    <div className="scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1" role="tablist">
+    <div className="scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1" role="tablist">
       {tabs.map((tab) => (
         <button
           key={tab.value}
@@ -244,7 +244,7 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
           onClick={() => onChange(tab.value)}
           className={cn(
             'min-h-9 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors',
-            tab.value === value ? 'bg-ink text-white' : 'text-slate-600 hover:bg-mist hover:text-ink',
+            tab.value === value ? 'bg-ink text-canvas' : 'text-slate-600 hover:bg-mist hover:text-ink',
           )}
         >
           {tab.label}
@@ -287,13 +287,13 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 animate-fade-in bg-ink/50" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-black/60" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative max-h-[90vh] w-full animate-pop-in overflow-y-auto rounded-t-3xl border border-line bg-white p-6 shadow-2xl sm:rounded-3xl',
+          'relative max-h-[90vh] w-full animate-pop-in overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-2xl sm:rounded-3xl',
           size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md',
         )}
       >

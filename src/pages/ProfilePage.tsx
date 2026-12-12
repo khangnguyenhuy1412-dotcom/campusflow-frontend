@@ -31,7 +31,7 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl border border-line bg-white">
+      <div className="relative overflow-hidden rounded-3xl border border-line bg-surface">
         <div className="h-20 bg-mist sm:h-24" />
         <div className="relative z-10 px-6 pb-6">
           {profile.isPending ? (

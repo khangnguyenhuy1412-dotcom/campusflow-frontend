@@ -78,7 +78,7 @@ function ProfileSection({ user }: { user: CurrentUser }) {
         <div className="relative">
           <Avatar name={user.fullName} url={user.avatarUrl} size={88} />
           {avatar.isPending && (
-            <span className="absolute inset-0 flex items-center justify-center rounded-full bg-white/70">
+            <span className="absolute inset-0 flex items-center justify-center rounded-full bg-surface/70">
               <Loader2 className="animate-spin text-brand-600" />
             </span>
           )}
@@ -189,7 +189,7 @@ function NotificationSection({ user }: { user: CurrentUser }) {
         disabled={toggle.isPending}
         className={`relative h-7 w-12 shrink-0 rounded-full transition ${user.emailNotifications ? 'bg-brand-600' : 'bg-slate-300'}`}
       >
-        <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${user.emailNotifications ? 'left-6' : 'left-1'}`} />
+        <span className={`absolute top-1 h-5 w-5 rounded-full bg-surface shadow transition-all ${user.emailNotifications ? 'left-6' : 'left-1'}`} />
       </button>
     </Card>
   )

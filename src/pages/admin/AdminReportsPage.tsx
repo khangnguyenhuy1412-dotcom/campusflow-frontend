@@ -57,7 +57,7 @@ export function AdminReportsPage() {
               <button
                 key={report.id}
                 onClick={() => setSelected(report)}
-                className="flex w-full items-start gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 text-left shadow-sm transition hover:border-brand-200 hover:shadow-md"
+                className="flex w-full items-start gap-4 rounded-2xl border border-slate-200/80 bg-surface p-4 text-left shadow-sm transition hover:border-brand-200 hover:shadow-md"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
                   <Flag size={18} />

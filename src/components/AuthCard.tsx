@@ -11,7 +11,7 @@ const POINTS = [
 /** Split-screen card shared by the login, register, verify and password pages. */
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xl shadow-slate-200/60 lg:grid-cols-2">
+    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-xl shadow-slate-200/60 lg:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-slate-900 p-10 text-white lg:block">
         <div className="pointer-events-none absolute -left-16 -top-16 h-72 w-72 rounded-full bg-brand-500/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 right-0 h-72 w-72 rounded-full bg-fuchsia-500/30 blur-3xl" />

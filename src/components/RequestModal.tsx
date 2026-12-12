@@ -109,7 +109,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
                     onChange={(event) => setOfferPrice(event.target.value)}
                     placeholder={`Thấp hơn ${priceLabel(item.itemType, item.price)}`}
                     aria-label="Giá đề nghị"
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-4 pr-10 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-surface pl-4 pr-10 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
                   />
                   <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">đ</span>
                 </div>
