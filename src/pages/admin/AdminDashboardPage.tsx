@@ -131,7 +131,7 @@ function DailyBars({ title, total, days }: { title: string; total: number; days:
             <span className="text-slate-300">{label(active.date)}</span> · <b>{active.value}</b>
           </div>
         )}
-        <div className="mt-1 flex justify-between text-[11px] text-slate-400">
+        <div className="mt-1 flex justify-between text-xs text-slate-400">
           <span>{days[0] && label(days[0].date)}</span>
           <span>{days.length > 0 && label(days[days.length - 1].date)}</span>
         </div>

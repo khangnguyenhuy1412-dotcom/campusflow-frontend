@@ -37,7 +37,7 @@ export function PaymentPage() {
       </div>
       <Card className="space-y-5 p-6">
         <div className="text-center">
-          <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-lg shadow-brand-500/30">
+          <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-block-sm">
             <CreditCard size={26} />
           </span>
           <p className="text-sm text-slate-500">Thanh toán cho</p>

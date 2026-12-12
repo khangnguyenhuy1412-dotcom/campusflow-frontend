@@ -74,7 +74,7 @@ function ConversationRow({ conversation, active }: { conversation: Conversation;
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <p className={cn('truncate text-sm', conversation.unreadCount ? 'font-bold text-slate-900' : 'font-medium text-slate-800')}>{conversation.counterpart.fullName}</p>
-          {conversation.lastMessageAt && <span className="shrink-0 text-[11px] text-slate-400">{timeAgo(conversation.lastMessageAt)}</span>}
+          {conversation.lastMessageAt && <span className="shrink-0 text-xs text-slate-400">{timeAgo(conversation.lastMessageAt)}</span>}
         </div>
         <p className="truncate text-xs text-slate-400">{conversation.item.title}</p>
         <div className="flex items-center justify-between gap-2">
@@ -196,7 +196,7 @@ function Thread({ conversationId }: { conversationId: number }) {
               </span>
               <span className="max-w-40">
                 <span className="block truncate text-xs font-medium">{info.item.title}</span>
-                <span className="block text-[11px] text-slate-400">{STATUS_LABELS[info.item.status]}</span>
+                <span className="block text-xs text-slate-400">{STATUS_LABELS[info.item.status]}</span>
               </span>
             </Link>
             <BlockButton userId={info.counterpart.id} userName={info.counterpart.fullName} variant="icon" />
@@ -271,7 +271,7 @@ function Thread({ conversationId }: { conversationId: number }) {
         <button
           type="submit"
           disabled={(!draft.trim() && !file) || send.isPending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-md shadow-brand-500/30 transition hover:brightness-110 disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-block-sm transition hover:bg-brand-700 disabled:opacity-40"
           aria-label="Gửi"
         >
           {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}
