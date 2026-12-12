@@ -32,7 +32,7 @@ export function ProfilePage() {
   return (
     <div className="space-y-6">
       <div className="relative overflow-hidden rounded-3xl border-2 border-brand-100 bg-white">
-        <div className="relative h-28 overflow-hidden bg-brand-600 sm:h-36"><div aria-hidden className="absolute -right-6 -top-8 h-32 w-32 rotate-12 rounded-3xl bg-brand-500" /><div aria-hidden className="absolute bottom-3 right-1/3 h-10 w-10 rounded-full bg-amber-400" /></div>
+        <div className="relative h-28 overflow-hidden bg-brand-950 sm:h-36"><div aria-hidden className="absolute -right-6 -top-8 h-32 w-32 rotate-12 rounded-3xl bg-brand-800" /><div aria-hidden className="absolute bottom-3 right-1/3 h-10 w-10 rounded-full bg-brand-700" /></div>
         <div className="relative z-10 px-6 pb-6">
           {profile.isPending ? (
             <Skeleton className="-mt-12 h-24 w-24 rounded-full" />

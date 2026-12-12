@@ -245,34 +245,34 @@ export function HomePage() {
 function Hero() {
   const { status } = useAuth()
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-brand-600 px-6 py-10 text-white sm:px-10 sm:py-14">
+    <section className="relative overflow-hidden rounded-3xl bg-brand-950 px-6 py-10 text-white sm:px-10 sm:py-14">
       {/* Geometric blocks: decoration only */}
-      <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-[2.5rem] bg-brand-500 rotate-12" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-12 right-1/3 hidden h-32 w-32 rounded-full bg-amber-400 lg:block" />
-      <div aria-hidden className="pointer-events-none absolute bottom-8 right-10 hidden h-16 w-16 rounded-2xl bg-deal-600 -rotate-12 lg:block" />
+      <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rotate-12 rounded-[2.5rem] bg-brand-800" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-10 right-1/3 hidden h-24 w-24 rounded-full bg-brand-700 lg:block" />
+      
       <div className="relative grid items-center gap-8 lg:grid-cols-[1.35fr_1fr]">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-800">
-            <ShieldCheck size={14} className="text-deal-700" /> Chỉ dành cho sinh viên đã xác thực email .edu.vn
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25">
+            <ShieldCheck size={14} className="text-emerald-300" /> Chỉ dành cho sinh viên đã xác thực email .edu.vn
           </span>
           <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] sm:text-5xl lg:text-6xl">
             Đồ cũ của bạn,
             <br />
-            <span className="text-amber-300">kho báu</span> của bạn cùng trường.
+            <span className="text-brand-300">kho báu</span> của bạn cùng trường.
           </h1>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-brand-50">
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-brand-100">
             Mua bán, trao đổi và cho tặng giáo trình, đồ dùng phòng trọ, thiết bị học tập — an toàn, nhanh gọn, ngay trong khuôn viên trường.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               to={status === 'authenticated' ? '/items/new' : '/register'}
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-brand-800 shadow-block-ink transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-none"
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-100"
             >
               {status === 'authenticated' ? 'Đăng tin ngay' : 'Tham gia miễn phí'} <ArrowRight size={18} />
             </Link>
             <Link
               to="/wanted"
-              className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-white/70 px-6 text-sm font-bold text-white transition-colors hover:bg-white hover:text-brand-800"
+              className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-white/40 px-6 text-sm font-bold text-white transition-colors hover:bg-white/10"
             >
               <PackageSearch size={18} /> Tìm món bạn cần
             </Link>
@@ -280,17 +280,17 @@ function Hero() {
         </div>
         <div className="hidden gap-3 lg:grid">
           {[
-            { icon: Tag, title: 'Thanh lý giá sinh viên', text: 'Giáo trình, laptop, xe đạp… rẻ hơn mua mới', tone: 'bg-white text-ink', iconTone: 'bg-brand-600 text-white' },
-            { icon: Repeat2, title: 'Đổi đồ không cần tiền', text: 'Đề nghị đổi món của bạn lấy món bạn cần', tone: 'bg-amber-300 text-amber-950', iconTone: 'bg-amber-950 text-amber-300' },
-            { icon: Gift, title: 'Cho tặng, lan tỏa', text: 'Đồ còn dùng tốt, trao lại cho khóa sau', tone: 'bg-deal-100 text-deal-800', iconTone: 'bg-deal-700 text-white' },
-          ].map(({ icon: Icon, title, text, tone, iconTone }) => (
-            <div key={title} className={cn('flex items-center gap-4 rounded-2xl p-4 shadow-block-ink', tone)}>
+            { icon: Tag, title: 'Thanh lý giá sinh viên', text: 'Giáo trình, laptop, xe đạp… rẻ hơn mua mới', iconTone: 'bg-brand-600 text-white' },
+            { icon: Repeat2, title: 'Đổi đồ không cần tiền', text: 'Đề nghị đổi món của bạn lấy món bạn cần', iconTone: 'bg-amber-400 text-amber-950' },
+            { icon: Gift, title: 'Cho tặng, lan tỏa', text: 'Đồ còn dùng tốt, trao lại cho khóa sau', iconTone: 'bg-deal-700 text-white' },
+          ].map(({ icon: Icon, title, text, iconTone }) => (
+            <div key={title} className="flex items-center gap-4 rounded-2xl bg-white p-4 text-ink">
               <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', iconTone)}>
                 <Icon size={20} aria-hidden />
               </span>
               <div>
                 <p className="font-display font-bold">{title}</p>
-                <p className="text-sm opacity-80">{text}</p>
+                <p className="text-sm text-slate-600">{text}</p>
               </div>
             </div>
           ))}
