@@ -3,7 +3,8 @@ import { Gift, PackageSearch, Repeat2, Search, SlidersHorizontal, Tag, X } from 
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { catalogApi, itemsApi } from '../api/endpoints'
-import type { ItemCondition, ItemSearchParams, ItemSort, ItemType } from '../api/types'
+import { assetUrl } from '../api/client'
+import type { ItemCondition, ItemSearchParams, ItemSort, ItemSummary, ItemType } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
@@ -11,7 +12,7 @@ import { Pagination } from '../components/Pagination'
 import { EmptyState, ErrorBox } from '../components/ui'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
-import { CONDITION_LABELS, ITEM_TYPE_LABELS } from '../lib/format'
+import { CONDITION_LABELS, ITEM_TYPE_LABELS, priceLabel } from '../lib/format'
 
 const PAGE_SIZE = 24
 
@@ -93,7 +94,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-6">
-      {!hasFilters && !filters.page && <Hero />}
+      {!hasFilters && !filters.page && <Hero fresh={items.data?.content ?? []} />}
 
       <section aria-label="Danh mục">
         <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
@@ -242,12 +243,17 @@ export function HomePage() {
   )
 }
 
-/** Opens with what people come to do: search the second-hand things of their campus. */
-function Hero() {
+/**
+ * Opens with what people come to do: search their campus's second-hand things. The surface is the
+ * "vở ô li" exercise-book paper every Vietnamese student knows; the right side shows real, freshly
+ * posted listings instead of decoration.
+ */
+function Hero({ fresh }: { fresh: ItemSummary[] }) {
   const { status } = useAuth()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const suggestions = ['Giáo trình Giải tích', 'Máy tính Casio', 'Quạt mini', 'Nồi cơm điện', 'Xe đạp']
+  const photos = fresh.filter((item) => item.thumbnailUrl).slice(0, 4)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -255,46 +261,67 @@ function Hero() {
   }
 
   return (
-    <section className="border-b border-line pb-8 pt-4 sm:pb-10 sm:pt-8">
-      <h1 className="max-w-[18ch] text-4xl font-extrabold leading-[1.05] sm:text-6xl">Đồ cũ của sinh viên, cho sinh viên cùng trường.</h1>
-      <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
-        Giáo trình, đồ phòng trọ, máy tính, xe đạp. Mua lại giá rẻ, đổi đồ hoặc nhận đồ cho tặng, gặp nhau ngay trong khuôn viên.
-      </p>
-      <form onSubmit={submit} role="search" className="mt-6 flex max-w-2xl gap-2">
-        <label htmlFor="hero-search" className="sr-only">
-          Tìm đồ
-        </label>
-        <div className="relative flex-1">
-          <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
-          <input
-            id="hero-search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Bạn đang tìm gì?"
-            className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
-          />
+    <section className="notebook overflow-hidden rounded-2xl border border-line">
+      <div className="grid items-center gap-10 py-10 pl-16 pr-6 sm:py-14 sm:pl-20 sm:pr-10 lg:grid-cols-[1.25fr_1fr]">
+        <div>
+          <h1 className="max-w-[18ch] text-4xl font-extrabold leading-[1.05] sm:text-6xl">Đồ cũ của sinh viên, cho sinh viên cùng trường.</h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-700">
+            Giáo trình, đồ phòng trọ, máy tính, xe đạp. Mua lại giá rẻ, đổi đồ hoặc nhận đồ cho tặng, gặp nhau ngay trong khuôn viên.
+          </p>
+          <form onSubmit={submit} role="search" className="mt-6 flex max-w-2xl gap-2">
+            <label htmlFor="hero-search" className="sr-only">
+              Tìm đồ
+            </label>
+            <div className="relative flex-1">
+              <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
+              <input
+                id="hero-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Bạn đang tìm gì?"
+                className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
+              />
+            </div>
+            <button type="submit" className="h-14 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-700">
+              Tìm
+            </button>
+          </form>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-slate-600">Mọi người hay tìm:</span>
+            {suggestions.map((suggestion) => (
+              <Link key={suggestion} to={`/?keyword=${encodeURIComponent(suggestion)}`} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-ink hover:border-ink">
+                {suggestion}
+              </Link>
+            ))}
+          </div>
+          {status !== 'authenticated' && (
+            <p className="mt-6 text-sm text-slate-700">
+              Có đồ không dùng nữa?{' '}
+              <Link to="/register" className="font-semibold text-brand-700 underline underline-offset-4">
+                Đăng ký bằng email trường
+              </Link>{' '}
+              để đăng tin.
+            </p>
+          )}
         </div>
-        <button type="submit" className="h-14 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-700">
-          Tìm
-        </button>
-      </form>
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-slate-500">Mọi người hay tìm:</span>
-        {suggestions.map((suggestion) => (
-          <Link key={suggestion} to={`/?keyword=${encodeURIComponent(suggestion)}`} className="rounded-full bg-mist px-3 py-1.5 text-ink hover:bg-line">
-            {suggestion}
-          </Link>
-        ))}
+        {photos.length >= 3 && (
+          <div className="hidden grid-cols-2 gap-3 lg:grid" aria-label="Món vừa được đăng">
+            {photos.map((item, index) => (
+              <Link
+                key={item.id}
+                to={`/items/${item.id}`}
+                className={cn('group overflow-hidden rounded-xl border border-line bg-white p-2', index % 2 === 1 && 'translate-y-6')}
+              >
+                <img src={assetUrl(item.thumbnailUrl) ?? undefined} alt={item.title} className="aspect-square w-full rounded-lg object-cover" />
+                <p className="mt-2 truncate px-1 text-sm text-ink group-hover:underline">{item.title}</p>
+                <p className="px-1 font-display text-base font-bold">
+                  <span className={item.itemType === 'SALE' ? 'marker' : 'text-deal-700'}>{priceLabel(item.itemType, item.price)}</span>
+                </p>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
-      {status !== 'authenticated' && (
-        <p className="mt-6 text-sm text-slate-600">
-          Có đồ không dùng nữa?{' '}
-          <Link to="/register" className="font-semibold text-brand-700 underline underline-offset-4">
-            Đăng ký bằng email trường
-          </Link>{' '}
-          để đăng tin.
-        </p>
-      )}
     </section>
   )
 }
