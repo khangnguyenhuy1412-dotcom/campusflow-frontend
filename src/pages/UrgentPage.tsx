@@ -150,7 +150,7 @@ function CreateForm() {
                 role="radio"
                 aria-checked={minutes === option.minutes}
                 onClick={() => setMinutes(option.minutes)}
-                className={cn('rounded-full px-3 py-1.5 text-sm font-medium transition', minutes === option.minutes ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}
+                className={cn('rounded-full px-3 py-1.5 text-sm font-medium transition', minutes === option.minutes ? 'bg-ink text-canvas' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}
               >
                 {option.label}
               </button>

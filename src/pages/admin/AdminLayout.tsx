@@ -59,7 +59,7 @@ export function AdminLayout() {
               className={({ isActive }) =>
                 cn(
                   'flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-                  isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100',
+                  isActive ? 'bg-ink text-canvas' : 'text-slate-600 hover:bg-slate-100',
                 )
               }
             >

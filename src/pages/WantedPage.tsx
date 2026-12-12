@@ -49,11 +49,11 @@ export function WantedPage() {
 
   return (
     <div className="space-y-6">
-      <section className="notebook rounded-2xl border border-line py-8 pl-16 pr-6 sm:py-10 sm:pl-20 sm:pr-10">
+      <section className="rounded-2xl border border-line bg-surface px-5 py-8 sm:px-10 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-xl">
             <h1 className="text-3xl font-extrabold sm:text-5xl">Chưa ai bán món bạn cần?</h1>
-            <p className="mt-3 text-slate-700">
+            <p className="mt-3 text-slate-600">
               Đăng tin tìm đồ: khi có người đăng món khớp từ khóa, CampusFlow báo cho bạn ngay. Người đang có đồ cũng thấy bạn cần.
             </p>
           </div>
@@ -149,7 +149,7 @@ function CategoryChip({ active, label, icon, onClick }: { active: boolean; label
       onClick={onClick}
       className={cn(
         'flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition',
-        active ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300',
+        active ? 'bg-ink text-canvas' : 'bg-surface text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300',
       )}
     >
       {icon !== undefined && <CategoryIcon name={icon} size={14} />}
