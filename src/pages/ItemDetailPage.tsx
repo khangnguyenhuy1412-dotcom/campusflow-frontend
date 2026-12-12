@@ -110,7 +110,7 @@ function Gallery({ item }: { item: ItemDetail }) {
 
   return (
     <div className="space-y-3">
-      <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+      <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-sm">
         {current ? (
           <>
             <img src={assetUrl(current.url) ?? undefined} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-2xl" />
@@ -127,14 +127,14 @@ function Gallery({ item }: { item: ItemDetail }) {
             <button
               onClick={() => go(-1)}
               aria-label="Ảnh trước"
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={() => go(1)}
               aria-label="Ảnh sau"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronRight size={20} />
             </button>

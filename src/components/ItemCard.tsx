@@ -26,12 +26,12 @@ export function ItemCard({ item, showStatus = false }: { item: ItemSummary; show
           </div>
         )}
         {item.itemType !== 'SALE' && (
-          <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-ink">
+          <span className="absolute left-2 top-2 rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-ink">
             {ITEM_TYPE_LABELS[item.itemType]}
           </span>
         )}
         {showStatus && item.status !== 'AVAILABLE' && (
-          <span className="absolute inset-x-0 bottom-0 bg-ink/80 px-2 py-1 text-center text-xs font-semibold text-white">
+          <span className="absolute inset-x-0 bottom-0 bg-black/75 px-2 py-1 text-center text-xs font-semibold text-white">
             {STATUS_LABELS[item.status]}
           </span>
         )}

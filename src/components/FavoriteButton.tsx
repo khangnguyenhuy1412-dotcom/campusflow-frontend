@@ -38,7 +38,7 @@ export function FavoriteButton({ itemId, ownerId, variant = 'overlay', className
         aria-pressed={saved}
         className={cn(
           'inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition',
-          saved ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-slate-200 bg-white text-slate-700 hover:border-rose-200 hover:text-rose-600',
+          saved ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-slate-200 bg-surface text-slate-700 hover:border-rose-200 hover:text-rose-600',
           className,
         )}
       >
@@ -55,7 +55,7 @@ export function FavoriteButton({ itemId, ownerId, variant = 'overlay', className
       aria-label={label}
       title={label}
       className={cn(
-        'flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink transition-colors hover:bg-mist',
+        'flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink transition-colors hover:bg-mist',
         saved ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500',
         className,
       )}

@@ -169,7 +169,7 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
                   className={cn(
                     'max-w-[80%] whitespace-pre-line break-words rounded-2xl text-sm shadow-sm',
                     message.attachmentUrl ? 'p-1.5' : 'px-3.5 py-2',
-                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-white text-slate-800 ring-1 ring-slate-100',
+                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-surface text-slate-800 ring-1 ring-slate-100',
                   )}
                 >
                   {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} onLoad={scrollToBottom} />}
@@ -206,12 +206,12 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
               maxLength={2000}
               placeholder={file ? 'Thêm chú thích (không bắt buộc)...' : staffView ? 'Trả lời sinh viên...' : 'Nhập nội dung, có thể gửi kèm ảnh/video...'}
               aria-label="Tin nhắn"
-              className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+              className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
             />
             <button
               type="submit"
               disabled={(!draft.trim() && !file) || send.isPending}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-700 disabled:opacity-40"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-500 disabled:opacity-40"
               aria-label="Gửi"
             >
               {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}

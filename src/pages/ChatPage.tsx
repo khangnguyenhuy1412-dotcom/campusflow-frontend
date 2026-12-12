@@ -21,7 +21,7 @@ export function ChatPage() {
   const conversations = useQuery({ queryKey: ['conversations'], queryFn: () => chatApi.list() })
 
   return (
-    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
+    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
       <aside className={cn('flex min-h-0 flex-col border-r border-slate-100', id !== null && 'hidden lg:flex')}>
         <div className="border-b border-slate-100 px-5 py-4">
           <h1 className="text-lg font-bold">Tin nhắn</h1>
@@ -217,7 +217,7 @@ function Thread({ conversationId }: { conversationId: number }) {
       >
         {history.hasNextPage && (
           <div className="mb-2 text-center">
-            <button onClick={() => history.fetchNextPage()} className="rounded-full bg-white px-3 py-1 text-xs text-slate-500 shadow-sm hover:text-slate-800">
+            <button onClick={() => history.fetchNextPage()} className="rounded-full bg-surface px-3 py-1 text-xs text-slate-500 shadow-sm hover:text-slate-800">
               {history.isFetchingNextPage ? 'Đang tải...' : 'Xem tin nhắn cũ hơn'}
             </button>
           </div>
@@ -239,7 +239,7 @@ function Thread({ conversationId }: { conversationId: number }) {
                   className={cn(
                     'group max-w-[78%] whitespace-pre-line break-words rounded-2xl text-sm shadow-sm',
                     message.attachmentUrl ? 'p-1.5' : 'px-3.5 py-2',
-                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-white text-slate-800 ring-1 ring-slate-100',
+                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-surface text-slate-800 ring-1 ring-slate-100',
                   )}
                   title={new Date(message.createdAt).toLocaleString('vi-VN')}
                 >
@@ -266,12 +266,12 @@ function Thread({ conversationId }: { conversationId: number }) {
           maxLength={2000}
           placeholder={file ? 'Thêm chú thích (không bắt buộc)...' : 'Nhập tin nhắn...'}
           aria-label="Tin nhắn"
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
         />
         <button
           type="submit"
           disabled={(!draft.trim() && !file) || send.isPending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-700 disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-500 disabled:opacity-40"
           aria-label="Gửi"
         >
           {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}

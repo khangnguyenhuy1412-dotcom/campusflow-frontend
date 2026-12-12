@@ -60,7 +60,7 @@ export function WantedPage() {
           {member && (
             <button
               onClick={openCreate}
-              className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-700"
+              className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-500"
             >
               <Plus size={18} /> Đăng tin tìm đồ
             </button>
@@ -149,7 +149,7 @@ function CategoryChip({ active, label, icon, onClick }: { active: boolean; label
       onClick={onClick}
       className={cn(
         'flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition',
-        active ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300',
+        active ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300',
       )}
     >
       {icon !== undefined && <CategoryIcon name={icon} size={14} />}

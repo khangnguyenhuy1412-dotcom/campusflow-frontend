@@ -50,7 +50,7 @@ export function AdminLayout() {
             <p className="text-xs text-slate-500">{admin ? 'Quản trị viên' : 'Kiểm duyệt viên'}</p>
           </div>
         </div>
-        <nav className="scrollbar-none flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1.5 shadow-sm lg:flex-col">
+        <nav className="scrollbar-none flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-surface p-1.5 shadow-sm lg:flex-col">
           {links.map(({ to, end, icon: Icon, label, badge }) => (
             <NavLink
               key={to}

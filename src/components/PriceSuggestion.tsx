@@ -38,7 +38,7 @@ export function PriceSuggestion({ categoryId, condition, onUse }: { categoryId: 
         <p className="flex items-center gap-1.5 font-medium text-amber-900">
           <Lightbulb size={16} /> Giá tham khảo: <b className="tabular-nums">{formatPrice(data.median)}</b>
         </p>
-        <button type="button" onClick={() => onUse(data.median!)} className="rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 shadow-sm ring-1 ring-amber-200 hover:bg-amber-100">
+        <button type="button" onClick={() => onUse(data.median!)} className="rounded-lg bg-surface px-2.5 py-1 text-xs font-semibold text-amber-800 shadow-sm ring-1 ring-amber-200 hover:bg-amber-100">
           Dùng giá này
         </button>
       </div>

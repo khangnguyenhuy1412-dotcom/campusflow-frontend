@@ -56,7 +56,7 @@ function readParams(params: URLSearchParams): ItemSearchParams {
 }
 
 const SELECT_CLASS =
-  'h-11 cursor-pointer rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-medium text-ink outline-none focus:border-ink focus:ring-2 focus:ring-ink/10'
+  'h-11 cursor-pointer rounded-[10px] border border-slate-300 bg-surface px-3 text-sm font-medium text-ink outline-none focus:border-ink focus:ring-2 focus:ring-ink/10'
 
 export function HomePage() {
   const { user } = useAuth()
@@ -142,11 +142,11 @@ export function HomePage() {
               onClick={() => setShowFilters((value) => !value)}
               className={cn(
                 'flex h-11 items-center gap-2 rounded-[10px] border px-3.5 text-sm font-semibold transition-colors',
-                showFilters || advancedCount ? 'border-ink bg-ink text-white' : 'border-slate-300 bg-white text-ink hover:border-ink',
+                showFilters || advancedCount ? 'border-ink bg-ink text-canvas' : 'border-slate-300 bg-surface text-ink hover:border-ink',
               )}
             >
               <SlidersHorizontal size={16} /> Bộ lọc
-              {advancedCount > 0 && <span className="rounded-full bg-white px-1.5 text-xs font-bold text-ink">{advancedCount}</span>}
+              {advancedCount > 0 && <span className="rounded-full bg-surface px-1.5 text-xs font-bold text-ink">{advancedCount}</span>}
             </button>
           </div>
         </div>
@@ -172,7 +172,7 @@ export function HomePage() {
         </div>
 
         {showFilters && (
-          <div className="grid animate-fade-in gap-3 rounded-2xl border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid animate-fade-in gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-sm">
               <span className="mb-1.5 block text-xs font-medium text-slate-500">Tình trạng</span>
               <select
@@ -223,7 +223,7 @@ export function HomePage() {
             title="Chưa có tin nào phù hợp"
             description="Thử bỏ bớt bộ lọc, hoặc đăng tin tìm đồ để được báo khi có người đăng món bạn cần."
             action={
-              <Link to="/wanted" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-700">
+              <Link to="/wanted" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500">
                 Đăng tin tìm đồ
               </Link>
             }
@@ -279,17 +279,17 @@ function Hero({ fresh }: { fresh: ItemSummary[] }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Bạn đang tìm gì?"
-                className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
+                className="h-14 w-full rounded-xl border border-slate-300 bg-surface pl-12 pr-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
               />
             </div>
-            <button type="submit" className="h-14 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-700">
+            <button type="submit" className="h-14 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-500">
               Tìm
             </button>
           </form>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-slate-600">Mọi người hay tìm:</span>
             {suggestions.map((suggestion) => (
-              <Link key={suggestion} to={`/?keyword=${encodeURIComponent(suggestion)}`} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-ink hover:border-ink">
+              <Link key={suggestion} to={`/?keyword=${encodeURIComponent(suggestion)}`} className="rounded-full border border-slate-300 bg-surface px-3 py-1.5 text-ink hover:border-ink">
                 {suggestion}
               </Link>
             ))}
@@ -310,7 +310,7 @@ function Hero({ fresh }: { fresh: ItemSummary[] }) {
               <Link
                 key={item.id}
                 to={`/items/${item.id}`}
-                className={cn('group overflow-hidden rounded-xl border border-line bg-white p-2', index % 2 === 1 && 'translate-y-6')}
+                className={cn('group overflow-hidden rounded-xl border border-line bg-surface p-2', index % 2 === 1 && 'translate-y-6')}
               >
                 <img src={assetUrl(item.thumbnailUrl) ?? undefined} alt={item.title} className="aspect-square w-full rounded-lg object-cover" />
                 <p className="mt-2 truncate px-1 text-sm text-ink group-hover:underline">{item.title}</p>
@@ -333,7 +333,7 @@ function CategoryTile({ active, onClick, label, icon }: { active: boolean; onCli
       aria-pressed={active}
       className={cn(
         'flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors',
-        active ? 'border-ink bg-ink text-white' : 'border-slate-300 bg-white text-ink hover:border-ink',
+        active ? 'border-ink bg-ink text-canvas' : 'border-slate-300 bg-surface text-ink hover:border-ink',
       )}
     >
       {icon === null ? <Tag size={16} aria-hidden /> : <CategoryIcon name={icon} size={16} />}
@@ -361,7 +361,7 @@ function PriceInput({ label, value, onCommit }: { label: string; value?: number;
         onKeyDown={(event) => {
           if (event.key === 'Enter') event.currentTarget.blur()
         }}
-        className="h-11 w-full rounded-xl border border-line bg-white px-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
+        className="h-11 w-full rounded-xl border border-line bg-surface px-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
       />
     </label>
   )

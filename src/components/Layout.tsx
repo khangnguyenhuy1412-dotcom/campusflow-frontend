@@ -6,6 +6,7 @@ import { chatApi } from '../api/endpoints'
 import { useAuth } from '../auth/useAuth'
 import { AdminHelpBubble, HelpBubble } from './HelpBubble'
 import { NotificationBell } from './NotificationBell'
+import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 import { cn } from '../lib/cn'
 import { isAdmin } from '../lib/moderation'
@@ -18,7 +19,7 @@ export function Logo({ to = '/' }: { to?: string }) {
   return (
     <Link to={to} className="flex min-h-11 shrink-0 items-center" aria-label="CampusFlow – trang chủ">
       {/* Wordmark only; the brand colour is the ink of a student's ballpoint pen */}
-      <span className="font-display text-2xl font-extrabold tracking-tight text-brand-600">campusflow</span>
+      <span className="font-display text-2xl font-extrabold tracking-tight text-brand-700">campusflow</span>
     </Link>
   )
 }
@@ -71,7 +72,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-white">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-5">
           <Logo to={admin ? '/admin' : '/'} />
           {!admin && (
@@ -97,18 +98,19 @@ export function Layout() {
           {admin ? (
             <p className="flex-1 truncate text-sm font-semibold text-slate-500">Trang quản trị</p>
           ) : (
-          <form onSubmit={search} className={cn('relative flex-1', location.pathname === '/' && 'max-sm:invisible')} role="search">
+          <form onSubmit={search} className={cn('relative flex-1', location.pathname === '/' && !location.search && 'max-sm:invisible')} role="search">
             <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
             <input
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
               placeholder="Tìm giáo trình, laptop, xe đạp..."
               aria-label="Tìm kiếm"
-              className="h-11 w-full rounded-[10px] border border-transparent bg-mist pl-10 pr-4 text-[15px] outline-none transition-colors placeholder:text-slate-500 focus:border-ink focus:bg-white focus:ring-2 focus:ring-ink/10"
+              className="h-11 w-full rounded-[10px] border border-transparent bg-mist pl-10 pr-4 text-[15px] outline-none transition-colors placeholder:text-slate-500 focus:border-ink focus:bg-surface focus:ring-2 focus:ring-ink/10"
             />
           </form>
           )}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <ThemeToggle className="hidden sm:flex" />
             {status === 'authenticated' && user ? (
               <>
                 {isStaff && !admin && (
@@ -121,14 +123,14 @@ export function Layout() {
                 {admin ? (
                   <Link
                     to="/admin"
-                    className="hidden h-11 items-center gap-1.5 rounded-[10px] bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black md:inline-flex"
+                    className="hidden h-11 items-center gap-1.5 rounded-[10px] bg-ink px-4 text-sm font-semibold text-canvas transition-colors hover:opacity-90 md:inline-flex"
                   >
                     <ShieldAlert size={18} /> Quản trị
                   </Link>
                 ) : (
                   <Link
                     to="/items/new"
-                    className="hidden h-11 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 md:inline-flex"
+                    className="hidden h-11 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-500 md:inline-flex"
                   >
                     <Plus size={18} /> Đăng tin
                   </Link>
@@ -142,7 +144,7 @@ export function Layout() {
                 </Link>
                 <Link
                   to="/register"
-                  className="hidden min-h-11 items-center rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 sm:flex"
+                  className="hidden min-h-11 items-center rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-500 sm:flex"
                 >
                   Đăng ký
                 </Link>
@@ -174,7 +176,7 @@ export function Layout() {
         </Suspense>
       </main>
 
-      <footer className={cn('hidden border-t border-line bg-white', !admin && 'lg:block')}>
+      <footer className={cn('hidden border-t border-line bg-surface', !admin && 'lg:block')}>
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-6 text-sm text-slate-500">
           <Logo />
           <p>Cho tặng, trao đổi và thanh lý đồ dùng giữa sinh viên.</p>
@@ -195,7 +197,7 @@ function MobileNav() {
     cn('flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-semibold', isActive ? 'text-brand-700' : 'text-slate-600')
   if (isAdmin(user?.roles)) {
     return (
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         <NavLink to="/admin" end className={tab}>
           <ShieldAlert size={22} /> Quản trị
         </NavLink>
@@ -212,7 +214,7 @@ function MobileNav() {
     )
   }
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       <NavLink to="/" end className={tab}>
         <Compass size={22} /> Khám phá
       </NavLink>
