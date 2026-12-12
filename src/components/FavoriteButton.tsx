@@ -55,7 +55,7 @@ export function FavoriteButton({ itemId, ownerId, variant = 'overlay', className
       aria-label={label}
       title={label}
       className={cn(
-        'flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur transition hover:scale-110',
+        'flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink transition-colors hover:bg-mist',
         saved ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500',
         className,
       )}

@@ -209,7 +209,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                       onClick={() => field.onChange(value)}
                       className={cn(
                         'flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition sm:p-4',
-                        field.value === value ? 'border-brand-600 bg-brand-50 shadow-block-sm' : 'border-brand-100 hover:border-brand-400',
+                        field.value === value ? 'border-brand-600 bg-brand-50' : 'border-brand-100 hover:border-brand-400',
                       )}
                     >
                       <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl text-white', tone)}>
@@ -328,7 +328,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
 
         {error && <ErrorBox message={error} />}
 
-        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border-2 border-brand-100 bg-white p-3 shadow-lg lg:bottom-4">
+        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border border-line bg-white p-3 shadow-lg lg:bottom-4">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             Hủy
           </Button>

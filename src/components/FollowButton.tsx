@@ -30,7 +30,7 @@ export function FollowButton({ userId, className }: { userId: number; className?
       aria-pressed={active}
       className={cn(
         'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-sm font-semibold transition disabled:opacity-60',
-        active ? 'border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100' : 'bg-brand-gradient text-white shadow-block-sm hover:bg-brand-700',
+        active ? 'border border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100' : 'bg-brand-gradient text-white hover:bg-brand-700',
         className,
       )}
     >

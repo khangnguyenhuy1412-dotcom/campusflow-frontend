@@ -29,7 +29,7 @@ export function AiSuggestButton({ title, photo, onSuggestion }: { title: string;
       onClick={() => suggest.mutate()}
       disabled={tooShort || suggest.isPending}
       title={tooShort ? 'Nhập tiêu đề trước (ít nhất 3 ký tự)' : photo ? 'Dùng tiêu đề và ảnh đầu tiên' : 'Dùng tiêu đề (thêm ảnh để gợi ý chính xác hơn)'}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white shadow-block-sm transition-colors hover:bg-brand-700 disabled:opacity-50"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-50"
     >
       <Sparkles size={14} className={suggest.isPending ? 'animate-spin' : ''} />
       {suggest.isPending ? 'Đang gợi ý…' : 'Gợi ý bằng AI'}

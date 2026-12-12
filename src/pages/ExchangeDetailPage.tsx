@@ -87,7 +87,7 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
                     <span
                       className={cn(
                         'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                        done ? 'bg-brand-gradient text-white shadow-block-sm' : 'bg-slate-100 text-slate-400',
+                        done ? 'bg-brand-gradient text-white' : 'bg-slate-100 text-slate-400',
                       )}
                     >
                       {done ? <Check size={16} /> : index + 1}

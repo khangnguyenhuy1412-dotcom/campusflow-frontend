@@ -49,19 +49,18 @@ export function WantedPage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-brand-950 p-6 text-white sm:p-10">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative flex flex-wrap items-center justify-between gap-6">
+      <section className="border-b border-line pb-6 pt-2">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-xl">
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">Cần tìm giáo trình, tài liệu hay đồ dùng?</h1>
-            <p className="mt-3 text-white/80">
-              Đăng tin tìm đồ, CampusFlow sẽ tự <b>báo cho bạn ngay</b> khi có người đăng món khớp từ khóa. Người có đồ cũng thấy bạn đang cần.
+            <h1 className="text-3xl font-extrabold sm:text-5xl">Chưa ai bán món bạn cần?</h1>
+            <p className="mt-3 text-slate-600">
+              Đăng tin tìm đồ: khi có người đăng món khớp từ khóa, CampusFlow báo cho bạn ngay. Người đang có đồ cũng thấy bạn cần.
             </p>
           </div>
           {member && (
             <button
               onClick={openCreate}
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-brand-700 shadow-lg transition hover:bg-brand-50 active:scale-[0.98]"
+              className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-700"
             >
               <Plus size={18} /> Đăng tin tìm đồ
             </button>

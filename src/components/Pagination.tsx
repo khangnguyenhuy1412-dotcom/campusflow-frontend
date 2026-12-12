@@ -33,7 +33,7 @@ export function Pagination({ page, totalPages, onChange }: PaginationProps) {
             key={value}
             onClick={() => onChange(value)}
             aria-current={value === page ? 'page' : undefined}
-            className={cn(button, value === page ? 'bg-brand-gradient text-white shadow-block-sm' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50')}
+            className={cn(button, value === page ? 'bg-brand-gradient text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50')}
           >
             {value + 1}
           </button>

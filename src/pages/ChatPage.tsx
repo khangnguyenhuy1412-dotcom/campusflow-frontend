@@ -271,7 +271,7 @@ function Thread({ conversationId }: { conversationId: number }) {
         <button
           type="submit"
           disabled={(!draft.trim() && !file) || send.isPending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-block-sm transition hover:bg-brand-700 disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-700 disabled:opacity-40"
           aria-label="Gửi"
         >
           {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}

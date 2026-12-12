@@ -1,53 +1,57 @@
 @import "tailwindcss";
 
 /*
- * CampusFlow design system ("Vibrant & Block-based", flat): solid colour blocks instead of soft
- * gradients, a violet brand for trust and a green "deal" colour for money and hand-over actions.
- * Picked with the ui-ux-pro-max design-system search for a student P2P marketplace; the fonts were
- * swapped for families with full Vietnamese support.
+ * CampusFlow visual system. Grounded in what students actually carry: blue ballpoint ink (the brand)
+ * and a yellow highlighter, used in exactly one place — the mark under a price. Everything else is
+ * quiet: white paper, grey lines, photos first, like the second-hand apps students already use.
  */
 @theme {
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand violet (#7C3AED at 600); every brand-* utility in the app follows it */
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-300: #c4b5fd;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
-  --color-brand-800: #5b21b6;
-  --color-brand-900: #4c1d95;
-  --color-brand-950: #2e1065;
+  /* "Mực xanh": blue ballpoint ink. brand-* is used across the whole app */
+  --color-brand-50: #eef1fb;
+  --color-brand-100: #dce3f7;
+  --color-brand-200: #b9c6ef;
+  --color-brand-300: #8fa2e3;
+  --color-brand-400: #5f78d3;
+  --color-brand-500: #3a57c7;
+  --color-brand-600: #1f3fbf;
+  --color-brand-700: #1a33a0;
+  --color-brand-800: #162a80;
+  --color-brand-900: #122163;
+  --color-brand-950: #0b1440;
 
-  /* Deal green for prices, payments and hand-over; 700 keeps white text above 4.5:1 */
-  --color-deal-50: #f0fdf4;
-  --color-deal-100: #dcfce7;
-  --color-deal-600: #16a34a;
-  --color-deal-700: #15803d;
-  --color-deal-800: #166534;
+  /* Highlighter yellow: only for the price mark */
+  --color-marker: #ffe45c;
 
-  /* Page surface: a faint violet tint so white cards stand out as blocks */
-  --color-canvas: #faf7ff;
-  --color-ink: #1e1336;
+  /* Free / money received */
+  --color-deal-50: #edf8f2;
+  --color-deal-100: #d3efdf;
+  --color-deal-600: #13924f;
+  --color-deal-700: #0e7a47;
+  --color-deal-800: #0b5e37;
 
-  --shadow-block: 0 4px 0 0 var(--color-brand-800);
-  --shadow-block-sm: 0 3px 0 0 var(--color-brand-800);
-  --shadow-block-deal: 0 4px 0 0 var(--color-deal-800);
-  --shadow-block-ink: 0 4px 0 0 var(--color-ink);
+  --color-canvas: #ffffff;
+  --color-ink: #16181d;
+  --color-line: #e3e5ea;
+  --color-mist: #f4f5f7;
 
-  --animate-fade-in: fade-in 0.25s ease-out;
-  --animate-pop-in: pop-in 0.2s ease-out;
+  /* The earlier "ledge" shadows are retired; the names stay so old call sites render flat */
+  --shadow-block: 0 0 #0000;
+  --shadow-block-sm: 0 0 #0000;
+  --shadow-block-deal: 0 0 #0000;
+  --shadow-block-ink: 0 0 #0000;
+
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-pop-in: pop-in 0.18s ease-out;
 
   @keyframes fade-in {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   @keyframes pop-in {
-    from { opacity: 0; transform: scale(0.96); }
+    from { opacity: 0; transform: scale(0.98); }
     to { opacity: 1; transform: none; }
   }
 }
@@ -60,34 +64,32 @@
   }
 
   body {
-    @apply bg-canvas text-slate-800 antialiased;
+    @apply bg-canvas text-ink antialiased;
   }
 
   h1, h2, h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
 
-  /* Tailwind's reset gives buttons the default cursor; clickable things should say so */
   button:not(:disabled), [role='button'], summary, label[for], select {
     cursor: pointer;
   }
 
-  /* One visible keyboard focus style everywhere (mouse clicks do not show it) */
   :focus-visible {
-    outline: 3px solid var(--color-brand-500);
+    outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
   }
 
   ::selection {
-    @apply bg-brand-200 text-brand-900;
+    background: var(--color-marker);
+    color: var(--color-ink);
   }
 
   input[type='number']::-webkit-inner-spin-button {
     -webkit-appearance: none;
   }
 
-  /* People who ask the system for less motion get none of the decorative movement */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -98,12 +100,20 @@
   }
 }
 
-/* Brand text: flat colour instead of a gradient, so it keeps its contrast */
+/* The one bold thing: a highlighter stroke under prices */
+@utility marker {
+  background-image: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%);
+  padding-inline: 0.15em;
+  margin-inline: -0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Kept for existing call sites: plain ink colour, no gradient */
 @utility text-gradient {
   @apply text-brand-600;
 }
 
-/* Kept for the existing call sites: now a solid brand block */
 @utility bg-brand-gradient {
   @apply bg-brand-600;
 }

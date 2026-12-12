@@ -60,7 +60,7 @@ function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean
         onClick={onToggle}
         aria-label={open ? 'Đóng hỗ trợ' : label}
         aria-expanded={open}
-        className="fixed bottom-20 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-white shadow-block-sm transition hover:bg-brand-700 active:scale-95 lg:bottom-6 lg:right-6"
+        className="fixed bottom-20 right-3 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-gradient text-white transition hover:bg-brand-700 active:scale-95 lg:bottom-6 lg:right-6"
       >
         {open ? <X size={24} /> : <MessageCircleQuestion size={26} />}
         {!open && badge ? (
