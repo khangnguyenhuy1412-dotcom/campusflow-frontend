@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Gift, PackageSearch, Repeat2, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
+import { Gift, LayoutGrid, PackageSearch, Repeat2, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { catalogApi, itemsApi } from '../api/endpoints'
@@ -73,6 +73,17 @@ export function HomePage() {
     queryFn: () => itemsApi.search(filters),
     placeholderData: keepPreviousData,
   })
+  // Newest listings regardless of filters: feeds the hero photo wall and one cover photo per category
+  const showcase = useQuery({
+    queryKey: ['items', 'showcase'],
+    queryFn: () => itemsApi.search({ size: 60 }),
+    staleTime: 5 * 60_000,
+  })
+  const showcaseItems = showcase.data?.content ?? []
+  const coverByCategory = new Map<number, string>()
+  for (const item of showcaseItems) {
+    if (item.thumbnailUrl && !coverByCategory.has(item.category.id)) coverByCategory.set(item.category.id, item.thumbnailUrl)
+  }
 
   /** Changing any filter goes back to the first page. */
   function update(key: string, value: string | undefined, resetPage = true) {
@@ -94,10 +105,10 @@ export function HomePage() {
 
   return (
     <div className="space-y-6">
-      {!hasFilters && !filters.page && <Hero fresh={items.data?.content ?? []} />}
+      {!hasFilters && !filters.page && <Hero fresh={showcaseItems} />}
 
       <section aria-label="Danh mục">
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
           <CategoryTile active={!filters.categoryId} onClick={() => update('categoryId', undefined)} label="Tất cả" icon={null} />
           {categories.data?.map((category) => (
             <CategoryTile
@@ -106,6 +117,7 @@ export function HomePage() {
               onClick={() => update('categoryId', String(category.id))}
               label={category.name}
               icon={category.iconUrl}
+              photo={coverByCategory.get(category.id)}
             />
           ))}
         </div>
@@ -244,16 +256,15 @@ export function HomePage() {
 }
 
 /**
- * Opens with what people come to do: search their campus's second-hand things. The surface is the
- * "vở ô li" exercise-book paper every Vietnamese student knows; the right side shows real, freshly
- * posted listings instead of decoration.
+ * Opens with what people come to do: search. The right side is a wall of real, freshly posted
+ * listing photos, so the first thing a visitor sees is the stuff for sale, not decoration.
  */
 function Hero({ fresh }: { fresh: ItemSummary[] }) {
   const { status } = useAuth()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const suggestions = ['Giáo trình Giải tích', 'Máy tính Casio', 'Quạt mini', 'Nồi cơm điện', 'Xe đạp']
-  const photos = fresh.filter((item) => item.thumbnailUrl).slice(0, 4)
+  const photos = fresh.filter((item) => item.thumbnailUrl).slice(0, 6)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -261,11 +272,11 @@ function Hero({ fresh }: { fresh: ItemSummary[] }) {
   }
 
   return (
-    <section className="notebook overflow-hidden rounded-2xl border border-line">
-      <div className="grid items-center gap-10 py-10 pl-16 pr-6 sm:py-14 sm:pl-20 sm:pr-10 lg:grid-cols-[1.25fr_1fr]">
-        <div>
-          <h1 className="max-w-[18ch] text-4xl font-extrabold leading-[1.05] sm:text-6xl">Đồ cũ của sinh viên, cho sinh viên cùng trường.</h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-700">
+    <section className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <div className="grid lg:grid-cols-[1.1fr_1fr]">
+        <div className="px-5 py-6 sm:px-10 sm:py-12">
+          <h1 className="max-w-[18ch] text-3xl font-extrabold leading-[1.05] sm:text-6xl">Đồ cũ của sinh viên, cho sinh viên cùng trường.</h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
             Giáo trình, đồ phòng trọ, máy tính, xe đạp. Mua lại giá rẻ, đổi đồ hoặc nhận đồ cho tặng, gặp nhau ngay trong khuôn viên.
           </p>
           <form onSubmit={submit} role="search" className="mt-6 flex max-w-2xl gap-2">
@@ -279,7 +290,7 @@ function Hero({ fresh }: { fresh: ItemSummary[] }) {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Bạn đang tìm gì?"
-                className="h-14 w-full rounded-xl border border-slate-300 bg-surface pl-12 pr-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
+                className="h-14 w-full rounded-xl border border-slate-300 bg-canvas pl-12 pr-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
               />
             </div>
             <button type="submit" className="h-14 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-500">
@@ -289,13 +300,13 @@ function Hero({ fresh }: { fresh: ItemSummary[] }) {
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-slate-600">Mọi người hay tìm:</span>
             {suggestions.map((suggestion) => (
-              <Link key={suggestion} to={`/?keyword=${encodeURIComponent(suggestion)}`} className="rounded-full border border-slate-300 bg-surface px-3 py-1.5 text-ink hover:border-ink">
+              <Link key={suggestion} to={`/?keyword=${encodeURIComponent(suggestion)}`} className="rounded-full border border-slate-300 px-3 py-1.5 text-ink hover:border-ink">
                 {suggestion}
               </Link>
             ))}
           </div>
           {status !== 'authenticated' && (
-            <p className="mt-6 text-sm text-slate-700">
+            <p className="mt-6 text-sm text-slate-600">
               Có đồ không dùng nữa?{' '}
               <Link to="/register" className="font-semibold text-brand-700 underline underline-offset-4">
                 Đăng ký bằng email trường
@@ -304,40 +315,84 @@ function Hero({ fresh }: { fresh: ItemSummary[] }) {
             </p>
           )}
         </div>
+
         {photos.length >= 3 && (
-          <div className="hidden grid-cols-2 gap-3 lg:grid" aria-label="Món vừa được đăng">
-            {photos.map((item, index) => (
-              <Link
-                key={item.id}
-                to={`/items/${item.id}`}
-                className={cn('group overflow-hidden rounded-xl border border-line bg-surface p-2', index % 2 === 1 && 'translate-y-6')}
-              >
-                <img src={assetUrl(item.thumbnailUrl) ?? undefined} alt={item.title} className="aspect-square w-full rounded-lg object-cover" />
-                <p className="mt-2 truncate px-1 text-sm text-ink group-hover:underline">{item.title}</p>
-                <p className="px-1 font-display text-base font-bold">
-                  <span className={item.itemType === 'SALE' ? 'marker' : 'text-deal-700'}>{priceLabel(item.itemType, item.price)}</span>
-                </p>
-              </Link>
-            ))}
-          </div>
+          <>
+            {/* Phones: a swipeable strip under the search box */}
+            <div className="scrollbar-none order-first flex gap-2 overflow-x-auto px-3 pt-3 lg:hidden" aria-label="Món vừa được đăng">
+              {photos.map((item) => (
+                <PhotoLink key={item.id} item={item} className="aspect-square w-32 shrink-0 rounded-xl" />
+              ))}
+            </div>
+            {/* Desktop: a photo wall filling the right half */}
+            <div className="hidden grid-cols-3 grid-rows-3 gap-2 p-2 lg:grid" aria-label="Món vừa được đăng">
+              {photos.map((item, index) => (
+                <PhotoLink
+                  key={item.id}
+                  item={item}
+                  className={cn('min-h-32 rounded-xl', index === 0 && 'col-span-2 row-span-2')}
+                  large={index === 0}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </section>
   )
 }
 
-function CategoryTile({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: string | null }) {
+/** A listing photo with its title and price laid over a dark fade at the bottom. */
+function PhotoLink({ item, className, large = false }: { item: ItemSummary; className?: string; large?: boolean }) {
+  return (
+    <Link to={`/items/${item.id}`} className={cn('group relative block overflow-hidden bg-mist', className)}>
+      <img
+        src={assetUrl(item.thumbnailUrl) ?? undefined}
+        alt={item.title}
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2.5 pt-8 text-white">
+        <p className={cn('truncate font-medium', large ? 'text-base' : 'text-xs')}>{item.title}</p>
+        <p className={cn('font-display font-bold', large ? 'text-xl' : 'text-sm')}>{priceLabel(item.itemType, item.price)}</p>
+      </div>
+    </Link>
+  )
+}
+
+/** Category card showing a real photo from that category, falling back to its icon. */
+function CategoryTile({
+  active,
+  onClick,
+  label,
+  icon,
+  photo,
+}: {
+  active: boolean
+  onClick: () => void
+  label: string
+  icon: string | null
+  photo?: string | null
+}) {
   return (
     <button
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors',
-        active ? 'border-ink bg-ink text-canvas' : 'border-slate-300 bg-surface text-ink hover:border-ink',
+        'group relative flex h-24 w-32 shrink-0 flex-col justify-end overflow-hidden rounded-xl border-2 text-left transition-colors sm:h-28 sm:w-36',
+        active ? 'border-brand-600' : photo ? 'border-transparent hover:border-slate-300' : 'border-line hover:border-slate-300',
       )}
     >
-      {icon === null ? <Tag size={16} aria-hidden /> : <CategoryIcon name={icon} size={16} />}
-      <span className="whitespace-nowrap">{label}</span>
+      {photo ? (
+        <img src={assetUrl(photo) ?? undefined} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+      ) : (
+        <span className="absolute inset-0 flex items-center justify-center bg-mist pb-6 text-slate-500">
+          {icon === null ? <LayoutGrid size={28} aria-hidden /> : <CategoryIcon name={icon} size={28} />}
+        </span>
+      )}
+      <span className={cn('relative p-2 text-sm font-semibold leading-tight', photo ? 'bg-gradient-to-t from-black/80 to-transparent pt-6 text-white' : 'text-ink')}>
+        {label}
+      </span>
     </button>
   )
 }

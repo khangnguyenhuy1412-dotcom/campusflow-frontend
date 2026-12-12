@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Compass, FileWarning, Headset, MessageCircle, Plus, Search, ShieldAlert, UserRound, Zap } from 'lucide-react'
+import { Compass, FileWarning, Headset, MessageCircle, Plus, Search, ShieldAlert, ShieldCheck, UserRound, Zap } from 'lucide-react'
 import { Suspense, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { chatApi } from '../api/endpoints'
@@ -176,17 +176,88 @@ export function Layout() {
         </Suspense>
       </main>
 
-      <footer className={cn('hidden border-t border-line bg-surface', !admin && 'lg:block')}>
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-6 text-sm text-slate-500">
-          <Logo />
-          <p>Cho tặng, trao đổi và thanh lý đồ dùng giữa sinh viên.</p>
-        </div>
-      </footer>
+      {!admin && <SiteFooter />}
 
       {member && <HelpBubble />}
       {admin && <AdminHelpBubble />}
       <MobileNav />
     </div>
+  )
+}
+
+const FOOTER_COLUMNS: { title: string; links: { label: string; to: string }[] }[] = [
+  {
+    title: 'Mua bán',
+    links: [
+      { label: 'Tin mới đăng', to: '/' },
+      { label: 'Đồ cho tặng', to: '/?type=GIVEAWAY' },
+      { label: 'Đồ trao đổi', to: '/?type=EXCHANGE' },
+      { label: 'Tin tìm đồ', to: '/wanted' },
+      { label: 'Cần gấp ở trường', to: '/urgent' },
+    ],
+  },
+  {
+    title: 'Tài khoản',
+    links: [
+      { label: 'Đăng tin mới', to: '/items/new' },
+      { label: 'Tin của tôi', to: '/me/items' },
+      { label: 'Giao dịch', to: '/exchanges' },
+      { label: 'Tin đã lưu', to: '/me/favorites' },
+      { label: 'Cài đặt', to: '/settings' },
+    ],
+  },
+  {
+    title: 'Hỗ trợ',
+    links: [
+      { label: 'Nhắn ban quản trị', to: '/support' },
+      { label: 'Đăng ký bằng email trường', to: '/register' },
+      { label: 'Quên mật khẩu', to: '/forgot-password' },
+    ],
+  },
+]
+
+/** Full footer: what CampusFlow is, where things are, and the safety rules people should know before meeting. */
+function SiteFooter() {
+  return (
+    <footer className="mb-20 border-t border-line bg-surface lg:mb-0">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.3fr]">
+        <div className="col-span-2 lg:col-span-1">
+          <Logo />
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600">
+            Chợ đồ cũ dành riêng cho sinh viên: cho tặng, trao đổi và thanh lý giáo trình, đồ phòng trọ, thiết bị học tập ngay trong trường.
+          </p>
+          <p className="mt-3 text-sm text-slate-600">Chỉ tài khoản email sinh viên (.edu.vn) mới được đăng tin và giao dịch.</p>
+        </div>
+        {FOOTER_COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title}>
+            <h2 className="font-sans text-sm font-semibold tracking-normal text-ink">{column.title}</h2>
+            <ul className="mt-3 space-y-2 text-sm">
+              {column.links.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="text-slate-600 hover:text-ink hover:underline">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+        <div className="col-span-2 rounded-xl bg-mist p-4 text-sm sm:col-span-1">
+          <h2 className="flex items-center gap-2 font-sans text-sm font-semibold tracking-normal text-ink">
+            <ShieldCheck size={16} className="text-deal-700" aria-hidden /> Giao dịch an toàn
+          </h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-600">
+            <li>Hẹn gặp ở nơi công cộng trong trường</li>
+            <li>Kiểm tra đồ trước khi nhận</li>
+            <li>Không chuyển khoản trước cho người lạ</li>
+            <li>Quét mã QR bàn giao khi nhận đồ</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-line">
+        <p className="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500">© 2026 CampusFlow. Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường ĐH Sư phạm Kỹ thuật TP. HCM.</p>
+      </div>
+    </footer>
   )
 }
 
@@ -221,10 +292,11 @@ function MobileNav() {
       <NavLink to="/wanted" className={tab}>
         <Search size={22} /> Tìm đồ
       </NavLink>
-      <Link to={status === 'authenticated' ? '/items/new' : '/login'} className="-mt-6 flex flex-1 justify-center" aria-label="Đăng tin">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white">
-          <Plus size={26} />
+      <Link to={status === 'authenticated' ? '/items/new' : '/login'} className="-mt-5 flex flex-1 flex-col items-center gap-0.5 text-xs font-semibold text-brand-700">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white ring-4 ring-canvas">
+          <Plus size={26} aria-hidden />
         </span>
+        Đăng tin
       </Link>
       <NavLink to="/chat" className={tab}>
         <MessageCircle size={22} /> Tin nhắn

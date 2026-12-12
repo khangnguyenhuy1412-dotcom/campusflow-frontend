@@ -138,7 +138,7 @@ function Gallery({ item }: { item: ItemDetail }) {
             >
               <ChevronRight size={20} />
             </button>
-            <span className="absolute bottom-3 right-3 rounded-full bg-slate-900/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
+            <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
               {selected + 1}/{images.length}
             </span>
           </>

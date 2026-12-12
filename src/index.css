@@ -220,28 +220,6 @@
 }
 
 /* Night version of the exercise-book paper: faint chalk grid on charcoal, the red margin kept */
-:root[data-theme='dark'] .notebook {
-  background-color: var(--color-surface);
-  background-image:
-    linear-gradient(to right, transparent 47px, rgb(244 114 134 / 0.55) 47px, rgb(244 114 134 / 0.55) 49px, transparent 49px),
-    linear-gradient(to right, rgb(157 176 255 / 0.10) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(157 176 255 / 0.10) 1px, transparent 1px),
-    linear-gradient(to right, rgb(157 176 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(157 176 255 / 0.04) 1px, transparent 1px);
-}
-
-/* Vietnamese "vở ô li" exercise-book paper: fine blue grid, a bolder line every 4 squares, red margin */
-@utility notebook {
-  background-color: var(--color-surface);
-  background-image:
-    linear-gradient(to right, transparent 47px, rgb(226 92 112 / 0.55) 47px, rgb(226 92 112 / 0.55) 49px, transparent 49px),
-    linear-gradient(to right, rgb(31 63 191 / 0.12) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(31 63 191 / 0.12) 1px, transparent 1px),
-    linear-gradient(to right, rgb(31 63 191 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(31 63 191 / 0.05) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px, 8px 8px, 8px 8px;
-}
-
 /* The one bold thing: a highlighter stroke under prices */
 @utility marker {
   background-image: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%);

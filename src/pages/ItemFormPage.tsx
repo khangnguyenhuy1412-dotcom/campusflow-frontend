@@ -298,7 +298,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                       onClick={() => field.onChange(value)}
                       className={cn(
                         'rounded-full px-4 py-2 text-sm font-medium transition',
-                        field.value === value ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                        field.value === value ? 'bg-ink text-canvas' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
                       )}
                     >
                       {label}

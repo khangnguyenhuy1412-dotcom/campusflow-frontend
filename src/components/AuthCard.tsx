@@ -12,7 +12,7 @@ const POINTS = [
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-xl shadow-slate-200/60 lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-slate-900 p-10 text-white lg:block">
+      <div className="relative hidden overflow-hidden bg-[#11141b] p-10 text-white lg:block">
         <div className="pointer-events-none absolute -left-16 -top-16 h-72 w-72 rounded-full bg-brand-500/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 right-0 h-72 w-72 rounded-full bg-fuchsia-500/30 blur-3xl" />
         <div className="relative flex h-full flex-col">
@@ -24,7 +24,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
           </h2>
           <ul className="mt-10 space-y-4">
             {POINTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-sm text-slate-300">
+              <li key={text} className="flex items-center gap-3 text-sm text-white/80">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
                   <Icon size={17} className="text-brand-200" />
                 </span>
@@ -32,7 +32,7 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
               </li>
             ))}
           </ul>
-          <p className="mt-auto pt-10 text-xs text-slate-500">Đồ cũ của bạn, kho báu của người khác.</p>
+          <p className="mt-auto pt-10 text-xs text-white/55">Đồ cũ của bạn, kho báu của người khác.</p>
         </div>
       </div>
       <div className="p-6 sm:p-10">
