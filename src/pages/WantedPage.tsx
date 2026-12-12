@@ -49,11 +49,11 @@ export function WantedPage() {
 
   return (
     <div className="space-y-6">
-      <section className="border-b border-line pb-6 pt-2">
+      <section className="notebook rounded-2xl border border-line py-8 pl-16 pr-6 sm:py-10 sm:pl-20 sm:pr-10">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-xl">
             <h1 className="text-3xl font-extrabold sm:text-5xl">Chưa ai bán món bạn cần?</h1>
-            <p className="mt-3 text-slate-600">
+            <p className="mt-3 text-slate-700">
               Đăng tin tìm đồ: khi có người đăng món khớp từ khóa, CampusFlow báo cho bạn ngay. Người đang có đồ cũng thấy bạn cần.
             </p>
           </div>

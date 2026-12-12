@@ -32,7 +32,7 @@
   --color-deal-700: #0e7a47;
   --color-deal-800: #0b5e37;
 
-  --color-canvas: #ffffff;
+  --color-canvas: #f5f6fa;
   --color-ink: #16181d;
   --color-line: #e3e5ea;
   --color-mist: #f4f5f7;
@@ -98,6 +98,18 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Vietnamese "vở ô li" exercise-book paper: fine blue grid, a bolder line every 4 squares, red margin */
+@utility notebook {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, transparent 47px, rgb(226 92 112 / 0.55) 47px, rgb(226 92 112 / 0.55) 49px, transparent 49px),
+    linear-gradient(to right, rgb(31 63 191 / 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(31 63 191 / 0.12) 1px, transparent 1px),
+    linear-gradient(to right, rgb(31 63 191 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(31 63 191 / 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px, 8px 8px, 8px 8px;
 }
 
 /* The one bold thing: a highlighter stroke under prices */
