@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Compass, FileWarning, Headset, MessageCircle, Plus, Search, ShieldAlert, Sparkles, UserRound, Zap } from 'lucide-react'
+import { Compass, FileWarning, Headset, MessageCircle, Plus, Search, ShieldAlert, UserRound, Zap } from 'lucide-react'
 import { Suspense, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { chatApi } from '../api/endpoints'
@@ -16,13 +16,9 @@ const ADMIN_ALLOWED_PATHS = [/^\/admin(\/|$)/, /^\/settings$/, /^\/items\/\d+$/,
 
 export function Logo({ to = '/' }: { to?: string }) {
   return (
-    <Link to={to} className="flex shrink-0 items-center gap-2">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-block-sm">
-        <Sparkles size={18} />
-      </span>
-      <span className="hidden font-display text-xl font-extrabold text-ink sm:block">
-        Campus<span className="text-gradient">Flow</span>
-      </span>
+    <Link to={to} className="flex min-h-11 shrink-0 items-center" aria-label="CampusFlow – trang chủ">
+      {/* Wordmark only; the brand colour is the ink of a student's ballpoint pen */}
+      <span className="font-display text-2xl font-extrabold tracking-tight text-brand-600">campusflow</span>
     </Link>
   )
 }
@@ -43,7 +39,7 @@ function ChatLink() {
 }
 
 const NAV_LINK = ({ isActive }: { isActive: boolean }) =>
-  cn('flex min-h-10 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors', isActive ? 'bg-brand-600 text-white' : 'text-slate-700 hover:bg-brand-50 hover:text-brand-800')
+  cn('flex h-16 items-center gap-1.5 border-b-2 px-2 text-sm font-semibold transition-colors', isActive ? 'border-ink text-ink' : 'border-transparent text-slate-600 hover:text-ink')
 
 export function Layout() {
   const { user, status } = useAuth()
@@ -75,7 +71,7 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b-2 border-brand-100 bg-white">
+      <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-5">
           <Logo to={admin ? '/admin' : '/'} />
           {!admin && (
@@ -101,14 +97,14 @@ export function Layout() {
           {admin ? (
             <p className="flex-1 truncate text-sm font-semibold text-slate-500">Trang quản trị</p>
           ) : (
-          <form onSubmit={search} className="relative flex-1" role="search">
-            <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-500" aria-hidden />
+          <form onSubmit={search} className={cn('relative flex-1', location.pathname === '/' && 'max-sm:invisible')} role="search">
+            <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
             <input
               value={keyword}
               onChange={(event) => setKeyword(event.target.value)}
               placeholder="Tìm giáo trình, laptop, xe đạp..."
               aria-label="Tìm kiếm"
-              className="h-11 w-full rounded-xl border-2 border-brand-100 bg-canvas pl-10 pr-4 text-[15px] outline-none transition-colors placeholder:text-slate-500 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/15"
+              className="h-11 w-full rounded-[10px] border border-transparent bg-mist pl-10 pr-4 text-[15px] outline-none transition-colors placeholder:text-slate-500 focus:border-ink focus:bg-white focus:ring-2 focus:ring-ink/10"
             />
           </form>
           )}
@@ -116,7 +112,7 @@ export function Layout() {
             {status === 'authenticated' && user ? (
               <>
                 {isStaff && !admin && (
-                  <Link to="/admin" title="Trang quản trị" className="hidden h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-800 transition-colors hover:bg-amber-200 md:flex">
+                  <Link to="/admin" title="Trang quản trị" className="hidden h-11 w-11 items-center justify-center rounded-[10px] text-slate-700 transition-colors hover:bg-mist hover:text-ink md:flex">
                     <ShieldAlert size={18} />
                   </Link>
                 )}
@@ -125,14 +121,14 @@ export function Layout() {
                 {admin ? (
                   <Link
                     to="/admin"
-                    className="hidden h-11 items-center gap-1.5 rounded-xl bg-amber-400 px-4 text-sm font-bold text-amber-950 shadow-[0_3px_0_0_#b45309] transition-colors hover:bg-amber-300 md:inline-flex"
+                    className="hidden h-11 items-center gap-1.5 rounded-[10px] bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black md:inline-flex"
                   >
                     <ShieldAlert size={18} /> Quản trị
                   </Link>
                 ) : (
                   <Link
                     to="/items/new"
-                    className="hidden h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white shadow-block-sm transition-colors hover:bg-brand-700 active:translate-y-[3px] active:shadow-none md:inline-flex"
+                    className="hidden h-11 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700 md:inline-flex"
                   >
                     <Plus size={18} /> Đăng tin
                   </Link>
@@ -146,7 +142,7 @@ export function Layout() {
                 </Link>
                 <Link
                   to="/register"
-                  className="hidden min-h-11 items-center rounded-xl bg-brand-600 px-4 text-sm font-bold text-white shadow-block-sm hover:bg-brand-700 sm:flex"
+                  className="hidden min-h-11 items-center rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700 sm:flex"
                 >
                   Đăng ký
                 </Link>
@@ -178,10 +174,10 @@ export function Layout() {
         </Suspense>
       </main>
 
-      <footer className={cn('hidden border-t-2 border-brand-100 bg-white', !admin && 'lg:block')}>
+      <footer className={cn('hidden border-t border-line bg-white', !admin && 'lg:block')}>
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-6 text-sm text-slate-500">
           <Logo />
-          <p>Cho tặng · Trao đổi · Thanh lý — dành riêng cho sinh viên</p>
+          <p>Cho tặng, trao đổi và thanh lý đồ dùng giữa sinh viên.</p>
         </div>
       </footer>
 
@@ -199,7 +195,7 @@ function MobileNav() {
     cn('flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-semibold', isActive ? 'text-brand-700' : 'text-slate-600')
   if (isAdmin(user?.roles)) {
     return (
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t-2 border-brand-100 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         <NavLink to="/admin" end className={tab}>
           <ShieldAlert size={22} /> Quản trị
         </NavLink>
@@ -216,7 +212,7 @@ function MobileNav() {
     )
   }
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t-2 border-brand-100 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       <NavLink to="/" end className={tab}>
         <Compass size={22} /> Khám phá
       </NavLink>
@@ -224,7 +220,7 @@ function MobileNav() {
         <Search size={22} /> Tìm đồ
       </NavLink>
       <Link to={status === 'authenticated' ? '/items/new' : '/login'} className="-mt-6 flex flex-1 justify-center" aria-label="Đăng tin">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-block">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white">
           <Plus size={26} />
         </span>
       </Link>

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowRight, Gift, PackageSearch, Repeat2, ShieldCheck, SlidersHorizontal, Tag, X } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Gift, PackageSearch, Repeat2, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { catalogApi, itemsApi } from '../api/endpoints'
 import type { ItemCondition, ItemSearchParams, ItemSort, ItemType } from '../api/types'
 import { useAuth } from '../auth/useAuth'
@@ -55,7 +55,7 @@ function readParams(params: URLSearchParams): ItemSearchParams {
 }
 
 const SELECT_CLASS =
-  'h-11 cursor-pointer rounded-xl border-2 border-brand-100 bg-white px-3 text-sm font-medium text-slate-800 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15'
+  'h-11 cursor-pointer rounded-[10px] border border-slate-300 bg-white px-3 text-sm font-medium text-ink outline-none focus:border-ink focus:ring-2 focus:ring-ink/10'
 
 export function HomePage() {
   const { user } = useAuth()
@@ -92,11 +92,11 @@ export function HomePage() {
   const activeCategory = categories.data?.find((category) => category.id === filters.categoryId)
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {!hasFilters && !filters.page && <Hero />}
 
       <section aria-label="Danh mục">
-        <div className="scrollbar-none -mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
           <CategoryTile active={!filters.categoryId} onClick={() => update('categoryId', undefined)} label="Tất cả" icon={null} />
           {categories.data?.map((category) => (
             <CategoryTile
@@ -113,7 +113,7 @@ export function HomePage() {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-extrabold text-ink">
+            <h2 className="text-2xl font-bold">
               {filters.keyword ? (
                 <>
                   Kết quả cho <span className="text-gradient">“{filters.keyword}”</span>
@@ -140,24 +140,24 @@ export function HomePage() {
             <button
               onClick={() => setShowFilters((value) => !value)}
               className={cn(
-                'flex h-11 items-center gap-2 rounded-xl border-2 px-3.5 text-sm font-semibold transition-colors',
-                showFilters || advancedCount ? 'border-brand-600 bg-brand-600 text-white' : 'border-brand-100 bg-white text-slate-800 hover:border-brand-400',
+                'flex h-11 items-center gap-2 rounded-[10px] border px-3.5 text-sm font-semibold transition-colors',
+                showFilters || advancedCount ? 'border-ink bg-ink text-white' : 'border-slate-300 bg-white text-ink hover:border-ink',
               )}
             >
               <SlidersHorizontal size={16} /> Bộ lọc
-              {advancedCount > 0 && <span className="rounded-full bg-white px-1.5 text-xs font-bold text-brand-700">{advancedCount}</span>}
+              {advancedCount > 0 && <span className="rounded-full bg-white px-1.5 text-xs font-bold text-ink">{advancedCount}</span>}
             </button>
           </div>
         </div>
 
-        <div className="scrollbar-none flex gap-2 overflow-x-auto">
+        <div className="scrollbar-none flex gap-5 overflow-x-auto border-b border-line">
           {TYPE_TABS.map(({ value, label, icon: Icon }) => (
             <button
               key={label}
               onClick={() => update('type', value)}
               className={cn(
-                'flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border-2 px-4 py-2 text-sm font-semibold transition-colors',
-                filters.type === value ? 'border-ink bg-ink text-white' : 'border-brand-100 bg-white text-slate-700 hover:border-brand-400',
+                'flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 px-1 text-sm font-semibold transition-colors',
+                filters.type === value ? 'border-ink text-ink' : 'border-transparent text-slate-500 hover:text-ink',
               )}
             >
               <Icon size={15} /> {label}
@@ -171,7 +171,7 @@ export function HomePage() {
         </div>
 
         {showFilters && (
-          <div className="grid animate-fade-in gap-3 rounded-2xl border-2 border-brand-100 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid animate-fade-in gap-3 rounded-2xl border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-sm">
               <span className="mb-1.5 block text-xs font-medium text-slate-500">Tình trạng</span>
               <select
@@ -192,7 +192,7 @@ export function HomePage() {
             <div className="text-sm">
               <span className="mb-1.5 block text-xs font-medium text-slate-500">Phạm vi</span>
               {canFilterUniversity ? (
-                <label className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl border-2 border-brand-100 px-3">
+                <label className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3">
                   <input
                     type="checkbox"
                     checked={Boolean(filters.sameUniversity)}
@@ -222,8 +222,8 @@ export function HomePage() {
             title="Chưa có tin nào phù hợp"
             description="Thử bỏ bớt bộ lọc, hoặc đăng tin tìm đồ để được báo khi có người đăng món bạn cần."
             action={
-              <Link to="/wanted" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white shadow-block-sm hover:bg-brand-700">
-                Đăng tin tìm đồ <ArrowRight size={16} />
+              <Link to="/wanted" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-700">
+                Đăng tin tìm đồ
               </Link>
             }
           />
@@ -242,60 +242,59 @@ export function HomePage() {
   )
 }
 
+/** Opens with what people come to do: search the second-hand things of their campus. */
 function Hero() {
   const { status } = useAuth()
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const suggestions = ['Giáo trình Giải tích', 'Máy tính Casio', 'Quạt mini', 'Nồi cơm điện', 'Xe đạp']
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (query.trim()) navigate(`/?keyword=${encodeURIComponent(query.trim())}`)
+  }
+
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-brand-950 px-6 py-10 text-white sm:px-10 sm:py-14">
-      {/* Geometric blocks: decoration only */}
-      <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rotate-12 rounded-[2.5rem] bg-brand-800" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-10 right-1/3 hidden h-24 w-24 rounded-full bg-brand-700 lg:block" />
-      
-      <div className="relative grid items-center gap-8 lg:grid-cols-[1.35fr_1fr]">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/25">
-            <ShieldCheck size={14} className="text-emerald-300" /> Chỉ dành cho sinh viên đã xác thực email .edu.vn
-          </span>
-          <h1 className="mt-5 text-4xl font-extrabold leading-[1.1] sm:text-5xl lg:text-6xl">
-            Đồ cũ của bạn,
-            <br />
-            <span className="text-brand-300">kho báu</span> của bạn cùng trường.
-          </h1>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-brand-100">
-            Mua bán, trao đổi và cho tặng giáo trình, đồ dùng phòng trọ, thiết bị học tập — an toàn, nhanh gọn, ngay trong khuôn viên trường.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link
-              to={status === 'authenticated' ? '/items/new' : '/register'}
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-100"
-            >
-              {status === 'authenticated' ? 'Đăng tin ngay' : 'Tham gia miễn phí'} <ArrowRight size={18} />
-            </Link>
-            <Link
-              to="/wanted"
-              className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-white/40 px-6 text-sm font-bold text-white transition-colors hover:bg-white/10"
-            >
-              <PackageSearch size={18} /> Tìm món bạn cần
-            </Link>
-          </div>
+    <section className="border-b border-line pb-8 pt-4 sm:pb-10 sm:pt-8">
+      <h1 className="max-w-[18ch] text-4xl font-extrabold leading-[1.05] sm:text-6xl">Đồ cũ của sinh viên, cho sinh viên cùng trường.</h1>
+      <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
+        Giáo trình, đồ phòng trọ, máy tính, xe đạp. Mua lại giá rẻ, đổi đồ hoặc nhận đồ cho tặng, gặp nhau ngay trong khuôn viên.
+      </p>
+      <form onSubmit={submit} role="search" className="mt-6 flex max-w-2xl gap-2">
+        <label htmlFor="hero-search" className="sr-only">
+          Tìm đồ
+        </label>
+        <div className="relative flex-1">
+          <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
+          <input
+            id="hero-search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Bạn đang tìm gì?"
+            className="h-14 w-full rounded-xl border border-slate-300 bg-white pl-12 pr-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
+          />
         </div>
-        <div className="hidden gap-3 lg:grid">
-          {[
-            { icon: Tag, title: 'Thanh lý giá sinh viên', text: 'Giáo trình, laptop, xe đạp… rẻ hơn mua mới', iconTone: 'bg-brand-600 text-white' },
-            { icon: Repeat2, title: 'Đổi đồ không cần tiền', text: 'Đề nghị đổi món của bạn lấy món bạn cần', iconTone: 'bg-amber-400 text-amber-950' },
-            { icon: Gift, title: 'Cho tặng, lan tỏa', text: 'Đồ còn dùng tốt, trao lại cho khóa sau', iconTone: 'bg-deal-700 text-white' },
-          ].map(({ icon: Icon, title, text, iconTone }) => (
-            <div key={title} className="flex items-center gap-4 rounded-2xl bg-white p-4 text-ink">
-              <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', iconTone)}>
-                <Icon size={20} aria-hidden />
-              </span>
-              <div>
-                <p className="font-display font-bold">{title}</p>
-                <p className="text-sm text-slate-600">{text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <button type="submit" className="h-14 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-700">
+          Tìm
+        </button>
+      </form>
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-slate-500">Mọi người hay tìm:</span>
+        {suggestions.map((suggestion) => (
+          <Link key={suggestion} to={`/?keyword=${encodeURIComponent(suggestion)}`} className="rounded-full bg-mist px-3 py-1.5 text-ink hover:bg-line">
+            {suggestion}
+          </Link>
+        ))}
       </div>
+      {status !== 'authenticated' && (
+        <p className="mt-6 text-sm text-slate-600">
+          Có đồ không dùng nữa?{' '}
+          <Link to="/register" className="font-semibold text-brand-700 underline underline-offset-4">
+            Đăng ký bằng email trường
+          </Link>{' '}
+          để đăng tin.
+        </p>
+      )}
     </section>
   )
 }
@@ -304,20 +303,14 @@ function CategoryTile({ active, onClick, label, icon }: { active: boolean; onCli
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        'group flex w-28 shrink-0 flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition-[transform,border-color,box-shadow] duration-150 sm:w-auto',
-        active ? 'border-brand-600 bg-brand-600 shadow-block' : 'border-brand-100 bg-white hover:-translate-y-0.5 hover:border-brand-400',
+        'flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors',
+        active ? 'border-ink bg-ink text-white' : 'border-slate-300 bg-white text-ink hover:border-ink',
       )}
     >
-      <span
-        className={cn(
-          'flex h-11 w-11 items-center justify-center rounded-xl transition-colors',
-          active ? 'bg-white text-brand-700' : 'bg-brand-50 text-brand-700 group-hover:bg-brand-100',
-        )}
-      >
-        {icon === null ? <Tag size={20} /> : <CategoryIcon name={icon} size={20} />}
-      </span>
-      <span className={cn('line-clamp-2 text-xs font-semibold leading-4', active ? 'text-white' : 'text-slate-700')}>{label}</span>
+      {icon === null ? <Tag size={16} aria-hidden /> : <CategoryIcon name={icon} size={16} />}
+      <span className="whitespace-nowrap">{label}</span>
     </button>
   )
 }
@@ -341,7 +334,7 @@ function PriceInput({ label, value, onCommit }: { label: string; value?: number;
         onKeyDown={(event) => {
           if (event.key === 'Enter') event.currentTarget.blur()
         }}
-        className="h-11 w-full rounded-xl border-2 border-brand-100 bg-white px-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
+        className="h-11 w-full rounded-xl border border-line bg-white px-3 outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
       />
     </label>
   )

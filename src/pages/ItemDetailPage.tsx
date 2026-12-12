@@ -242,14 +242,10 @@ function ActionPanel({ item }: { item: ItemDetail }) {
         </button>
       </div>
       <div>
-        <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900">{item.title}</h1>
-        <p
-          className={cn(
-            'mt-3 text-3xl font-extrabold tracking-tight',
-            item.itemType === 'SALE' ? 'text-gradient' : item.itemType === 'GIVEAWAY' ? 'text-emerald-600' : 'text-amber-600',
-          )}
-        >
-          {priceLabel(item.itemType, item.price)}
+        <h1 className="text-2xl font-bold leading-tight">{item.title}</h1>
+        <p className="mt-3 font-display text-3xl font-extrabold">
+          {/* Same highlighter mark as on the listing tiles: the price is the one highlighted thing */}
+          <span className={item.itemType === 'SALE' ? 'marker text-ink' : 'text-deal-700'}>{priceLabel(item.itemType, item.price)}</span>
         </p>
       </div>
       <div className="space-y-2 text-sm text-slate-600">

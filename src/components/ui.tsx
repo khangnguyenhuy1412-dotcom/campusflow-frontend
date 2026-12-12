@@ -16,14 +16,14 @@ import { cn } from '../lib/cn'
 export function Spinner({ label = 'Đang tải...', className = '' }: { label?: string; className?: string }) {
   return (
     <div className={cn('flex items-center justify-center gap-2 py-10 text-sm text-slate-500', className)} role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-100 border-t-brand-600" />
+      <span className="h-5 w-5 animate-spin rounded-full border border-line border-t-brand-600" />
       {label}
     </div>
   )
 }
 
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-xl bg-brand-100/70', className)} />
+  return <div className={cn('animate-pulse rounded-xl bg-mist', className)} />
 }
 
 export function ErrorBox({ message }: { message: string }) {
@@ -45,14 +45,14 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean
 }
 
-// Block style: solid colours; the main actions sit on a darker "ledge" and press down when clicked
+// Quiet buttons: ink-blue for the main action, outlines for the rest
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-600 text-white shadow-block-sm hover:bg-brand-700 active:translate-y-[3px] active:shadow-none disabled:opacity-60 disabled:active:translate-y-0',
-  deal: 'bg-deal-700 text-white shadow-[0_3px_0_0_var(--color-deal-800)] hover:bg-deal-800 active:translate-y-[3px] active:shadow-none disabled:opacity-60 disabled:active:translate-y-0',
-  secondary: 'border-2 border-slate-200 bg-white text-slate-800 hover:border-brand-300 hover:bg-brand-50 disabled:opacity-60',
-  soft: 'bg-brand-100 text-brand-800 hover:bg-brand-200 disabled:opacity-60',
-  ghost: 'text-slate-600 hover:bg-brand-50 hover:text-brand-800 disabled:opacity-50',
+    'bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-60',
+  deal: 'bg-deal-700 text-white hover:bg-deal-800 disabled:opacity-60',
+  secondary: 'border border-slate-300 bg-white text-ink hover:border-ink disabled:opacity-60',
+  soft: 'bg-mist text-ink hover:bg-line disabled:opacity-60',
+  ghost: 'text-slate-600 hover:bg-mist hover:text-ink disabled:opacity-50',
   danger: 'bg-red-50 text-red-700 ring-1 ring-red-200 hover:bg-red-100 disabled:opacity-60',
 }
 
@@ -72,7 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-150 disabled:cursor-not-allowed',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed',
         BUTTON_STYLES[variant],
         BUTTON_SIZES[size],
         className,
@@ -87,7 +87,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 })
 
 const CONTROL =
-  'w-full min-h-11 rounded-xl border-2 bg-white px-3.5 py-2.5 text-[15px] text-slate-800 outline-none transition-colors placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15'
+  'w-full min-h-11 rounded-[10px] border bg-white px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-ink focus:ring-2 focus:ring-ink/10'
 
 function FieldShell({ label, error, hint, htmlFor, children }: { label?: string; error?: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
@@ -118,7 +118,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
         ref={ref}
         id={inputId}
         aria-invalid={Boolean(error)}
-        className={cn(CONTROL, error ? 'border-red-400' : 'border-slate-200', className)}
+        className={cn(CONTROL, error ? 'border-red-500' : 'border-slate-300', className)}
         {...props}
       />
     </FieldShell>
@@ -138,7 +138,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         ref={ref}
         id={inputId}
         aria-invalid={Boolean(error)}
-        className={cn(CONTROL, 'resize-y', error ? 'border-red-400' : 'border-slate-200', className)}
+        className={cn(CONTROL, 'resize-y', error ? 'border-red-500' : 'border-slate-300', className)}
         {...props}
       />
     </FieldShell>
@@ -154,7 +154,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       <select
         ref={ref}
         id={inputId}
-        className={cn(CONTROL, 'cursor-pointer pr-8', error ? 'border-red-400' : 'border-slate-200', className)}
+        className={cn(CONTROL, 'cursor-pointer pr-8', error ? 'border-red-500' : 'border-slate-300', className)}
         {...props}
       >
         {children}
@@ -177,7 +177,7 @@ export function Avatar({ name, url, size = 40, className = '' }: { name: string;
     />
   ) : (
     <span
-      className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-brand-600 font-bold text-white ring-2 ring-white', className)}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-800 ring-2 ring-white', className)}
       style={{ width: size, height: size, fontSize: size / 2.6 }}
       aria-hidden
     >
@@ -207,7 +207,7 @@ export function Badge({ children, tone = 'slate', className = '' }: { children: 
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-2xl border-2 border-brand-100 bg-white p-5', className)}>{children}</div>
+  return <div className={cn('rounded-2xl border border-line bg-white p-5', className)}>{children}</div>
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
@@ -224,8 +224,8 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function EmptyState({ icon, title, description, action }: { icon: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border-2 border-dashed border-brand-200 bg-white px-6 py-14 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-block-sm">{icon}</div>
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-mist text-ink">{icon}</div>
       <p className="font-display text-lg font-bold text-ink">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -235,7 +235,7 @@ export function EmptyState({ icon, title, description, action }: { icon: ReactNo
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (value: T) => void; tabs: { value: T; label: ReactNode }[] }) {
   return (
-    <div className="scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border-2 border-brand-100 bg-white p-1" role="tablist">
+    <div className="scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1" role="tablist">
       {tabs.map((tab) => (
         <button
           key={tab.value}
@@ -244,7 +244,7 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
           onClick={() => onChange(tab.value)}
           className={cn(
             'min-h-9 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors',
-            tab.value === value ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-800',
+            tab.value === value ? 'bg-ink text-white' : 'text-slate-600 hover:bg-mist hover:text-ink',
           )}
         >
           {tab.label}
@@ -293,7 +293,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative max-h-[90vh] w-full animate-pop-in overflow-y-auto rounded-t-3xl border-2 border-brand-100 bg-white p-6 shadow-2xl sm:rounded-3xl',
+          'relative max-h-[90vh] w-full animate-pop-in overflow-y-auto rounded-t-3xl border border-line bg-white p-6 shadow-2xl sm:rounded-3xl',
           size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md',
         )}
       >
