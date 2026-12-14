@@ -12,6 +12,7 @@ import { BadgeList } from '../components/BadgeList'
 import { BlockButton } from '../components/BlockButton'
 import { FollowButton } from '../components/FollowButton'
 import { ReportButton } from '../components/ReportButton'
+import { ReviewBadges } from '../components/ReviewHub'
 import { Avatar, Button, Card, EmptyState, ErrorBox, Skeleton, Stars, Tabs, TextArea } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 import { formatDate, timeAgo } from '../lib/format'
@@ -68,6 +69,15 @@ export function ProfilePage() {
                     {profile.data.reviewCount > 0 && profile.data.reputationScore !== null ? profile.data.reputationScore.toFixed(1) : '—'}
                   </p>
                   <p className="text-xs text-amber-700">{profile.data.reviewCount} đánh giá</p>
+                  {profile.data.reviewCount > 0 && profile.data.reviewBreakdown && (
+                    <p
+                      className="mt-0.5 text-[11px] text-amber-800/80"
+                      title="Đánh giá từ giao dịch thanh toán qua CampusFlow được tính đủ điểm; giao dịch trực tiếp tính một nửa; chưa xác nhận nhận đồ tính một phần tư."
+                    >
+                      {profile.data.reviewBreakdown.viaCampusflow} qua CampusFlow · {profile.data.reviewBreakdown.inPerson} trực tiếp
+                      {profile.data.reviewBreakdown.unconfirmed > 0 && ` · ${profile.data.reviewBreakdown.unconfirmed} chưa xác nhận`}
+                    </p>
+                  )}
                 </div>
                 {!isMe && <FollowButton userId={profile.data.id} />}
                 {!isMe && <BlockButton userId={profile.data.id} userName={profile.data.fullName} />}
@@ -186,6 +196,7 @@ function ReviewCard({ review, canReply, userId }: { review: Review; canReply: bo
             </Link>
             <Stars value={review.rating} size={14} />
             <span className="text-xs text-slate-400">{timeAgo(review.createdAt)}</span>
+            <ReviewBadges review={review} />
             {!canReply && <ReportButton targetType="REVIEW" targetId={review.id} variant="icon" className="ml-auto" />}
             {!canReply && <StaffReviewTool reviewId={review.id} userId={userId} />}
           </div>

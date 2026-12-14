@@ -7,8 +7,13 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
   SPAM: 'Spam / quảng cáo',
   HARASSMENT: 'Quấy rối',
   COUNTERFEIT: 'Hàng giả / hàng nhái',
+  FALSE_REVIEW: 'Đánh giá sai sự thật',
+  REVIEW_EXTORTION: 'Đòi tiền để sửa đánh giá',
   OTHER: 'Lý do khác',
 }
+
+/** Reasons offered in the general report form; review-specific ones come from "Nhờ ban quản trị" on a review. */
+export const USER_REPORT_REASONS: ReportReason[] = ['SCAM', 'PROHIBITED_ITEM', 'INAPPROPRIATE', 'SPAM', 'HARASSMENT', 'COUNTERFEIT', 'OTHER']
 
 export const REPORT_TARGET_LABELS: Record<ReportTargetType, string> = {
   ITEM: 'Tin đăng',
@@ -68,6 +73,10 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   DEAL_COMPLETED_BY_STAFF: 'Hoàn tất giao dịch, chi cho người bán',
   PAYMENT_REFUNDED: 'Hoàn tiền thủ công',
   PAYMENT_RELEASED: 'Chi tiền thủ công',
+  CASE_DECIDED: 'Quyết định vụ việc',
+  REVIEW_THREAD_VIEWED: 'Xem tin nhắn về đánh giá',
+  REVIEW_WEIGHT_REDUCED: 'Giảm trọng số đánh giá',
+  REVIEW_WEIGHT_RESTORED: 'Khôi phục trọng số đánh giá',
 }
 
 export function isStaff(roles: string[] | undefined): boolean {

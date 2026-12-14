@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock, Handshake, Mail, MessageCircle, PackageCheck, Phone, Repeat2, ShieldCheck, Truck, X } from 'lucide-react'
-import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { ApiError, assetUrl } from '../api/client'
+import { assetUrl } from '../api/client'
 import { chatApi, exchangesApi } from '../api/endpoints'
 import type { ExchangeRequest, ItemSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
@@ -13,9 +12,10 @@ import { DisputePanel, EvidencePanel } from '../components/DisputePanels'
 import { MeetupPanel } from '../components/MeetupPanel'
 import { NegotiationPanel } from '../components/NegotiationPanel'
 import { PaymentPanel } from '../components/PaymentPanel'
+import { ReviewHub } from '../components/ReviewHub'
 import { ShippingPanel } from '../components/ShippingPanel'
 import { CounterpartTrust } from '../components/TrustCard'
-import { Avatar, Button, Card, ErrorBox, Spinner, Stars, TextArea } from '../components/ui'
+import { Avatar, Button, Card, ErrorBox, Spinner } from '../components/ui'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { formatDateTime, formatPrice, priceLabel, timeAgo } from '../lib/format'
@@ -282,7 +282,7 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
               </span>
             )}
           </div>
-          <ReviewForm request={request} counterpartName={counterpart.fullName} />
+          {user && <ReviewHub request={request} meId={user.id} counterpartName={counterpart.fullName} />}
         </Card>
       )}
 
@@ -439,37 +439,5 @@ function ReceiverHandover({ request, onDone }: { request: ExchangeRequest; onDon
         </Button>
       )}
     </Card>
-  )
-}
-
-function ReviewForm({ request, counterpartName }: { request: ExchangeRequest; counterpartName: string }) {
-  const [rating, setRating] = useState(5)
-  const [comment, setComment] = useState('')
-  const [done, setDone] = useState(false)
-  const submit = useMutation({
-    mutationFn: () => exchangesApi.review(request.id, rating, comment.trim() || null),
-    onSuccess: () => {
-      setDone(true)
-      toast.success('Cảm ơn bạn đã đánh giá!')
-    },
-    onError: (error) => {
-      // Already reviewed earlier (e.g. from another device): treat as done
-      if (error instanceof ApiError && error.status === 409) setDone(true)
-    },
-  })
-
-  if (done) return <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Bạn đã đánh giá giao dịch này.</p>
-  return (
-    <div className="space-y-3 border-t border-line pt-4">
-      <p className="text-sm font-medium">Đánh giá {counterpartName}</p>
-      <Stars value={rating} onChange={setRating} size={28} />
-      <TextArea rows={3} maxLength={1000} value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Đúng hẹn, đồ đúng mô tả, thân thiện..." />
-      {submit.isError && <ErrorBox message={errorMessage(submit.error)} />}
-      <div className="flex justify-end">
-        <Button loading={submit.isPending} onClick={() => submit.mutate()}>
-          Gửi đánh giá
-        </Button>
-      </div>
-    </div>
   )
 }

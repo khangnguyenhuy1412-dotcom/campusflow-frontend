@@ -7,7 +7,7 @@ import type { BannedKeyword, KeywordAction, ReportReason } from '../../api/types
 import { Badge, Button, Card, EmptyState, ErrorBox, PageHeader, Select, Skeleton } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { errorMessage } from '../../lib/errors'
-import { REPORT_REASON_LABELS } from '../../lib/moderation'
+import { REPORT_REASON_LABELS, USER_REPORT_REASONS } from '../../lib/moderation'
 
 const ACTIONS: { value: KeywordAction; label: string; hint: string }[] = [
   { value: 'BLOCK', label: 'Chặn ngay', hint: 'Không cho đăng, báo cho người dùng biết từ bị cấm' },
@@ -72,7 +72,7 @@ export function AdminKeywordsPage() {
             ))}
           </Select>
           <Select label="Lý do báo cáo" value={reason} onChange={(event) => setReason(event.target.value as ReportReason)}>
-            {(Object.entries(REPORT_REASON_LABELS) as [ReportReason, string][]).map(([value, label]) => (
+            {USER_REPORT_REASONS.map((value) => [value, REPORT_REASON_LABELS[value]] as const).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>

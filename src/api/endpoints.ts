@@ -55,6 +55,10 @@ import type {
   ReportStatus,
   ReportTargetType,
   Review,
+  ReviewInput,
+  ReviewMediationReason,
+  ReviewMessage,
+  StaffReview,
   SupportMessage,
   StaffInbox,
   SupportTicket,
@@ -337,8 +341,17 @@ export const exchangesApi = {
   confirmReceived: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/received`, { method: 'POST' }),
   /** Receiver: "I did not get it", after the giver marked it delivered. */
   reportNotReceived: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/not-received`, { method: 'POST' }),
-  review: (id: number, rating: number, comment: string | null) =>
-    api<Review>(`/api/exchange-requests/${id}/reviews`, { method: 'POST', body: { rating, comment } }),
+  review: (id: number, input: ReviewInput) =>
+    api<Review>(`/api/exchange-requests/${id}/reviews`, { method: 'POST', body: input }),
+  reviews: (id: number) => api<Review[]>(`/api/exchange-requests/${id}/reviews`),
+  updateReview: (reviewId: number, input: ReviewInput) =>
+    api<Review>(`/api/reviews/${reviewId}`, { method: 'PUT', body: input }),
+  resolveReview: (reviewId: number) => api<Review>(`/api/reviews/${reviewId}/resolve`, { method: 'POST' }),
+  reviewMessages: (reviewId: number) => api<ReviewMessage[]>(`/api/reviews/${reviewId}/messages`),
+  sendReviewMessage: (reviewId: number, content: string) =>
+    api<ReviewMessage>(`/api/reviews/${reviewId}/messages`, { method: 'POST', body: { content } }),
+  requestReviewMediation: (reviewId: number, reason: ReviewMediationReason, message: string) =>
+    api<Review>(`/api/reviews/${reviewId}/mediation`, { method: 'POST', body: { reason, message } }),
   replyToReview: (reviewId: number, reply: string) =>
     api<Review>(`/api/reviews/${reviewId}/reply`, { method: 'PUT', body: { reply } }),
 }
@@ -478,6 +491,10 @@ export const moderationApi = {
   ban: (id: number, note: string) => api<void>(`/api/moderation/users/${id}/ban`, { method: 'POST', body: { note } }),
   restoreItem: (id: number) => api<void>(`/api/moderation/items/${id}/restore`, { method: 'POST' }),
   restoreReview: (id: number) => api<void>(`/api/moderation/reviews/${id}/restore`, { method: 'POST' }),
+  review: (id: number) => api<StaffReview>(`/api/moderation/reviews/${id}`),
+  reviewMessages: (id: number) => api<ReviewMessage[]>(`/api/moderation/reviews/${id}/messages`),
+  setReviewWeight: (id: number, reduced: boolean, note: string | null) =>
+    api<void>(`/api/moderation/reviews/${id}/weight`, { method: 'POST', body: { reduced, note } }),
   restoreComment: (id: number) => api<void>(`/api/moderation/comments/${id}/restore`, { method: 'POST' }),
 }
 

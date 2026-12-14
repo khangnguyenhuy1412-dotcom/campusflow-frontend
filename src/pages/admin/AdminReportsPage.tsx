@@ -7,6 +7,7 @@ import { disputesApi, moderationApi, staffSupportApi } from '../../api/endpoints
 import type { ModerationAction, ReportDetail, ReportStatus, UserSummary } from '../../api/types'
 import { EvidenceList } from '../../components/EvidenceList'
 import { Pagination } from '../../components/Pagination'
+import { StaffReviewPanel } from '../../components/StaffReviewPanel'
 import { Avatar, Badge, Button, EmptyState, ErrorBox, Modal, PageHeader, Skeleton, Stars, Tabs, TextArea } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { errorMessage } from '../../lib/errors'
@@ -196,6 +197,8 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
             </div>
           )}
         </section>
+
+        {report.targetType === 'REVIEW' && report.targetReviewId && <StaffReviewPanel reviewId={report.targetReviewId} />}
 
         <ReportEvidence reportId={report.id} />
 
