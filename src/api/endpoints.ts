@@ -173,6 +173,8 @@ export const aiApi = {
   /** Reads the private thread of the review (audited). */
   reviewAnalysis: (reviewId: number) => api<AiInsight>(`/api/moderation/ai/reviews/${reviewId}/analysis`, { method: 'POST' }),
   staffUserSummary: (userId: number) => api<AiInsight>(`/api/moderation/ai/users/${userId}/summary`, { method: 'POST' }),
+  paymentDigest: () => api<AiInsight>('/api/admin/ai/payments/digest', { method: 'POST' }),
+  caseDigest: () => api<AiInsight>('/api/moderation/ai/cases/digest', { method: 'POST' }),
 }
 
 /** Timestamped, hashed evidence of a deal or a report, and complaints after a deal. */

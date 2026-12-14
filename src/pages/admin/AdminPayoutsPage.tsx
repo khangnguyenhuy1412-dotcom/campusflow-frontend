@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { adminApi } from '../../api/endpoints'
 import type { PayoutQueueEntry } from '../../api/types'
+import { PaymentDigestCard } from '../../components/RiskDigestCards'
 import { Button, Card, EmptyState, ErrorBox, Field, PageHeader, Skeleton, Tabs } from '../../components/ui'
 import { errorMessage } from '../../lib/errors'
 import { formatDateTime, formatPrice } from '../../lib/format'
@@ -26,7 +27,8 @@ export function AdminPayoutsPage() {
         title="Hàng chờ tiền"
         subtitle="Chuyển khoản từ tài khoản CampusFlow bằng app ngân hàng, rồi nhập mã giao dịch để ghi nhận. Mọi lần chuyển đều vào nhật ký."
       />
-      <div className="mb-4">
+      <PaymentDigestCard />
+      <div className="mb-4 mt-4">
         <Tabs<Kind>
           value={kind}
           onChange={setKind}
