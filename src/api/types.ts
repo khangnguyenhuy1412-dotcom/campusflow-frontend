@@ -334,6 +334,14 @@ export interface PublicProfile {
   verified: boolean
   joinedAt: string
   followerCount: number
+  /** How the visible reviews were verified (paid via CampusFlow count most). */
+  reviewBreakdown: ReviewBreakdown
+}
+
+export interface ReviewBreakdown {
+  viaCampusflow: number
+  inPerson: number
+  unconfirmed: number
 }
 
 export type ExchangeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED'
@@ -426,16 +434,68 @@ export interface Payment {
   closedAt: string | null
 }
 
+export type ReviewDealKind = 'VIA_CAMPUSFLOW' | 'IN_PERSON' | 'UNCONFIRMED'
+
+export type LowRatingReason =
+  | 'NO_SHOW'
+  | 'NOT_AS_DESCRIBED'
+  | 'DAMAGED_OR_FAKE'
+  | 'UNRESPONSIVE'
+  | 'RUDE'
+  | 'PAYMENT_ISSUE'
+  | 'OTHER'
+
 export interface Review {
   id: number
   rating: number
   comment: string | null
+  lowRatingReason: LowRatingReason | null
+  dealKind: ReviewDealKind
   reviewer: UserSummary
+  reviewee: UserSummary
   exchangeRequestId: number
   itemTitle: string
   reply: string | null
   repliedAt: string | null
+  editCount: number
+  editedAt: string | null
+  /** How many more times the writer may change it (0 once the 30-day window closed). */
+  editsLeft: number
+  editableUntil: string | null
+  /** Until then the writer may still lower the rating; null once it can only go up. */
+  lowerableUntil: string | null
+  resolvedAt: string | null
+  underReview: boolean
+  hidden: boolean
   createdAt: string
+}
+
+export interface ReviewInput {
+  rating: number
+  comment: string | null
+  lowRatingReason: LowRatingReason | null
+}
+
+export interface ReviewMessage {
+  id: number
+  senderId: number
+  senderName: string
+  content: string
+  createdAt: string
+}
+
+export type ReviewMediationReason = 'FALSE_REVIEW' | 'EXTORTION' | 'HARASSMENT' | 'OTHER'
+
+export interface StaffReview {
+  review: Review
+  suspectedRetaliation: boolean
+  contradictsDeal: boolean
+  weightReduced: boolean
+  weight: number
+  edits: { oldRating: number; newRating: number; oldComment: string | null; editedAt: string }[]
+  reviewsGiven: number
+  lowRatingsGiven: number
+  messageCount: number
 }
 
 export type WantedStatus = 'ACTIVE' | 'FULFILLED' | 'CLOSED'
@@ -519,7 +579,16 @@ export interface AppNotification {
 }
 
 export type ReportTargetType = 'ITEM' | 'USER' | 'REVIEW' | 'COMMENT'
-export type ReportReason = 'SCAM' | 'PROHIBITED_ITEM' | 'INAPPROPRIATE' | 'SPAM' | 'HARASSMENT' | 'COUNTERFEIT' | 'OTHER'
+export type ReportReason =
+  | 'SCAM'
+  | 'PROHIBITED_ITEM'
+  | 'INAPPROPRIATE'
+  | 'SPAM'
+  | 'HARASSMENT'
+  | 'COUNTERFEIT'
+  | 'FALSE_REVIEW'
+  | 'REVIEW_EXTORTION'
+  | 'OTHER'
 export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED'
 export type ModerationAction = 'NONE' | 'REMOVE_ITEM' | 'BAN_USER' | 'HIDE_REVIEW' | 'HIDE_COMMENT'
 
