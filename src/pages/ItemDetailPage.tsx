@@ -4,9 +4,10 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
-import { chatApi, itemsApi } from '../api/endpoints'
+import { aiApi, chatApi, itemsApi } from '../api/endpoints'
 import type { ItemDetail } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { StudentAiInsightCard } from '../components/AiInsightCard'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { CommentSection } from '../components/CommentSection'
 import { ItemCard, ItemGrid } from '../components/ItemCard'
@@ -14,11 +15,13 @@ import { FavoriteButton } from '../components/FavoriteButton'
 import { ReportButton } from '../components/ReportButton'
 import { RequestModal } from '../components/RequestModal'
 import { Avatar, Badge, Button, Card, ErrorBox, Skeleton } from '../components/ui'
+import { fact } from '../lib/aiStatus'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { isAdmin } from '../lib/moderation'
 import { StaffItemTools } from '../components/StaffTools'
-import { CONDITION_LABELS, formatDate, ITEM_TYPE_LABELS, priceLabel, REQUEST_ACTION_LABELS, STATUS_LABELS, timeAgo } from '../lib/format'
+import { askAssistant } from '../lib/studentAssistant'
+import { CONDITION_LABELS, formatDate, formatPrice, ITEM_TYPE_LABELS, priceLabel, REQUEST_ACTION_LABELS, STATUS_LABELS, timeAgo } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ItemDetailPage() {
@@ -66,6 +69,7 @@ export function ItemDetailPage() {
         <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           <ActionPanel item={item.data} />
           <SellerCard item={item.data} />
+          <ItemAiPanel item={item.data} />
         </div>
       </div>
 
@@ -389,3 +393,44 @@ function DetailSkeleton() {
     </div>
   )
 }
+
+/** "AI đánh giá an toàn" and "Hỏi AI về món này" for buyers (not on one's own listing). */
+function ItemAiPanel({ item }: { item: ItemDetail }) {
+  const { user } = useAuth()
+  if (user?.id === item.owner.id) return null
+  return (
+    <StudentAiInsightCard
+      title="AI đánh giá an toàn"
+      description="AI xem giá so với các tin tương tự, uy tín người bán và mô tả để nhắc bạn điều cần kiểm tra."
+      load={() => aiApi.itemSafety(item.id)}
+      renderFacts={(facts) => <ItemSafetyFacts facts={facts} itemId={item.id} />}
+    />
+  )
+}
+
+function ItemSafetyFacts({ facts, itemId }: { facts: Record<string, unknown>; itemId: number }) {
+  const low = fact(facts, 'priceComparison.typicalLow')
+  const high = fact(facts, 'priceComparison.typicalHigh')
+  return (
+    <div className="space-y-1">
+      <p className="font-semibold text-slate-700">Dữ kiện gốc</p>
+      <ul className="list-inside list-disc space-y-0.5">
+        <li>Giao dịch người nhận đã xác nhận: {String(fact(facts, 'seller.receiverConfirmedDeals') ?? 0)}</li>
+        <li>
+          Điểm uy tín: {fact(facts, 'seller.rating') == null ? 'chưa có' : String(fact(facts, 'seller.rating'))} ({String(fact(facts, 'seller.reviewCount') ?? 0)} đánh giá)
+        </li>
+        <li>Khiếu nại thua khi bán: {String(fact(facts, 'seller.complaintsLostAsSeller') ?? 0)}</li>
+        {fact(facts, 'seller.newAccount') === true && <li>Tài khoản mới (dưới 14 ngày)</li>}
+        {typeof low === 'number' && typeof high === 'number' && (
+          <li>
+            Giá thường gặp của món tương tự: {formatPrice(low)} – {formatPrice(high)}
+          </li>
+        )}
+      </ul>
+      <button onClick={() => askAssistant(`Mình đang xem tin #${itemId}. Món này có đáng mua không, cần kiểm tra gì khi nhận?`)} className="mt-1 font-medium text-brand-600 hover:text-brand-800">
+        Hỏi AI về món này →
+      </button>
+    </div>
+  )
+}
+

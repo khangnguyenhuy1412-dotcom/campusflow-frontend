@@ -8,6 +8,7 @@ import type { PayoutQueueEntry } from '../../api/types'
 import { Button, Card, EmptyState, ErrorBox, Field, PageHeader, Skeleton, Tabs } from '../../components/ui'
 import { errorMessage } from '../../lib/errors'
 import { formatDateTime, formatPrice } from '../../lib/format'
+import { PAYOUT_RISK_HINTS, PAYOUT_RISK_LABELS } from '../../lib/payments'
 
 type Kind = 'refund' | 'payout'
 
@@ -105,6 +106,17 @@ function PayoutRow({ entry }: { entry: PayoutQueueEntry }) {
           </span>
         )}
       </div>
+
+      {(entry.riskFlags ?? []).length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className="font-medium text-slate-500">Cần xem kỹ:</span>
+          {entry.riskFlags.map((flag) => (
+            <span key={flag} title={PAYOUT_RISK_HINTS[flag]} className="rounded-full bg-rose-50 px-2.5 py-0.5 font-medium text-rose-700 ring-1 ring-rose-100">
+              {PAYOUT_RISK_LABELS[flag]}
+            </span>
+          ))}
+        </div>
+      )}
 
       {entry.account ? (
         <div className="grid gap-2 rounded-xl bg-mist p-3 text-sm sm:grid-cols-3">

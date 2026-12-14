@@ -3,12 +3,14 @@ import { ExternalLink, Flag, MessageSquareText, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { disputesApi, moderationApi, staffSupportApi } from '../../api/endpoints'
+import { aiApi, disputesApi, moderationApi, staffSupportApi } from '../../api/endpoints'
 import type { ModerationAction, ReportDetail, ReportStatus, UserSummary } from '../../api/types'
+import { AiInsightCard } from '../../components/AiInsightCard'
 import { EvidenceList } from '../../components/EvidenceList'
 import { Pagination } from '../../components/Pagination'
 import { StaffReviewPanel } from '../../components/StaffReviewPanel'
 import { Avatar, Badge, Button, EmptyState, ErrorBox, Modal, PageHeader, Skeleton, Stars, Tabs, TextArea } from '../../components/ui'
+import { useAiEnabled } from '../../lib/aiStatus'
 import { cn } from '../../lib/cn'
 import { errorMessage } from '../../lib/errors'
 import { formatDate, timeAgo } from '../../lib/format'
@@ -115,6 +117,7 @@ function targetSummary(report: ReportDetail): string {
 function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () => void }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const aiOn = useAiEnabled()
   const actions = ACTIONS_FOR_TARGET[report.targetType]
   const [action, setAction] = useState<ModerationAction>(actions[0])
   const [note, setNote] = useState('')
@@ -197,6 +200,15 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
             </div>
           )}
         </section>
+
+        {aiOn && (
+          <AiInsightCard
+            title="AI phân loại báo cáo"
+            description="AI đọc báo cáo và hồ sơ người bị báo cáo để gợi ý mức ưu tiên và bước xử lý tiếp theo."
+            buttonLabel="Phân loại bằng AI"
+            load={() => aiApi.reportTriage(report.id)}
+          />
+        )}
 
         {report.targetType === 'REVIEW' && report.targetReviewId && <StaffReviewPanel reviewId={report.targetReviewId} />}
 

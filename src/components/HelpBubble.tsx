@@ -10,6 +10,7 @@ import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { priceLabel, timeAgo } from '../lib/format'
 import { contextFromPath, STAFF_ASSISTANT_EVENT, type StaffAssistantRequest } from '../lib/staffAssistant'
+import { assistantContextFromPath, STUDENT_ASSISTANT_EVENT } from '../lib/studentAssistant'
 import { AssistantText } from './AssistantText'
 import { StaffAssistantChat } from './StaffAssistantChat'
 import { SupportThread } from './SupportThread'
@@ -40,12 +41,6 @@ function saveLines(lines: ChatLine[]) {
   } catch {
     // private mode or storage full: the conversation simply is not kept across reloads
   }
-}
-
-/** The listing the student is looking at, so "is this seller trustworthy?" needs no id. */
-function currentItemId(pathname: string): number | undefined {
-  const match = /^\/items\/(\d+)$/.exec(pathname)
-  return match ? Number(match[1]) : undefined
 }
 
 function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean; onToggle: () => void; badge?: number; label: string; children: ReactNode }) {
@@ -84,12 +79,24 @@ export function HelpBubble({ moderator = false }: { moderator?: boolean }) {
   const aiOn = status.data?.enabled ?? false
   const [tab, setTab] = useState<'ai' | 'staff' | 'mod' | null>(null)
   const [handoff, setHandoff] = useState('')
+  const [studentQuestion, setStudentQuestion] = useState<string | null>(null)
   const activeTab = tab ?? (aiOn ? 'ai' : 'staff')
   const openStaffAssistant = useCallback(() => {
     setOpen(true)
     setTab('mod')
   }, [])
   const staffAssistant = useStaffAssistantState(moderator && aiOn, openStaffAssistant)
+
+  useEffect(() => {
+    if (!aiOn) return
+    function handle(event: Event) {
+      setStudentQuestion((event as CustomEvent<string>).detail)
+      setOpen(true)
+      setTab('ai')
+    }
+    window.addEventListener(STUDENT_ASSISTANT_EVENT, handle)
+    return () => window.removeEventListener(STUDENT_ASSISTANT_EVENT, handle)
+  }, [aiOn])
 
   if (HIDDEN_ON.some((pattern) => pattern.test(location.pathname))) return null
 
@@ -114,6 +121,8 @@ export function HelpBubble({ moderator = false }: { moderator?: boolean }) {
         <StaffAssistantChat {...staffAssistant} />
       ) : activeTab === 'ai' && aiOn ? (
         <AssistantChat
+          pendingQuestion={studentQuestion}
+          onQuestionUsed={() => setStudentQuestion(null)}
           onHandoff={(question) => {
             setHandoff(question)
             setTab('staff')
@@ -173,12 +182,21 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
   )
 }
 
-function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void }) {
+function AssistantChat({
+  onHandoff,
+  pendingQuestion,
+  onQuestionUsed,
+}: {
+  onHandoff: (question: string) => void
+  pendingQuestion: string | null
+  onQuestionUsed: () => void
+}) {
   const location = useLocation()
   const [lines, setLines] = useState<ChatLine[]>(loadLines)
   const [draft, setDraft] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const itemId = currentItemId(location.pathname)
+  const context = assistantContextFromPath(location.pathname)
+  const itemId = context.itemId
 
   useEffect(() => saveLines(lines), [lines])
   useLayoutEffect(() => {
@@ -189,7 +207,7 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
     mutationFn: (history: ChatLine[]) => {
       let turns = history.slice(-MAX_HISTORY).map(({ role, content }) => ({ role, content }))
       while (turns.length && turns[0].role !== 'user') turns = turns.slice(1)
-      return assistantApi.chat(turns, itemId)
+      return assistantApi.chat(turns, context)
     },
     onSuccess: (answer) =>
       setLines((current) => [...current, { role: 'assistant', content: answer.reply, items: answer.items, suggestStaff: answer.suggestStaff }]),
@@ -214,9 +232,20 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
     send(draft)
   }
 
+  // A page asked a question ("Hỏi AI về món này"): send it once the chat is idle
+  useEffect(() => {
+    if (pendingQuestion && !ask.isPending) {
+      onQuestionUsed()
+      send(pendingQuestion)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when a new question arrives
+  }, [pendingQuestion])
+
   const suggestions = itemId
     ? ['Người bán món này có uy tín không?', 'Giá món này có hợp lý không?', 'Làm sao để mua món này?']
-    : ['Tìm giáo trình Giải tích 1 giá rẻ', 'Có đồ nấu ăn cho phòng trọ không?', 'Làm sao để khiếu nại?']
+    : context.exchangeId
+      ? ['Giao dịch này đang ở bước nào?', 'Mình cần làm gì tiếp theo?', 'Nếu có vấn đề thì làm sao?']
+      : ['Tìm giáo trình Giải tích 1 giá rẻ', 'Có đồ nấu ăn cho phòng trọ không?', 'Làm sao để khiếu nại?']
   const lastQuestion = [...lines].reverse().find((line) => line.role === 'user')?.content ?? ''
 
   return (

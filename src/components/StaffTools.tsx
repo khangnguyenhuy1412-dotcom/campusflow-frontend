@@ -1,11 +1,13 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Ban, EyeOff, RotateCcw, ShieldCheck, Trash2, UserCheck } from 'lucide-react'
 import { toast } from 'sonner'
-import { adminApi, moderationApi } from '../api/endpoints'
+import { adminApi, aiApi, moderationApi } from '../api/endpoints'
 import type { ItemDetail } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { useAiEnabled } from '../lib/aiStatus'
 import { errorMessage } from '../lib/errors'
 import { isAdmin, isStaff } from '../lib/moderation'
+import { AiInsightCard } from './AiInsightCard'
 import { PartyRecord } from './CaseDecisionForm'
 import { Button } from './ui'
 
@@ -133,6 +135,7 @@ export function StaffReviewTool({ reviewId, userId }: { reviewId: number; userId
 /** On a profile: the user's deal record, ban, and (admins only) lifting a ban. */
 export function StaffUserTools({ userId, name }: { userId: number; name: string }) {
   const { user } = useAuth()
+  const aiOn = useAiEnabled()
   const ban = useMutation({
     mutationFn: (note: string) => moderationApi.ban(userId, note),
     onSuccess: () => toast.success(`Đã khóa tài khoản ${name}`),
@@ -168,6 +171,13 @@ export function StaffUserTools({ userId, name }: { userId: number; name: string 
         )}
       </div>
       <PartyRecord userId={userId} role="Hồ sơ giao dịch" name={name} />
+      {aiOn && (
+        <AiInsightCard
+          title="AI tóm tắt hồ sơ"
+          description="AI đọc hồ sơ giao dịch, vi phạm và báo cáo để gợi ý mức tin cậy. Bạn vẫn là người quyết định."
+          load={() => aiApi.staffUserSummary(userId)}
+        />
+      )}
     </div>
   )
 }
