@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { PackagePlus } from 'lucide-react'
+import { Handshake, PackagePlus, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
 import { exchangesApi, usersApi } from '../api/endpoints'
-import type { ItemDetail } from '../api/types'
+import type { DeliveryMethod, ItemDetail } from '../api/types'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { priceLabel, REQUEST_ACTION_LABELS } from '../lib/format'
@@ -28,6 +28,11 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
   const offer = haggle && isSale && offerPrice ? Number(offerPrice) : undefined
   const offerInvalid = offer !== undefined && (offer < 1000 || offer >= item.price)
   const isExchange = item.itemType === 'EXCHANGE'
+  const [delivery, setDelivery] = useState<DeliveryMethod>('MEETUP')
+  const [address, setAddress] = useState('')
+  const canShip = isSale && item.shippingAvailable
+  const shipping = canShip && delivery === 'SHIPPING'
+  const addressInvalid = shipping && address.trim().length < 10
   const myItems = useQuery({
     queryKey: ['my-items', 'AVAILABLE', 'offer'],
     queryFn: () => usersApi.myItems('AVAILABLE'),
@@ -35,7 +40,11 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
   })
 
   const send = useMutation({
-    mutationFn: () => exchangesApi.create(item.id, message.trim() || null, offeredId ?? undefined, offer),
+    mutationFn: () =>
+      exchangesApi.create(item.id, message.trim() || null, offeredId ?? undefined, offer, {
+        method: shipping ? 'SHIPPING' : 'MEETUP',
+        address: shipping ? address.trim() : undefined,
+      }),
     onSuccess: (request) => {
       toast.success('Đã gửi yêu cầu! Người đăng sẽ nhận được thông báo.')
       onClose()
@@ -46,7 +55,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
   return (
     <Modal open={open} onClose={onClose} title={REQUEST_ACTION_LABELS[item.itemType]} size={isExchange ? 'lg' : 'md'}>
       <div className="space-y-4">
-        <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+        <div className="flex items-center gap-3 rounded-2xl bg-mist p-3">
           <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-slate-200">
             {item.images[0] && <img src={assetUrl(item.images.find((image) => image.primary)?.thumbnailUrl ?? item.images[0].url) ?? undefined} alt="" className="h-full w-full object-cover" />}
           </div>
@@ -77,7 +86,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
                     onClick={() => setOfferedId(mine.id)}
                     className={cn(
                       'overflow-hidden rounded-xl border-2 text-left transition',
-                      offeredId === mine.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-slate-200 hover:border-slate-300',
+                      offeredId === mine.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-line hover:border-slate-300',
                     )}
                   >
                     <div className="aspect-[4/3] bg-slate-100">
@@ -92,7 +101,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
         )}
 
         {isSale && (
-          <div className="rounded-2xl border border-slate-200 p-3">
+          <div className="rounded-2xl border border-line p-3">
             <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
               <input type="checkbox" checked={haggle} onChange={(event) => setHaggle(event.target.checked)} className="h-4 w-4 accent-brand-600" />
               Trả giá (đề nghị mức giá thấp hơn)
@@ -109,7 +118,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
                     onChange={(event) => setOfferPrice(event.target.value)}
                     placeholder={`Thấp hơn ${priceLabel(item.itemType, item.price)}`}
                     aria-label="Giá đề nghị"
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-surface pl-4 pr-10 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
+                    className="h-11 w-full rounded-xl border border-line bg-surface pl-4 pr-10 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
                   />
                   <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">đ</span>
                 </div>
@@ -117,6 +126,54 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
                   {offerInvalid ? 'Giá đề nghị phải từ 1.000 đ và thấp hơn giá đăng.' : 'Người bán có thể đồng ý, từ chối hoặc trả giá lại.'}
                 </p>
               </div>
+            )}
+          </div>
+        )}
+
+        {canShip && (
+          <div className="space-y-3">
+            <p className="text-sm font-medium text-slate-700">Nhận hàng bằng cách nào?</p>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Cách nhận hàng">
+              {(
+                [
+                  { value: 'MEETUP', icon: Handshake, title: 'Gặp trực tiếp', hint: 'Hẹn ở trường, xem đồ rồi trả' },
+                  { value: 'SHIPPING', icon: Truck, title: 'Giao qua ship', hint: 'Trả online trước, phí ship trả khi nhận' },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={delivery === option.value}
+                  onClick={() => setDelivery(option.value)}
+                  className={cn(
+                    'flex items-start gap-2 rounded-xl border-2 p-3 text-left transition',
+                    delivery === option.value ? 'border-brand-500 bg-brand-50/60' : 'border-line hover:border-slate-300',
+                  )}
+                >
+                  <option.icon size={18} className="mt-0.5 shrink-0 text-brand-600" />
+                  <span>
+                    <span className="block text-sm font-semibold">{option.title}</span>
+                    <span className="block text-xs text-slate-500">{option.hint}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+            {shipping && (
+              <TextArea
+                label="Người nhận, số điện thoại và địa chỉ"
+                rows={2}
+                maxLength={500}
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+                placeholder="Nguyễn Văn A, 0901 234 567, 227 Nguyễn Văn Cừ, P.4, Q.5, TP.HCM"
+              />
+            )}
+            {shipping && (
+              <p className="text-xs text-slate-500">
+                Khi người bán chấp nhận, bạn có 24 giờ để thanh toán giá món đồ online; CampusFlow giữ tiền đến khi bạn nhận hàng.
+                Phí ship bạn trả cho shipper khi nhận. Địa chỉ chỉ người bán của giao dịch này thấy.
+              </p>
             )}
           </div>
         )}
@@ -130,12 +187,18 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
           placeholder={PLACEHOLDERS[item.itemType]}
         />
         {send.isError && <ErrorBox message={errorMessage(send.error)} />}
-        <p className="text-xs text-slate-500">Khi người đăng chấp nhận, hai bạn sẽ thấy thông tin liên hệ của nhau để hẹn gặp.</p>
+        {!shipping && <p className="text-xs text-slate-500">Khi người đăng chấp nhận, hai bạn sẽ thấy thông tin liên hệ của nhau để hẹn gặp.</p>}
+        {isSale && item.prepaidOnly && !shipping && (
+          <p className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+            Người bán chỉ nhận người thanh toán trước: khi được chấp nhận, bạn cần thanh toán online trong 24 giờ (CampusFlow giữ tiền
+            đến khi bạn nhận đồ). Quá hạn, giao dịch tự hủy và tính là một lần bùng hàng.
+          </p>
+        )}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
             Hủy
           </Button>
-          <Button loading={send.isPending} disabled={(isExchange && offeredId === null) || offerInvalid || (haggle && isSale && !offerPrice)} onClick={() => send.mutate()}>
+          <Button loading={send.isPending} disabled={(isExchange && offeredId === null) || offerInvalid || (haggle && isSale && !offerPrice) || addressInvalid} onClick={() => send.mutate()}>
             Gửi yêu cầu
           </Button>
         </div>

@@ -68,7 +68,7 @@ export function EvidencePanel({ request, isOwner }: { request: ExchangeRequest; 
       <EvidenceList files={evidence.data ?? []} />
 
       {canUpload && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200">
+        <div className="overflow-hidden rounded-2xl border border-line">
           {file && <PendingAttachment file={file} onRemove={() => setFile(null)} />}
           <div className="flex items-end gap-2 p-2">
             <AttachButton onPick={setFile} disabled={upload.isPending} />
@@ -78,14 +78,14 @@ export function EvidencePanel({ request, isOwner }: { request: ExchangeRequest; 
               maxLength={300}
               placeholder={isOwner ? 'VD: Đóng gói, còn tem niêm phong' : 'VD: Video mở hộp'}
               aria-label="Ghi chú bằng chứng"
-              className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-brand-400"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-line px-3 text-sm outline-none focus:border-brand-400"
             />
             <Button disabled={!file} loading={upload.isPending} onClick={() => upload.mutate()}>
               Tải lên
             </Button>
           </div>
           {deadline && request.status === 'COMPLETED' && !disputeOpen && (
-            <p className="border-t border-slate-100 px-3 py-2 text-xs text-slate-500">Có thể thêm bằng chứng đến {deadline.toLocaleString('vi-VN')}.</p>
+            <p className="border-t border-line px-3 py-2 text-xs text-slate-500">Có thể thêm bằng chứng đến {deadline.toLocaleString('vi-VN')}.</p>
           )}
         </div>
       )}
@@ -178,7 +178,7 @@ export function DisputePanel({ request, isOwner }: { request: ExchangeRequest; i
         </div>
         <Badge tone={current.status === 'OPEN' ? 'amber' : current.status === 'RESOLVED_FOR_BUYER' ? 'sky' : 'violet'}>{DISPUTE_STATUS_LABELS[current.status]}</Badge>
       </div>
-      <div className="rounded-xl bg-slate-50 p-3 text-sm">
+      <div className="rounded-xl bg-mist p-3 text-sm">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Người mua</p>
         <p className="whitespace-pre-line text-slate-700">{current.description}</p>
       </div>
@@ -233,7 +233,7 @@ function AskTheTeam({ disputeId, itemTitle }: { disputeId: number; itemTitle: st
     )
   }
   return (
-    <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+    <div className="space-y-2 rounded-xl bg-mist p-3">
       <TextArea
         label="Tin nhắn cho ban quản trị (bên kia không đọc được)"
         rows={3}

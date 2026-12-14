@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth'
 import { errorMessage } from '../lib/errors'
 import { timeAgo } from '../lib/format'
 import { isAdmin } from '../lib/moderation'
+import { StaffCommentTool } from './StaffTools'
 import { ReportButton } from './ReportButton'
 import { Avatar, Badge, Button, Card, ErrorBox, Spinner, TextArea } from './ui'
 
@@ -134,7 +135,7 @@ function CommentThread({ comment, item }: { comment: ItemComment; item: ItemDeta
     <div>
       <CommentBody comment={comment} item={item} onReply={canReply ? () => setReplying(true) : undefined} />
       {(comment.replies.length > 0 || replying) && (
-        <div className="mt-3 space-y-3 border-l-2 border-slate-100 pl-4 sm:ml-12">
+        <div className="mt-3 space-y-3 border-l-2 border-line pl-4 sm:ml-12">
           {comment.replies.map((reply) => (
             <CommentBody key={reply.id} comment={reply} item={item} />
           ))}
@@ -155,8 +156,13 @@ function CommentBody({ comment, item, onReply }: { comment: ItemComment; item: I
 
   if (comment.state !== 'VISIBLE' || !comment.author) {
     return (
-      <p className="text-sm italic text-slate-400">
+      <p className="flex flex-wrap items-center gap-3 text-sm italic text-slate-400">
         {comment.state === 'HIDDEN' ? 'Bình luận đã bị ẩn bởi quản trị viên.' : 'Bình luận đã bị xóa.'}
+        {comment.state === 'HIDDEN' && (
+          <span className="text-xs not-italic">
+            <StaffCommentTool commentId={comment.id} itemId={item.id} hidden />
+          </span>
+        )}
       </p>
     )
   }
@@ -181,6 +187,7 @@ function CommentBody({ comment, item, onReply }: { comment: ItemComment; item: I
             </button>
           )}
           {user?.id !== comment.author.id && <ReportButton targetType="COMMENT" targetId={comment.id} />}
+          {user?.id !== comment.author.id && <StaffCommentTool commentId={comment.id} itemId={item.id} hidden={false} />}
           {canDelete && (
             <button
               onClick={() => {

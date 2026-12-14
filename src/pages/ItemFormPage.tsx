@@ -35,6 +35,8 @@ const schema = z
     condition: z.enum(['NEW', 'LIKE_NEW', 'USED', 'ACCEPTABLE']),
     exchangePreference: z.string().trim().max(255, 'Tối đa 255 ký tự'),
     location: z.string().trim().max(255, 'Tối đa 255 ký tự'),
+    shippingAvailable: z.boolean(),
+    prepaidOnly: z.boolean(),
   })
   .superRefine((values, ctx) => {
     if (values.itemType !== 'SALE') return
@@ -55,6 +57,8 @@ function toInput(values: FormValues): ItemInput {
     condition: values.condition,
     exchangePreference: values.itemType === 'EXCHANGE' && values.exchangePreference ? values.exchangePreference : null,
     location: values.location || null,
+    shippingAvailable: values.itemType === 'SALE' && values.shippingAvailable,
+    prepaidOnly: values.itemType === 'SALE' && values.prepaidOnly,
   }
 }
 
@@ -68,6 +72,8 @@ function toValues(item: ItemDetail): FormValues {
     condition: item.condition,
     exchangePreference: item.exchangePreference ?? '',
     location: item.location ?? '',
+    shippingAvailable: item.shippingAvailable,
+    prepaidOnly: item.prepaidOnly,
   }
 }
 
@@ -110,7 +116,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
     resolver: zodResolver(schema),
     defaultValues: item
       ? toValues(item)
-      : { title: '', description: '', categoryId: '', itemType: 'SALE', price: '', condition: 'USED', exchangePreference: '', location: '' },
+      : { title: '', description: '', categoryId: '', itemType: 'SALE', price: '', condition: 'USED', exchangePreference: '', location: '', shippingAvailable: false, prepaidOnly: false },
   })
   const itemType = useWatch({ control, name: 'itemType' })
   const categoryValue = useWatch({ control, name: 'categoryId' })
@@ -298,7 +304,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                       onClick={() => field.onChange(value)}
                       className={cn(
                         'rounded-full px-4 py-2 text-sm font-medium transition',
-                        field.value === value ? 'bg-ink text-canvas' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                        field.value === value ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
                       )}
                     >
                       {label}
@@ -324,6 +330,31 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
             error={errors.location?.message}
             {...register('location')}
           />
+
+          {itemType === 'SALE' && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-slate-700">Giao dịch</p>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm hover:bg-mist">
+                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-600" {...register('shippingAvailable')} />
+                <span>
+                  <span className="font-medium">Có thể gửi ship</span>
+                  <span className="block text-slate-500">
+                    Người mua ở xa thanh toán giá món đồ qua CampusFlow trước; phí ship người nhận trả cho shipper khi nhận hàng.
+                  </span>
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm hover:bg-mist">
+                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-600" {...register('prepaidOnly')} />
+                <span>
+                  <span className="font-medium">Chỉ nhận người thanh toán trước</span>
+                  <span className="block text-slate-500">
+                    Cả khi gặp trực tiếp, người mua phải thanh toán online trong 24 giờ sau khi bạn chấp nhận; không thì giao dịch tự hủy.
+                    Giúp tránh người đặt rồi bỏ.
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
         </Card>
 
         {error && <ErrorBox message={error} />}

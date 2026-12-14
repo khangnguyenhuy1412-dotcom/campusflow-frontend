@@ -30,7 +30,7 @@ export function BadgeList({ userId, isMe }: { userId: number; isMe: boolean }) {
             title={badge.description}
             className={cn(
               'flex items-center gap-2 rounded-full border py-1 pl-1 pr-3 text-sm',
-              badge.earned ? 'border-slate-200 bg-surface shadow-sm' : 'border-dashed border-slate-300 bg-slate-50 text-slate-400',
+              badge.earned ? 'border-line bg-surface shadow-sm' : 'border-dashed border-slate-300 bg-mist text-slate-400',
             )}
           >
             <span

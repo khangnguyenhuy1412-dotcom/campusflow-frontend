@@ -45,7 +45,7 @@ export function BlockButton({ userId, userName, variant = 'text', className }: {
       className={cn(
         'inline-flex items-center gap-1.5 whitespace-nowrap transition disabled:opacity-50',
         variant === 'text'
-          ? 'h-10 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600'
+          ? 'h-10 rounded-xl border border-line px-3 text-sm font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600'
           : 'rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600',
         blocked && variant === 'text' && 'border-rose-200 bg-rose-50 text-rose-600',
         className,

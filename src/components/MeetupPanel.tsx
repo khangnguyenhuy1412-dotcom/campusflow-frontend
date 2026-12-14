@@ -81,7 +81,7 @@ export function MeetupPanel({ request }: { request: ExchangeRequest }) {
         </span>
         <div className="min-w-0 flex-1 basis-52">
           <p className="font-semibold">Lịch hẹn bàn giao</p>
-          <p className="text-sm text-slate-500">Chọn nơi công cộng trong trường, gặp đúng giờ rồi quét mã QR để xác nhận.</p>
+          <p className="text-sm text-slate-500">Chọn nơi công cộng trong trường, gặp đúng giờ, kiểm tra đồ rồi xác nhận bàn giao.</p>
         </div>
         {current && (
           <Badge tone={current.status === 'CONFIRMED' ? 'emerald' : 'amber'}>
@@ -91,7 +91,7 @@ export function MeetupPanel({ request }: { request: ExchangeRequest }) {
       </div>
 
       {current && !editing && (
-        <div className="rounded-2xl bg-slate-50 p-4 text-sm">
+        <div className="rounded-2xl bg-mist p-4 text-sm">
           <p className="flex items-center gap-2 font-medium text-slate-800">
             <MapPin size={16} className="text-slate-400" /> {current.place}
           </p>

@@ -1,18 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Camera, Loader2 } from 'lucide-react'
-import { useRef } from 'react'
+import { Ban, Camera, Landmark, Loader2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { blocksApi, followsApi, usersApi } from '../api/endpoints'
+import { blocksApi, followsApi, paymentsApi, usersApi } from '../api/endpoints'
 import type { CurrentUser } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { useBlockedUsers } from '../hooks/useBlockedUsers'
 import { useFollowing } from '../hooks/useFollowing'
-import { Avatar, Button, Card, Field, PageHeader, Spinner } from '../components/ui'
+import { TrustFacts } from '../components/TrustCard'
+import { Avatar, Button, Card, Field, PageHeader, Select, Spinner } from '../components/ui'
 import { errorMessage } from '../lib/errors'
+import { formatDateTime } from '../lib/format'
 import { IMAGE_ACCEPT, prepareImage } from '../lib/images'
 import { passwordSchema } from '../lib/schemas'
 
@@ -25,8 +27,138 @@ export function SettingsPage() {
       <ProfileSection user={user} />
       <PasswordSection />
       <NotificationSection user={user} />
+      <PayoutSection user={user} />
+      <TrustSection />
       <FollowingSection />
       <BlockedSection />
+    </div>
+  )
+}
+
+/** The user's own deal record and the fair-trading rules that apply to everyone. */
+function TrustSection() {
+  const trust = useQuery({ queryKey: ['my-trust'], queryFn: paymentsApi.myTrust })
+  return (
+    <Card className="space-y-3">
+      <h2 className="font-semibold">Uy tín giao dịch</h2>
+      {trust.data ? <TrustFacts trust={trust.data} /> : <Spinner />}
+      <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+        <li>Tài khoản mới (dưới 7 ngày hoặc chưa có giao dịch hoàn tất) chỉ được có 2 yêu cầu đang chờ; sau đó là 5.</li>
+        <li>Hủy sau khi đã chốt, không thanh toán đúng hạn hoặc không gửi hàng đúng hạn bị tính một lần bùng hàng.</li>
+        <li>3 lần trong 30 ngày: tạm khóa giao dịch 7 ngày. Bên kia có lỗi thì bấm "Báo vấn đề" trước khi hủy để không bị tính.</li>
+      </ul>
+    </Card>
+  )
+}
+
+/** Banks students use most; "Ngân hàng khác" lets them type any other. */
+const BANKS = ['Vietcombank', 'VietinBank', 'BIDV', 'Agribank', 'Techcombank', 'MB Bank', 'ACB', 'VPBank', 'TPBank', 'Sacombank', 'VIB', 'HDBank', 'OCB', 'SHB', 'MSB', 'Timo', 'Cake by VPBank']
+const OTHER_BANK = 'Ngân hàng khác'
+
+/** Accents removed, capitals: how Vietnamese banks print the account holder (same rule as the server). */
+function holderFor(fullName: string): string {
+  return fullName.replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFD').replace(/\p{M}+/gu, '').trim().replace(/\s+/g, ' ').toUpperCase()
+}
+
+/** Where CampusFlow transfers refunds (as buyer) and sale money (as seller). The holder is always the user. */
+function PayoutSection({ user }: { user: CurrentUser }) {
+  const queryClient = useQueryClient()
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const account = useQuery({ queryKey: ['payout-account'], queryFn: async () => (await paymentsApi.payoutAccount()) ?? null })
+  const [editing, setEditing] = useState(false)
+  const [openedAt] = useState(() => Date.now())
+  const [bank, setBank] = useState(BANKS[0])
+  const [otherBank, setOtherBank] = useState('')
+  const [number, setNumber] = useState('')
+  const bankName = bank === OTHER_BANK ? otherBank.trim() : bank
+  const numberInvalid = number.length > 0 && !/^\d{6,19}$/.test(number)
+
+  useEffect(() => {
+    if (window.location.hash === '#payout') sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [])
+
+  const save = useMutation({
+    mutationFn: () => paymentsApi.savePayoutAccount(bankName, number),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(['payout-account'], saved)
+      setEditing(false)
+      toast.success('Đã lưu tài khoản nhận tiền')
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
+  const startEditing = () => {
+    const current = account.data
+    if (current) {
+      const known = BANKS.includes(current.bankName)
+      setBank(known ? current.bankName : OTHER_BANK)
+      setOtherBank(known ? '' : current.bankName)
+      setNumber(current.accountNumber)
+    }
+    setEditing(true)
+  }
+
+  const current = account.data
+  const coolingOff = current && new Date(current.usableFrom).getTime() > openedAt
+  return (
+    <div ref={sectionRef} id="payout">
+      <Card className="space-y-4 p-6">
+        <div>
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Landmark size={18} className="text-brand-600" /> Tài khoản nhận tiền
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">CampusFlow chuyển tiền hoàn (khi bạn mua) và tiền bán hàng (khi bạn bán) vào tài khoản này.</p>
+        </div>
+        {account.isPending ? (
+          <Spinner />
+        ) : current && !editing ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-mist p-4 text-sm">
+            <div>
+              <p className="font-semibold">
+                {current.bankName} · <span className="font-mono">{current.accountNumber}</span>
+              </p>
+              <p className="text-slate-600">{current.accountHolder}</p>
+              {coolingOff && <p className="mt-1 text-xs text-amber-700">Để an toàn, tài khoản mới đổi chỉ nhận tiền từ {formatDateTime(current.usableFrom)}.</p>}
+            </div>
+            <Button variant="secondary" onClick={startEditing}>
+              Đổi tài khoản
+            </Button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Select label="Ngân hàng" value={bank} onChange={(event) => setBank(event.target.value)}>
+                {[...BANKS, OTHER_BANK].map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </Select>
+              {bank === OTHER_BANK && (
+                <Field label="Tên ngân hàng" value={otherBank} maxLength={100} onChange={(event) => setOtherBank(event.target.value)} />
+              )}
+              <Field
+                label="Số tài khoản"
+                inputMode="numeric"
+                value={number}
+                maxLength={19}
+                onChange={(event) => setNumber(event.target.value.replace(/\s/g, ''))}
+                error={numberInvalid ? 'Số tài khoản gồm 6 đến 19 chữ số' : undefined}
+              />
+              <Field label="Chủ tài khoản" value={holderFor(user.fullName)} readOnly hint="Luôn là họ tên của bạn, để tiền không bị chuyển nhầm người." />
+            </div>
+            <p className="text-xs text-slate-500">Vì an toàn, tài khoản mới thêm hoặc vừa đổi chỉ nhận tiền sau 24 giờ.</p>
+            <div className="flex justify-end gap-2">
+              {current && (
+                <Button variant="ghost" onClick={() => setEditing(false)}>
+                  Hủy
+                </Button>
+              )}
+              <Button loading={save.isPending} disabled={!bankName || number.length < 6 || numberInvalid} onClick={() => save.mutate()}>
+                Lưu tài khoản
+              </Button>
+            </div>
+          </div>
+        )}
+      </Card>
     </div>
   )
 }
@@ -214,7 +346,7 @@ function BlockedSection() {
       {blocks.isPending ? (
         <Spinner />
       ) : !blocks.data || blocks.data.content.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+        <p className="flex items-center gap-2 rounded-xl bg-mist px-4 py-3 text-sm text-slate-500">
           <Ban size={16} /> Bạn chưa chặn ai.
         </p>
       ) : (
@@ -247,7 +379,7 @@ function FollowingSection() {
       {list.isPending ? (
         <Spinner />
       ) : !list.data || list.data.content.length === 0 ? (
-        <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">Bạn chưa theo dõi ai. Bấm “Theo dõi” trên trang cá nhân của người bán.</p>
+        <p className="rounded-xl bg-mist px-4 py-3 text-sm text-slate-500">Bạn chưa theo dõi ai. Bấm “Theo dõi” trên trang cá nhân của người bán.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {list.data.content.map((seller) => (

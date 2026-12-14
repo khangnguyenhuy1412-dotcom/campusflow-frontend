@@ -47,7 +47,7 @@ export function AttachButton({ onPick, disabled }: { onPick: (file: File) => voi
         type="button"
         onClick={() => input.current?.click()}
         disabled={disabled || preparing}
-        className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-slate-500 transition hover:bg-slate-100 hover:text-brand-600 disabled:opacity-40', preparing && 'animate-pulse')}
+        className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-slate-500 transition hover:bg-mist hover:text-brand-600 disabled:opacity-40', preparing && 'animate-pulse')}
         aria-label="Đính kèm ảnh hoặc video"
         title="Gửi ảnh hoặc video (tối đa 20 MB)"
       >
@@ -71,7 +71,7 @@ export function PendingAttachment({ file, onRemove }: { file: File; onRemove: ()
   const video = isVideoFile(file)
 
   return (
-    <div className="flex items-center gap-3 border-t border-slate-100 bg-slate-50 px-4 py-2">
+    <div className="flex items-center gap-3 border-t border-line bg-mist px-4 py-2">
       <div className="relative h-14 w-14 overflow-hidden rounded-xl bg-slate-200">
         {video ? <video src={url} muted className="h-full w-full object-cover" /> : <img src={url} alt="" className="h-full w-full object-cover" />}
         {video && (

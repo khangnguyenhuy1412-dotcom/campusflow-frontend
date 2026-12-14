@@ -28,7 +28,7 @@ export function PaymentsHistoryPage() {
         <>
           <Card className="divide-y divide-slate-100 overflow-hidden p-0">
             {payments.data.content.map((payment) => (
-              <Link key={payment.id} to={`/exchanges/${payment.exchangeRequestId}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-slate-50">
+              <Link key={payment.id} to={`/exchanges/${payment.exchangeRequestId}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-mist">
                 <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', payment.payer ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600')}>
                   {payment.payer ? <ArrowUpRight size={18} /> : <ArrowDownLeft size={18} />}
                 </span>

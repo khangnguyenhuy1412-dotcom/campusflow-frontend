@@ -79,3 +79,10 @@ export function formatDate(isoDate: string): string {
 export function formatTime(isoDate: string): string {
   return new Date(isoDate).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 }
+
+/** "22:35 ngày 16/12": time plus day, for deadlines a few days away. */
+export function formatDateTime(isoDate: string): string {
+  const date = new Date(isoDate)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${formatTime(isoDate)} ngày ${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
+}

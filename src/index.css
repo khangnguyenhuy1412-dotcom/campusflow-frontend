@@ -1,29 +1,28 @@
 @import "tailwindcss";
 
 /*
- * CampusFlow visual system. Grounded in what students actually carry: blue ballpoint ink (the brand)
- * and a yellow highlighter, used in exactly one place — the mark under a price. Everything else is
- * quiet: white paper, grey lines, photos first, like the second-hand apps students already use.
+ * CampusFlow visual system: a friendly violet marketplace. White cards with soft lavender shadows on a
+ * pale lavender canvas, violet for actions, active states and prices, rounded corners everywhere.
  */
 @theme {
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
 
-  /* "Mực xanh": blue ballpoint ink. brand-* is used across the whole app */
-  --color-brand-50: #eef1fb;
-  --color-brand-100: #dce3f7;
-  --color-brand-200: #b9c6ef;
-  --color-brand-300: #8fa2e3;
-  --color-brand-400: #5f78d3;
-  --color-brand-500: #3a57c7;
-  --color-brand-600: #1f3fbf;
-  --color-brand-700: #1a33a0;
-  --color-brand-800: #162a80;
-  --color-brand-900: #122163;
-  --color-brand-950: #0b1440;
+  /* Violet brand, used across the whole app */
+  --color-brand-50: #f5f2ff;
+  --color-brand-100: #ece6fe;
+  --color-brand-200: #dbd0fd;
+  --color-brand-300: #c0aefa;
+  --color-brand-400: #9f84f4;
+  --color-brand-500: #7f5bec;
+  --color-brand-600: #6a3fe0;
+  --color-brand-700: #5a30c6;
+  --color-brand-800: #4a29a0;
+  --color-brand-900: #3d2580;
+  --color-brand-950: #261551;
 
-  /* Highlighter yellow: only for the price mark */
-  --color-marker: #ffe45c;
+  /* Kept for old call sites: prices are now plain violet */
+  --color-marker: #6a3fe0;
 
   /* Free / money received */
   --color-deal-50: #edf8f2;
@@ -32,17 +31,20 @@
   --color-deal-700: #0e7a47;
   --color-deal-800: #0b5e37;
 
-  --color-canvas: #f5f6fa;
+  --color-canvas: #f8f7fd;
   --color-surface: #ffffff;
-  --color-ink: #16181d;
-  --color-line: #e3e5ea;
-  --color-mist: #f4f5f7;
+  --color-ink: #1c1830;
+  --color-line: #ebe8f4;
+  --color-mist: #f3f0fb;
 
-  /* The earlier "ledge" shadows are retired; the names stay so old call sites render flat */
-  --shadow-block: 0 0 #0000;
-  --shadow-block-sm: 0 0 #0000;
-  --shadow-block-deal: 0 0 #0000;
-  --shadow-block-ink: 0 0 #0000;
+  /* Soft lavender elevation for cards, menus and the floating search box */
+  --shadow-card: 0 1px 2px rgb(40 24 90 / 0.04), 0 6px 20px rgb(76 48 170 / 0.07);
+  --shadow-card-hover: 0 2px 4px rgb(40 24 90 / 0.06), 0 12px 32px rgb(76 48 170 / 0.13);
+  --shadow-brand: 0 6px 16px rgb(106 63 224 / 0.28);
+  --shadow-block: var(--shadow-card);
+  --shadow-block-sm: 0 1px 2px rgb(40 24 90 / 0.05), 0 3px 10px rgb(76 48 170 / 0.06);
+  --shadow-block-deal: var(--shadow-card);
+  --shadow-block-ink: var(--shadow-card);
 
   --animate-fade-in: fade-in 0.2s ease-out;
   --animate-pop-in: pop-in 0.18s ease-out;
@@ -70,7 +72,7 @@
 
   h1, h2, h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 
   button:not(:disabled), [role='button'], summary, label[for], select {
@@ -83,7 +85,7 @@
   }
 
   ::selection {
-    background: var(--color-marker);
+    background: var(--color-brand-200);
     color: var(--color-ink);
   }
 
@@ -102,29 +104,32 @@
 }
 
 /*
- * Dark theme (the default; the header toggle switches it). The same tokens get night values, and every
+ * Dark theme (optional; the header toggle switches it). The same tokens get night values, and every
  * Tailwind tint is mirrored (50<->950 ... 300<->700), so all existing pages follow without page edits.
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-canvas: #0d0f14;
-  --color-surface: #161922;
-  --color-mist: #1f2330;
-  --color-line: #2b3040;
-  --color-ink: #eceef4;
+  --color-canvas: #0f0d17;
+  --color-surface: #181523;
+  --color-mist: #221e31;
+  --color-line: #2e2942;
+  --color-ink: #eeecf6;
 
-  /* Ink blue gets brighter on black so links read and white text on buttons keeps 4.5:1 */
-  --color-brand-50: #141c3d;
-  --color-brand-100: #1b2552;
-  --color-brand-200: #263474;
-  --color-brand-300: #3a4f9e;
-  --color-brand-400: #6f86e8;
-  --color-brand-500: #4d6cf0;
-  --color-brand-600: #3b5bdb;
-  --color-brand-700: #9db0ff;
-  --color-brand-800: #c3cfff;
-  --color-brand-900: #e1e7ff;
-  --color-brand-950: #f0f3ff;
+  /* Violet gets brighter on near-black so links read and white text on buttons keeps 4.5:1 */
+  --color-brand-50: #1e1638;
+  --color-brand-100: #291d4f;
+  --color-brand-200: #3a2a70;
+  --color-brand-300: #553fa3;
+  --color-brand-400: #a58cf7;
+  --color-brand-500: #7d5cf0;
+  --color-brand-600: #6c48e4;
+  --color-brand-700: #b9a5ff;
+  --color-brand-800: #d2c5ff;
+  --color-brand-900: #e8e1ff;
+  --color-brand-950: #f4f0ff;
+  --color-marker: #b9a5ff;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+  --shadow-card-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.35);
 
   --color-deal-50: #0f2a1c;
   --color-deal-100: #133824;
@@ -213,20 +218,10 @@
   background-color: var(--color-canvas);
 }
 
-/* At night the highlighter mark becomes glowing yellow ink instead of a band behind dark text */
-:root[data-theme='dark'] .marker {
-  color: var(--color-marker);
-  background-image: linear-gradient(transparent 70%, rgb(255 228 92 / 0.22) 70%, rgb(255 228 92 / 0.22) 94%, transparent 94%);
-}
-
-/* Night version of the exercise-book paper: faint chalk grid on charcoal, the red margin kept */
-/* The one bold thing: a highlighter stroke under prices */
+/* Prices: bold violet */
 @utility marker {
-  background-image: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%);
-  padding-inline: 0.15em;
-  margin-inline: -0.15em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  color: var(--color-brand-600);
+  font-weight: 800;
 }
 
 /* Kept for existing call sites: plain ink colour, no gradient */
@@ -236,6 +231,13 @@
 
 @utility bg-brand-gradient {
   @apply bg-brand-600;
+}
+
+/* The pale lavender wash behind the home hero */
+@utility hero-wash {
+  background:
+    radial-gradient(60% 80% at 85% 20%, var(--color-brand-100) 0%, transparent 70%),
+    linear-gradient(180deg, var(--color-brand-50) 0%, var(--color-canvas) 100%);
 }
 
 @utility scrollbar-none {

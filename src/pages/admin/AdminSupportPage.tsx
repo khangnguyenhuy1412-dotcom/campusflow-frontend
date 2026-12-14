@@ -24,9 +24,9 @@ export function AdminSupportPage() {
   })
 
   return (
-    <div className="grid h-[calc(100dvh-10rem)] overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-sm xl:grid-cols-[20rem_1fr]">
-      <aside className={cn('flex min-h-0 flex-col border-r border-slate-100', id !== null && 'hidden xl:flex')}>
-        <div className="space-y-3 border-b border-slate-100 px-4 py-4">
+    <div className="grid h-[calc(100dvh-10rem)] overflow-hidden rounded-3xl border border-line bg-surface shadow-sm xl:grid-cols-[20rem_1fr]">
+      <aside className={cn('flex min-h-0 flex-col border-r border-line', id !== null && 'hidden xl:flex')}>
+        <div className="space-y-3 border-b border-line px-4 py-4">
           <h1 className="text-lg font-bold">Hộp thư hỗ trợ</h1>
           <Tabs<Filter>
             value={filter}

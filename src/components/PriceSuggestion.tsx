@@ -19,7 +19,7 @@ export function PriceSuggestion({ categoryId, condition, onUse }: { categoryId: 
   const data = suggestion.data
   if (data.basis === 'NONE' || data.median === null) {
     return (
-      <p className="flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-500">
+      <p className="flex items-start gap-2 rounded-xl bg-mist px-3 py-2.5 text-xs text-slate-500">
         <Lightbulb size={14} className="mt-0.5 shrink-0" /> Chưa đủ dữ liệu để gợi ý giá cho danh mục này. Bạn có thể tham khảo các tin tương tự trên trang chủ.
       </p>
     )

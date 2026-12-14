@@ -18,9 +18,9 @@ export function SupportPage() {
   const tickets = useQuery({ queryKey: ['support', 'list', 'mine'], queryFn: () => supportApi.list(undefined) })
 
   return (
-    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
-      <aside className={cn('flex min-h-0 flex-col border-r border-slate-100', id !== null && 'hidden lg:flex')}>
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-line bg-surface shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
+      <aside className={cn('flex min-h-0 flex-col border-r border-line', id !== null && 'hidden lg:flex')}>
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h1 className="text-lg font-bold">Hỗ trợ</h1>
           <Button size="sm" onClick={() => setCreating(true)}>
             <Plus size={14} /> Yêu cầu mới
@@ -61,7 +61,7 @@ export function SupportPage() {
 
 export function TicketRow({ ticket, active, to, showUser = false }: { ticket: SupportTicket; active: boolean; to: string; showUser?: boolean }) {
   return (
-    <Link to={to} className={cn('block border-b border-slate-50 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-slate-50')}>
+    <Link to={to} className={cn('block border-b border-line/60 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-mist')}>
       <div className="flex items-center justify-between gap-2">
         <p className={cn('truncate text-sm', ticket.unreadCount ? 'font-bold' : 'font-medium')}>{ticket.subject}</p>
         {ticket.unreadCount > 0 ? (

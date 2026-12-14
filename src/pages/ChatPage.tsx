@@ -21,9 +21,9 @@ export function ChatPage() {
   const conversations = useQuery({ queryKey: ['conversations'], queryFn: () => chatApi.list() })
 
   return (
-    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
-      <aside className={cn('flex min-h-0 flex-col border-r border-slate-100', id !== null && 'hidden lg:flex')}>
-        <div className="border-b border-slate-100 px-5 py-4">
+    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-line bg-surface shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
+      <aside className={cn('flex min-h-0 flex-col border-r border-line', id !== null && 'hidden lg:flex')}>
+        <div className="border-b border-line px-5 py-4">
           <h1 className="text-lg font-bold">Tin nhắn</h1>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
@@ -63,7 +63,7 @@ function ConversationRow({ conversation, active }: { conversation: Conversation;
   return (
     <Link
       to={`/chat/${conversation.id}`}
-      className={cn('flex items-center gap-3 border-b border-slate-50 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-slate-50')}
+      className={cn('flex items-center gap-3 border-b border-line/60 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-mist')}
     >
       <div className="relative">
         <Avatar name={conversation.counterpart.fullName} url={conversation.counterpart.avatarUrl} size={46} />
@@ -177,8 +177,8 @@ function Thread({ conversationId }: { conversationId: number }) {
 
   return (
     <>
-      <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
-        <Link to="/chat" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Quay lại">
+      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+        <Link to="/chat" className="rounded-lg p-1 text-slate-500 hover:bg-mist lg:hidden" aria-label="Quay lại">
           <ArrowLeft size={20} />
         </Link>
         {info ? (
@@ -190,7 +190,7 @@ function Thread({ conversationId }: { conversationId: number }) {
               <p className="truncate font-semibold">{info.counterpart.fullName}</p>
               <p className="truncate text-xs text-slate-500">{info.buyer ? 'Bạn đang hỏi về món của họ' : 'Đang hỏi về món của bạn'}</p>
             </div>
-            <Link to={`/items/${info.item.id}`} className="hidden items-center gap-2 rounded-xl border border-slate-200 p-1.5 pr-3 transition hover:border-brand-200 sm:flex">
+            <Link to={`/items/${info.item.id}`} className="hidden items-center gap-2 rounded-xl border border-line p-1.5 pr-3 transition hover:border-brand-200 sm:flex">
               <span className="h-9 w-9 overflow-hidden rounded-lg bg-slate-100">
                 {info.item.thumbnailUrl && <img src={assetUrl(info.item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
               </span>
@@ -213,7 +213,7 @@ function Thread({ conversationId }: { conversationId: number }) {
           const box = event.currentTarget
           stickToBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80
         }}
-        className="min-h-0 flex-1 space-y-1.5 overflow-y-auto bg-slate-50/60 px-4 py-4"
+        className="min-h-0 flex-1 space-y-1.5 overflow-y-auto bg-mist/60 px-4 py-4"
       >
         {history.hasNextPage && (
           <div className="mb-2 text-center">
@@ -256,7 +256,7 @@ function Thread({ conversationId }: { conversationId: number }) {
       </div>
 
       {file && <PendingAttachment file={file} onRemove={() => setFile(null)} />}
-      <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-100 p-3">
+      <form onSubmit={submit} className="flex items-end gap-2 border-t border-line p-3">
         <AttachButton onPick={setFile} disabled={send.isPending} />
         <textarea
           value={draft}
@@ -266,12 +266,12 @@ function Thread({ conversationId }: { conversationId: number }) {
           maxLength={2000}
           placeholder={file ? 'Thêm chú thích (không bắt buộc)...' : 'Nhập tin nhắn...'}
           aria-label="Tin nhắn"
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
+          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-mist px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
         />
         <button
           type="submit"
           disabled={(!draft.trim() && !file) || send.isPending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-500 disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-700 disabled:opacity-40"
           aria-label="Gửi"
         >
           {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}

@@ -57,7 +57,7 @@ export function AdminReportsPage() {
               <button
                 key={report.id}
                 onClick={() => setSelected(report)}
-                className="flex w-full items-start gap-4 rounded-2xl border border-slate-200/80 bg-surface p-4 text-left shadow-sm transition hover:border-brand-200 hover:shadow-md"
+                className="flex w-full items-start gap-4 rounded-2xl border border-line bg-surface p-4 text-left shadow-sm transition hover:border-brand-200 hover:shadow-md"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
                   <Flag size={18} />
@@ -172,7 +172,7 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
           <span className="text-xs text-slate-400">{formatDate(report.createdAt)}</span>
         </div>
 
-        <section className="rounded-2xl bg-slate-50 p-4">
+        <section className="rounded-2xl bg-mist p-4">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">Nội dung bị báo cáo</p>
           {report.targetType === 'ITEM' && report.targetItemId && (
             <Link to={`/items/${report.targetItemId}`} target="_blank" className="flex items-center gap-1.5 font-medium text-brand-700 hover:underline">
@@ -221,7 +221,7 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
         </div>
 
         {report.status === 'OPEN' ? (
-          <section className="space-y-3 border-t border-slate-100 pt-5">
+          <section className="space-y-3 border-t border-line pt-5">
             <p className="text-sm font-medium">Hình thức xử lý</p>
             <div className="grid gap-2 sm:grid-cols-3">
               {actions.map((value) => (
@@ -235,7 +235,7 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
                       ? value === 'BAN_USER'
                         ? 'border-rose-400 bg-rose-50 text-rose-700'
                         : 'border-brand-400 bg-brand-50 text-brand-700'
-                      : 'border-slate-200 text-slate-600 hover:border-slate-300',
+                      : 'border-line text-slate-600 hover:border-slate-300',
                   )}
                 >
                   {MODERATION_ACTION_LABELS[value]}
@@ -263,7 +263,7 @@ function ReportModal({ report, onClose }: { report: ReportDetail; onClose: () =>
             </div>
           </section>
         ) : (
-          <section className="space-y-2 border-t border-slate-100 pt-5 text-sm">
+          <section className="space-y-2 border-t border-line pt-5 text-sm">
             <p>
               <span className="text-slate-500">Kết quả: </span>
               <b>{report.action ? MODERATION_ACTION_LABELS[report.action] : REPORT_STATUS_LABELS[report.status]}</b>

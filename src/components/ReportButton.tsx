@@ -85,7 +85,7 @@ export function ReportButton({ targetType, targetId, variant = 'text', className
                 onClick={() => setReason(value)}
                 className={cn(
                   'rounded-xl border-2 px-3 py-2.5 text-left text-sm font-medium transition',
-                  reason === value ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-slate-200 text-slate-600 hover:border-slate-300',
+                  reason === value ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-line text-slate-600 hover:border-slate-300',
                 )}
               >
                 {label}

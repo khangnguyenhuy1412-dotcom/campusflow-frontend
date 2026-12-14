@@ -1,6 +1,25 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Gift, LayoutGrid, PackageSearch, Repeat2, Search, SlidersHorizontal, Tag, X } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Flame,
+  Gift,
+  GraduationCap,
+  Handshake,
+  LayoutGrid,
+  PackageOpen,
+  PackageSearch,
+  Recycle,
+  Repeat2,
+  Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  Tag,
+  Users,
+  X,
+} from 'lucide-react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { catalogApi, itemsApi } from '../api/endpoints'
 import { assetUrl } from '../api/client'
@@ -56,7 +75,7 @@ function readParams(params: URLSearchParams): ItemSearchParams {
 }
 
 const SELECT_CLASS =
-  'h-11 cursor-pointer rounded-[10px] border border-slate-300 bg-surface px-3 text-sm font-medium text-ink outline-none focus:border-ink focus:ring-2 focus:ring-ink/10'
+  'h-11 cursor-pointer rounded-xl border border-line bg-surface px-3 text-sm font-medium text-ink outline-none hover:border-brand-300 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15'
 
 export function HomePage() {
   const { user } = useAuth()
@@ -73,17 +92,13 @@ export function HomePage() {
     queryFn: () => itemsApi.search(filters),
     placeholderData: keepPreviousData,
   })
-  // Newest listings regardless of filters: feeds the hero photo wall and one cover photo per category
+  // Newest listings regardless of filters: feeds the hero photo stack and the "Tin đăng mới nhất" row
   const showcase = useQuery({
     queryKey: ['items', 'showcase'],
-    queryFn: () => itemsApi.search({ size: 60 }),
+    queryFn: () => itemsApi.search({ size: 12 }),
     staleTime: 5 * 60_000,
   })
   const showcaseItems = showcase.data?.content ?? []
-  const coverByCategory = new Map<number, string>()
-  for (const item of showcaseItems) {
-    if (item.thumbnailUrl && !coverByCategory.has(item.category.id)) coverByCategory.set(item.category.id, item.thumbnailUrl)
-  }
 
   /** Changing any filter goes back to the first page. */
   function update(key: string, value: string | undefined, resetPage = true) {
@@ -103,12 +118,15 @@ export function HomePage() {
   const advancedCount = ['condition', 'minPrice', 'maxPrice', 'sameUniversity'].filter((key) => params.has(key)).length
   const activeCategory = categories.data?.find((category) => category.id === filters.categoryId)
 
-  return (
-    <div className="space-y-6">
-      {!hasFilters && !filters.page && <Hero fresh={showcaseItems} />}
+  const landing = !hasFilters && !filters.page
+  const latest = showcaseItems.slice(0, 12)
 
-      <section aria-label="Danh mục">
-        <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+  return (
+    <div className="space-y-8">
+      {landing && <Hero fresh={showcaseItems} />}
+
+      <section aria-label="Danh mục" className={cn(landing && 'relative z-[1] -mt-14 sm:-mt-16')}>
+        <div className="scrollbar-none flex gap-1 overflow-x-auto rounded-2xl border border-line/70 bg-surface p-2 shadow-card">
           <CategoryTile active={!filters.categoryId} onClick={() => update('categoryId', undefined)} label="Tất cả" icon={null} />
           {categories.data?.map((category) => (
             <CategoryTile
@@ -117,25 +135,32 @@ export function HomePage() {
               onClick={() => update('categoryId', String(category.id))}
               label={category.name}
               icon={category.iconUrl}
-              photo={coverByCategory.get(category.id)}
             />
           ))}
         </div>
       </section>
 
-      <section className="space-y-4">
+      {landing && latest.length > 0 && <LatestStrip items={latest} />}
+      {landing && <ValueStrip />}
+
+      <section id="all-listings" className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-bold">
-              {filters.keyword ? (
-                <>
-                  Kết quả cho <span className="text-gradient">“{filters.keyword}”</span>
-                </>
-              ) : (
-                (activeCategory?.name ?? 'Tin mới đăng')
-              )}
-            </h2>
-            {items.data && <p className="text-sm text-slate-500">{items.data.totalElements} tin đăng</p>}
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600" aria-hidden>
+              <LayoutGrid size={20} />
+            </span>
+            <div>
+              <h2 className="text-xl font-bold sm:text-2xl">
+                {filters.keyword ? (
+                  <>
+                    Kết quả cho <span className="text-brand-600">“{filters.keyword}”</span>
+                  </>
+                ) : (
+                  (activeCategory?.name ?? 'Tất cả tin đăng')
+                )}
+              </h2>
+              {items.data && <p className="text-sm text-slate-500">{items.data.totalElements} tin đăng</p>}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <select
@@ -152,39 +177,43 @@ export function HomePage() {
             </select>
             <button
               onClick={() => setShowFilters((value) => !value)}
+              aria-expanded={showFilters}
               className={cn(
-                'flex h-11 items-center gap-2 rounded-[10px] border px-3.5 text-sm font-semibold transition-colors',
-                showFilters || advancedCount ? 'border-ink bg-ink text-canvas' : 'border-slate-300 bg-surface text-ink hover:border-ink',
+                'flex h-11 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors',
+                showFilters || advancedCount ? 'border-brand-200 bg-brand-50 text-brand-700' : 'border-line bg-surface text-ink hover:border-brand-300 hover:text-brand-700',
               )}
             >
               <SlidersHorizontal size={16} /> Bộ lọc
-              {advancedCount > 0 && <span className="rounded-full bg-surface px-1.5 text-xs font-bold text-ink">{advancedCount}</span>}
+              {advancedCount > 0 && <span className="rounded-full bg-brand-600 px-1.5 text-xs font-bold text-white">{advancedCount}</span>}
             </button>
           </div>
         </div>
 
-        <div className="scrollbar-none flex gap-5 overflow-x-auto border-b border-line">
+        <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
           {TYPE_TABS.map(({ value, label, icon: Icon }) => (
             <button
               key={label}
               onClick={() => update('type', value)}
+              aria-pressed={filters.type === value}
               className={cn(
-                'flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 px-1 text-sm font-semibold transition-colors',
-                filters.type === value ? 'border-ink text-ink' : 'border-transparent text-slate-500 hover:text-ink',
+                'flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors',
+                filters.type === value
+                  ? 'border-brand-600 bg-brand-600 text-white shadow-brand'
+                  : 'border-line bg-surface text-slate-600 hover:border-brand-300 hover:text-brand-700',
               )}
             >
               <Icon size={15} /> {label}
             </button>
           ))}
           {hasFilters && (
-            <button onClick={() => setParams({})} className="flex shrink-0 items-center gap-1 rounded-full px-3 py-2 text-sm text-slate-500 hover:text-rose-600">
+            <button onClick={() => setParams({})} className="flex min-h-10 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-medium text-slate-500 hover:text-rose-600">
               <X size={15} /> Xóa lọc
             </button>
           )}
         </div>
 
         {showFilters && (
-          <div className="grid animate-fade-in gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid animate-fade-in gap-3 rounded-2xl border border-line/70 bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-sm">
               <span className="mb-1.5 block text-xs font-medium text-slate-500">Tình trạng</span>
               <select
@@ -205,7 +234,7 @@ export function HomePage() {
             <div className="text-sm">
               <span className="mb-1.5 block text-xs font-medium text-slate-500">Phạm vi</span>
               {canFilterUniversity ? (
-                <label className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3">
+                <label className="flex h-11 cursor-pointer items-center gap-2.5 rounded-xl border border-line px-3 hover:border-brand-300">
                   <input
                     type="checkbox"
                     checked={Boolean(filters.sameUniversity)}
@@ -235,7 +264,7 @@ export function HomePage() {
             title="Chưa có tin nào phù hợp"
             description="Thử bỏ bớt bộ lọc, hoặc đăng tin tìm đồ để được báo khi có người đăng món bạn cần."
             action={
-              <Link to="/wanted" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-bold text-white hover:bg-brand-500">
+              <Link to="/wanted" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-brand hover:bg-brand-700">
                 Đăng tin tìm đồ
               </Link>
             }
@@ -255,16 +284,17 @@ export function HomePage() {
   )
 }
 
+const HOT_SEARCHES = ['Laptop', 'Giáo trình', 'Xe đạp', 'Quạt mini']
+
 /**
- * Opens with what people come to do: search. The right side is a wall of real, freshly posted
- * listing photos, so the first thing a visitor sees is the stuff for sale, not decoration.
+ * Lavender hero: what CampusFlow is, the search box and today's popular searches on the left;
+ * on wide screens a fanned stack of freshly posted listing photos on the right.
  */
 function Hero({ fresh }: { fresh: ItemSummary[] }) {
   const { status } = useAuth()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
-  const suggestions = ['Giáo trình Giải tích', 'Máy tính Casio', 'Quạt mini', 'Nồi cơm điện', 'Xe đạp']
-  const photos = fresh.filter((item) => item.thumbnailUrl).slice(0, 6)
+  const photos = fresh.filter((item) => item.thumbnailUrl).slice(0, 3)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -272,127 +302,188 @@ function Hero({ fresh }: { fresh: ItemSummary[] }) {
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-surface">
-      <div className="grid lg:grid-cols-[1.1fr_1fr]">
-        <div className="px-5 py-6 sm:px-10 sm:py-12">
-          <h1 className="max-w-[18ch] text-3xl font-extrabold leading-[1.05] sm:text-6xl">Đồ cũ của sinh viên, cho sinh viên cùng trường.</h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
-            Giáo trình, đồ phòng trọ, máy tính, xe đạp. Mua lại giá rẻ, đổi đồ hoặc nhận đồ cho tặng, gặp nhau ngay trong khuôn viên.
+    <section className="hero-wash relative overflow-hidden rounded-[28px] border border-brand-100/70">
+      <div className="grid items-center gap-6 px-5 pb-24 pt-8 sm:px-10 sm:pb-28 sm:pt-12 lg:grid-cols-[1.15fr_1fr] lg:px-14">
+        <div>
+          <h1 className="text-[30px] font-extrabold leading-[1.15] tracking-tight text-ink sm:text-[40px] xl:text-[44px]">
+            Chợ sinh viên
+            <span className="mt-1 block text-brand-600">Mua bán – Trao đổi –{" "}<span className="whitespace-nowrap">Cho tặng</span></span>
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            Nơi sinh viên mua lại, đổi và cho nhau giáo trình, đồ phòng trọ, thiết bị học tập. Gặp nhau ngay trong trường.
           </p>
-          <form onSubmit={submit} role="search" className="mt-6 flex max-w-2xl gap-2">
+
+          <form onSubmit={submit} role="search" className="mt-7 flex max-w-2xl items-center gap-2 rounded-2xl border border-line/70 bg-surface p-1.5 shadow-card">
             <label htmlFor="hero-search" className="sr-only">
-              Tìm đồ
+              Tìm kiếm sản phẩm
             </label>
-            <div className="relative flex-1">
-              <Search size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
-              <input
-                id="hero-search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Bạn đang tìm gì?"
-                className="h-14 w-full rounded-xl border border-slate-300 bg-canvas pl-12 pr-4 text-base outline-none focus:border-ink focus:ring-2 focus:ring-ink/10"
-              />
-            </div>
-            <button type="submit" className="h-14 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-500">
-              Tìm
+            <Search size={20} className="ml-3 shrink-0 text-slate-400" aria-hidden />
+            <input
+              id="hero-search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Tìm sách, laptop, xe đạp..."
+              className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-slate-400"
+            />
+            <button type="submit" className="h-12 shrink-0 rounded-xl bg-brand-600 px-5 text-[15px] font-semibold text-white shadow-brand transition-colors hover:bg-brand-700 sm:px-7">
+              Tìm kiếm
             </button>
           </form>
+
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-slate-600">Mọi người hay tìm:</span>
-            {suggestions.map((suggestion) => (
-              <Link key={suggestion} to={`/?keyword=${encodeURIComponent(suggestion)}`} className="rounded-full border border-slate-300 px-3 py-1.5 text-ink hover:border-ink">
-                {suggestion}
+            <span className="flex items-center gap-1 font-semibold text-ink">
+              <Flame size={17} className="text-orange-500" aria-hidden /> Đang hot:
+            </span>
+            {HOT_SEARCHES.map((term) => (
+              <Link
+                key={term}
+                to={`/?keyword=${encodeURIComponent(term)}`}
+                className="rounded-full border border-line/70 bg-surface px-3.5 py-1.5 text-slate-700 shadow-block-sm transition-colors hover:border-brand-300 hover:text-brand-700"
+              >
+                {term}
               </Link>
             ))}
           </div>
-          {status !== 'authenticated' && (
-            <p className="mt-6 text-sm text-slate-600">
+
+          {status === 'anonymous' && (
+            <p className="mt-5 text-sm text-slate-600">
               Có đồ không dùng nữa?{' '}
               <Link to="/register" className="font-semibold text-brand-700 underline underline-offset-4">
                 Đăng ký bằng email trường
               </Link>{' '}
-              để đăng tin.
+              để đăng bán.
             </p>
           )}
         </div>
 
-        {photos.length >= 3 && (
-          <>
-            {/* Phones: a swipeable strip under the search box */}
-            <div className="scrollbar-none order-first flex gap-2 overflow-x-auto px-3 pt-3 lg:hidden" aria-label="Món vừa được đăng">
-              {photos.map((item) => (
-                <PhotoLink key={item.id} item={item} className="aspect-square w-32 shrink-0 rounded-xl" />
-              ))}
-            </div>
-            {/* Desktop: a photo wall filling the right half */}
-            <div className="hidden grid-cols-3 grid-rows-3 gap-2 p-2 lg:grid" aria-label="Món vừa được đăng">
-              {photos.map((item, index) => (
-                <PhotoLink
-                  key={item.id}
-                  item={item}
-                  className={cn('min-h-32 rounded-xl', index === 0 && 'col-span-2 row-span-2')}
-                  large={index === 0}
-                />
-              ))}
-            </div>
-          </>
-        )}
+        <HeroStack photos={photos} />
       </div>
     </section>
   )
 }
 
-/** A listing photo with its title and price laid over a dark fade at the bottom. */
-function PhotoLink({ item, className, large = false }: { item: ItemSummary; className?: string; large?: boolean }) {
+/** Three fresh listings fanned out like photos on a desk, with the "for students" tag pinned on top. */
+function HeroStack({ photos }: { photos: ItemSummary[] }) {
+  const tilts = ['-rotate-6 left-0 top-12', 'rotate-3 left-[29%] top-0 z-[1]', '-rotate-2 right-0 top-20']
   return (
-    <Link to={`/items/${item.id}`} className={cn('group relative block overflow-hidden bg-mist', className)}>
-      <img
-        src={assetUrl(item.thumbnailUrl) ?? undefined}
-        alt={item.title}
-        loading="lazy"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-      />
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2.5 pt-8 text-white">
-        <p className={cn('truncate font-medium', large ? 'text-base' : 'text-xs')}>{item.title}</p>
-        <p className={cn('font-display font-bold', large ? 'text-xl' : 'text-sm')}>{priceLabel(item.itemType, item.price)}</p>
+    <div className="relative hidden h-[380px] lg:block" aria-label="Món vừa được đăng">
+      {/* Short violet strokes, as in a hand-drawn "sparkle" */}
+      <span className="absolute -left-2 top-2 block h-1 w-6 -rotate-45 rounded-full bg-brand-400" aria-hidden />
+      <span className="absolute left-5 -top-2 block h-1 w-5 rotate-[70deg] rounded-full bg-brand-400" aria-hidden />
+      <span className="absolute bottom-6 right-8 block h-1 w-6 -rotate-45 rounded-full bg-brand-400" aria-hidden />
+
+      {photos.length >= 3 ? (
+        photos.map((item, index) => (
+          <Link
+            key={item.id}
+            to={`/items/${item.id}`}
+            className={cn('group absolute w-[42%] rounded-3xl bg-surface p-2 shadow-card-hover transition-transform duration-300 hover:z-[2] hover:rotate-0 hover:scale-[1.03]', tilts[index])}
+          >
+            <img src={assetUrl(item.thumbnailUrl) ?? undefined} alt={item.title} className="aspect-[4/5] w-full rounded-2xl object-cover" />
+            <span className="mt-1.5 block truncate px-1 text-sm font-semibold text-ink">{item.title}</span>
+            <span className="block px-1 pb-0.5 text-sm font-extrabold text-brand-600">{priceLabel(item.itemType, item.price)}</span>
+          </Link>
+        ))
+      ) : (
+        <div className="absolute inset-6 flex items-center justify-center rounded-[32px] bg-brand-100/60 text-brand-600">
+          <PackageOpen size={120} strokeWidth={1.25} aria-hidden />
+        </div>
+      )}
+
+      <div className="absolute -top-4 right-0 z-[3] flex rotate-6 items-center gap-2.5 rounded-2xl bg-surface px-4 py-3 shadow-card-hover">
+        <GraduationCap size={30} className="text-brand-600" aria-hidden />
+        <span className="leading-tight">
+          <span className="block text-xs font-medium text-brand-600">Dành riêng cho</span>
+          <span className="block text-lg font-extrabold text-brand-700">Sinh viên</span>
+        </span>
       </div>
-    </Link>
+    </div>
   )
 }
 
-/** Category card showing a real photo from that category, falling back to its icon. */
-function CategoryTile({
-  active,
-  onClick,
-  label,
-  icon,
-  photo,
-}: {
-  active: boolean
-  onClick: () => void
-  label: string
-  icon: string | null
-  photo?: string | null
-}) {
+/** "Tin đăng mới nhất": a sideways-scrolling row of the newest cards, with arrows on desktop. */
+function LatestStrip({ items }: { items: ItemSummary[] }) {
+  const rowRef = useRef<HTMLDivElement>(null)
+  const scroll = (direction: 1 | -1) => rowRef.current?.scrollBy({ left: direction * rowRef.current.clientWidth * 0.8, behavior: 'smooth' })
+
+  return (
+    <section aria-labelledby="latest-heading" className="space-y-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="latest-heading" className="flex items-center gap-2.5 text-xl font-bold sm:text-2xl">
+          <Clock size={24} className="text-brand-600" aria-hidden /> Tin đăng mới nhất
+        </h2>
+        <a href="#all-listings" className="flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700">
+          Xem tất cả <ChevronRight size={18} aria-hidden />
+        </a>
+      </div>
+      <div className="relative">
+        <div ref={rowRef} className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 pt-1 sm:mx-0 sm:px-0">
+          {items.map((item) => (
+            <ItemCard key={item.id} item={item} className="w-[200px] shrink-0 snap-start sm:w-[228px]" />
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => scroll(-1)}
+          aria-label="Xem tin trước"
+          className="absolute -left-5 top-[38%] hidden h-11 w-11 items-center justify-center rounded-full border border-line/70 bg-surface text-brand-600 shadow-card-hover transition-colors hover:bg-brand-50 lg:flex"
+        >
+          <ChevronLeft size={22} />
+        </button>
+        <button
+          type="button"
+          onClick={() => scroll(1)}
+          aria-label="Xem tin tiếp theo"
+          className="absolute -right-5 top-[38%] hidden h-11 w-11 items-center justify-center rounded-full border border-line/70 bg-surface text-brand-600 shadow-card-hover transition-colors hover:bg-brand-50 lg:flex"
+        >
+          <ChevronRight size={22} />
+        </button>
+      </div>
+    </section>
+  )
+}
+
+const VALUES = [
+  { icon: ShieldCheck, title: 'An toàn, minh bạch', text: 'Xác thực bằng email sinh viên' },
+  { icon: Handshake, title: 'Giao dịch trực tiếp', text: 'Hẹn gặp, quét mã QR khi bàn giao' },
+  { icon: Recycle, title: 'Tái sử dụng', text: 'Tiết kiệm và bảo vệ môi trường' },
+  { icon: Users, title: 'Cộng đồng sinh viên', text: 'Cùng trường, cùng chia sẻ' },
+]
+
+/** Why trade here, in four short lines. */
+function ValueStrip() {
+  return (
+    <section aria-label="Vì sao chọn CampusFlow" className="grid grid-cols-1 gap-4 rounded-2xl bg-brand-50 px-5 py-5 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
+      {VALUES.map(({ icon: Icon, title, text }) => (
+        <div key={title} className="flex items-center gap-3.5">
+          <Icon size={34} strokeWidth={1.6} className="shrink-0 text-brand-600" aria-hidden />
+          <div>
+            <p className="font-semibold text-ink">{title}</p>
+            <p className="text-sm text-slate-600">{text}</p>
+          </div>
+        </div>
+      ))}
+    </section>
+  )
+}
+
+/** Category button: an outline icon above its name; the active one sits on a lavender tile. */
+function CategoryTile({ active, onClick, label, icon }: { active: boolean; onClick: () => void; label: string; icon: string | null }) {
   return (
     <button
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        'group relative flex h-24 w-32 shrink-0 flex-col justify-end overflow-hidden rounded-xl border-2 text-left transition-colors sm:h-28 sm:w-36',
-        active ? 'border-brand-600' : photo ? 'border-transparent hover:border-slate-300' : 'border-line hover:border-slate-300',
+        'flex min-h-[88px] w-[112px] shrink-0 grow flex-col items-center justify-start gap-2 rounded-xl px-2 py-3 text-sm transition-colors',
+        active ? 'bg-brand-50 font-semibold text-brand-700' : 'font-medium text-slate-700 hover:bg-mist hover:text-ink',
       )}
     >
-      {photo ? (
-        <img src={assetUrl(photo) ?? undefined} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+      {icon === null ? (
+        <LayoutGrid size={28} strokeWidth={1.6} className={active ? 'text-brand-600' : ''} aria-hidden />
       ) : (
-        <span className="absolute inset-0 flex items-center justify-center bg-mist pb-6 text-slate-500">
-          {icon === null ? <LayoutGrid size={28} aria-hidden /> : <CategoryIcon name={icon} size={28} />}
-        </span>
+        <CategoryIcon name={icon} size={28} className={cn('stroke-[1.6]', active && 'text-brand-600')} />
       )}
-      <span className={cn('relative p-2 text-sm font-semibold leading-tight', photo ? 'bg-gradient-to-t from-black/80 to-transparent pt-6 text-white' : 'text-ink')}>
-        {label}
-      </span>
+      <span className="line-clamp-2 text-center leading-tight first-letter:uppercase">{label}</span>
     </button>
   )
 }

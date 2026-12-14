@@ -35,6 +35,7 @@ const AdminCatalogPage = lazy(() => import('./pages/admin/AdminCatalogPage').the
 const AdminKeywordsPage = lazy(() => import('./pages/admin/AdminKeywordsPage').then((module) => ({ default: module.AdminKeywordsPage })))
 const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage').then((module) => ({ default: module.AdminDisputesPage })))
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
+const AdminPayoutsPage = lazy(() => import('./pages/admin/AdminPayoutsPage').then((module) => ({ default: module.AdminPayoutsPage })))
 const WantedPage = lazy(() => import('./pages/WantedPage').then((module) => ({ default: module.WantedPage })))
 
 export default function App() {
@@ -78,6 +79,7 @@ export default function App() {
             <Route path="support" element={<AdminSupportPage />} />
             <Route path="support/:id" element={<AdminSupportPage />} />
             <Route path="audit" element={<AdminAuditPage />} />
+            <Route path="payouts" element={<AdminPayoutsPage />} />
           </Route>
         </Route>
         <Route element={<RequireAuth verified />}>

@@ -87,6 +87,8 @@ export interface ItemSummary {
   condition: ItemCondition
   status: ItemStatus
   location: string | null
+  /** SALE listings the seller can send by courier; the receiver pays the courier on delivery. */
+  shippingAvailable: boolean
   thumbnailUrl: string | null
   category: Category
   owner: UserSummary
@@ -95,6 +97,8 @@ export interface ItemSummary {
 
 export interface ItemDetail extends Omit<ItemSummary, 'thumbnailUrl'> {
   description: string
+  /** The seller only accepts buyers who pay online (held by CampusFlow) before meeting. */
+  prepaidOnly: boolean
   exchangePreference: string | null
   images: ItemImage[]
   updatedAt: string
@@ -165,6 +169,30 @@ export interface StaffInbox {
 export interface AssistantTurn {
   role: 'user' | 'assistant'
   content: string
+}
+
+/** A message the staff assistant prepared; a moderator reviews, edits and sends it (never sent by itself). */
+export interface StaffMessageDraft {
+  /** The open conversation to post in; null means a new conversation with the user. */
+  ticketId: number | null
+  userId: number
+  userName: string
+  disputeId: number | null
+  subject: string | null
+  text: string
+}
+
+export interface StaffAssistantReply {
+  reply: string
+  drafts: StaffMessageDraft[]
+}
+
+/** What the moderator has open, so the staff assistant needs no ids. */
+export interface StaffAssistantContext {
+  exchangeId?: number
+  disputeId?: number
+  ticketId?: number
+  userId?: number
 }
 
 export interface AssistantReply {
@@ -292,6 +320,8 @@ export interface ItemInput {
   exchangePreference: string | null
   condition: ItemCondition
   location: string | null
+  shippingAvailable: boolean
+  prepaidOnly: boolean
 }
 
 export interface PublicProfile {
@@ -318,17 +348,38 @@ export interface ExchangeRequest {
   owner: UserSummary
   /** Only shared once the request is accepted. */
   counterpartContact: { fullName: string; email: string; phoneNumber: string | null } | null
-  handoverVerified: boolean
+  /** When the giver said the item was handed over; the receiver then has 3 days to confirm or object. */
+  deliveredAt: string | null
+  /** The receiver said they did not get it; the deal no longer completes by itself. */
+  receiverObjected: boolean
+  /** The receiver confirmed receipt themselves (rather than the deal completing automatically). */
+  receiverConfirmed: boolean
   /** The price proposal on the table (SALE negotiation), and who made it. */
   offerPrice: number | null
   offerBy: 'REQUESTER' | 'OWNER' | null
   /** Fixed when the deal is accepted. */
   agreedPrice: number | null
+  /** MEETUP = gặp trực tiếp; SHIPPING = gửi qua đơn vị vận chuyển (thanh toán online trước). */
+  deliveryMethod: DeliveryMethod
+  /** Recipient, phone and address; for the buyer, and for the seller while the deal is open. */
+  shippingAddress: string | null
+  /** What the buyer pays online (the price; the courier's fee is paid by the receiver on delivery). */
+  amountDue: number | null
+  acceptedAt: string | null
+  /** Prepaid deals: pay before this or the deal is cancelled (and counts against the buyer). */
+  payBy: string | null
+  /** When the buyer's online payment arrived. */
+  paidAt: string | null
+  shippedAt: string | null
+  shippingCarrier: string | null
+  trackingCode: string | null
   /** When the deal was completed; complaints are possible for 3 days after it. */
   completedAt: string | null
   createdAt: string
   updatedAt: string
 }
+
+export type DeliveryMethod = 'MEETUP' | 'SHIPPING'
 
 export interface PriceOffer {
   amount: number
@@ -336,7 +387,8 @@ export interface PriceOffer {
   createdAt: string
 }
 
-export type PaymentStatus = 'PENDING' | 'PAID' | 'SETTLED' | 'REFUNDED' | 'FAILED' | 'EXPIRED'
+/** RELEASE_PENDING / REFUND_PENDING: real money (payOS) waiting for an admin to pay the seller out or refund the buyer. */
+export type PaymentStatus = 'PENDING' | 'PAID' | 'RELEASE_PENDING' | 'SETTLED' | 'REFUND_PENDING' | 'REFUNDED' | 'FAILED' | 'EXPIRED'
 
 export interface Payment {
   id: number
@@ -344,27 +396,34 @@ export interface Payment {
   itemId: number
   itemTitle: string
   amount: number
-  provider: 'MOCK'
+  /** MOCK = simulator (no money); PAYOS = real VietQR bank transfer. */
+  provider: 'MOCK' | 'PAYOS'
   status: PaymentStatus
   txnRef: string
   /** True when the viewer is the buyer. */
   payer: boolean
   payerName: string
   payeeName: string
-  /** Where the buyer finishes paying; only while pending. */
+  /** Where the buyer finishes paying (payOS page or the simulator); only while pending. */
   checkoutUrl: string | null
+  /** VietQR content to draw as a QR code in the deal page; only for the buyer while pending. */
+  qrCode: string | null
+  /** What actually arrived, as reported by payOS. */
+  paidAmount: number | null
+  /** Why the money waits for an admin (refund reasons). */
+  note: string | null
+  /** Bank reference of the admin's transfer to the seller. */
+  payoutReference: string | null
+  payoutAt: string | null
+  /** Set when staff split the money: the buyer's part (the rest goes to the seller). */
+  refundAmount: number | null
+  /** Bank reference of the admin's refund to the buyer. */
+  refundReference: string | null
+  refundedAt: string | null
   createdAt: string
   expiresAt: string
   paidAt: string | null
   closedAt: string | null
-}
-
-export interface HandoverCode {
-  code: string
-  qrPayload: string
-  /** PNG data URL. */
-  qrImage: string
-  expiresAt: string
 }
 
 export interface Review {
@@ -541,6 +600,9 @@ export interface SupportTicket {
   relatedReportId: number | null
   /** Set when the conversation is about a deal complaint (one per side). */
   relatedDisputeId: number | null
+  /** Set when a participant reported a problem about a deal. */
+  relatedExchangeId: number | null
+  category: DealProblemReason | null
   user: UserSummary
   unreadCount: number
   lastMessageAt: string | null
@@ -558,4 +620,152 @@ export interface SupportMessage {
   attachmentUrl: string | null
   attachmentType: AttachmentType | null
   createdAt: string
+}
+
+export type DealProblemReason =
+  | 'NO_SHOW'
+  | 'NOT_AS_DESCRIBED'
+  | 'WANT_REFUND'
+  | 'WRONG_AMOUNT'
+  | 'NOT_RECEIVED'
+  | 'DAMAGED_IN_TRANSIT'
+  | 'WRONG_ITEM'
+  /** The other side deliberately spoils the deal (agrees then vanishes, changes terms...). */
+  | 'BAD_FAITH'
+  | 'OTHER'
+
+export interface PayoutAccount {
+  bankName: string
+  accountNumber: string
+  /** Always the user's own name, without accents, in capitals. */
+  accountHolder: string
+  updatedAt: string
+  /** Money goes to a new or changed account only from this moment on. */
+  usableFrom: string
+}
+
+export interface PayoutQueueEntry {
+  paymentId: number
+  txnRef: string
+  exchangeRequestId: number
+  itemTitle: string
+  amount: number
+  paidAmount: number | null
+  /** What to transfer now: the refund (or the buyer's part of a split), or the seller's payout. */
+  transferAmount: number
+  status: PaymentStatus
+  /** True: back to the buyer; false: to the seller. */
+  refund: boolean
+  recipientId: number
+  recipientName: string
+  recipientEmail: string
+  account: PayoutAccount | null
+  accountUsableFrom: string | null
+  note: string | null
+  openProblems: number
+  /** Why the transfer cannot be recorded yet; null when it can. */
+  blockedReason: string | null
+  paidAt: string | null
+  gatewayReference: string | null
+}
+
+export interface StaffDealPayment {
+  txnRef: string
+  provider: 'MOCK' | 'PAYOS'
+  status: PaymentStatus
+  amount: number
+  paidAmount: number | null
+  gatewayReference: string | null
+  note: string | null
+  createdAt: string
+  paidAt: string | null
+  closedAt: string | null
+  payoutReference: string | null
+  payoutAccount: string | null
+  payoutAt: string | null
+  refundAmount: number | null
+  refundReference: string | null
+  refundedAt: string | null
+}
+
+export interface StaffDeal {
+  id: number
+  status: ExchangeStatus
+  itemId: number
+  itemTitle: string
+  itemPrice: number | null
+  agreedPrice: number | null
+  deliveryMethod: DeliveryMethod
+  acceptedAt: string | null
+  payBy: string | null
+  shippingAddress: string | null
+  amountDue: number | null
+  buyer: { fullName: string; email: string; phoneNumber: string | null }
+  buyerId: number
+  seller: { fullName: string; email: string; phoneNumber: string | null }
+  sellerId: number
+  paidAt: string | null
+  shippedAt: string | null
+  shippingCarrier: string | null
+  trackingCode: string | null
+  deliveredAt: string | null
+  receiverObjected: boolean
+  receiverConfirmed: boolean
+  completedAt: string | null
+  createdAt: string
+  payments: StaffDealPayment[]
+  tickets: SupportTicket[]
+}
+
+/** How reliable a user has been in deals (shown to the other side and to staff). */
+export interface TrustSummary {
+  completedDeals: number
+  /** Strikes in the last 30 days that count towards a trading block. */
+  recentStrikes: number
+  /** Deals this user cancelled after agreeing (all time). */
+  cancelledAfterAccept: number
+  warnings: number
+  memberSince: string
+  /** Under 7 days old or no completed deal yet: fewer open requests allowed. */
+  newAccount: boolean
+  tradingBlockedUntil: string | null
+}
+
+export type StrikeKind =
+  | 'BUYER_CANCELLED_AFTER_ACCEPT'
+  | 'SELLER_CANCELLED_AFTER_ACCEPT'
+  | 'PAYMENT_OVERDUE'
+  | 'SHIP_OVERDUE'
+  | 'STAFF_CONFIRMED'
+  | 'WARNING'
+
+export interface Strike {
+  id: number
+  kind: StrikeKind
+  /** False for warnings: recorded, never blocks. */
+  counts: boolean
+  note: string | null
+  exchangeRequestId: number | null
+  createdByName: string | null
+  createdAt: string
+  pardonedAt: string | null
+}
+
+export type CaseOutcome = 'REFUND_BUYER' | 'RELEASE_TO_SELLER' | 'SPLIT'
+export type CaseSanction = 'NONE' | 'WARNING' | 'STRIKE' | 'BLOCK_7_DAYS' | 'BAN'
+
+export interface CaseDecision {
+  outcome: CaseOutcome
+  refundAmount: number | null
+  reason: string
+  buyerSanction: CaseSanction
+  sellerSanction: CaseSanction
+  removeItem: boolean
+  closeTickets: boolean
+}
+
+export interface CaseDecisionResult {
+  deal: StaffDeal
+  /** Things the admin must still do by hand (e.g. money already paid out). */
+  warnings: string[]
 }

@@ -16,7 +16,7 @@ import { cn } from '../lib/cn'
 export function Spinner({ label = 'Đang tải...', className = '' }: { label?: string; className?: string }) {
   return (
     <div className={cn('flex items-center justify-center gap-2 py-10 text-sm text-slate-500', className)} role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border border-line border-t-brand-600" />
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-100 border-t-brand-600" />
       {label}
     </div>
   )
@@ -45,14 +45,14 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean
 }
 
-// Quiet buttons: ink-blue for the main action, outlines for the rest
+// Violet for the main action with a soft glow, light outlines and lavender tints for the rest
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-600 text-white hover:bg-brand-500 disabled:opacity-60',
+    'bg-brand-600 text-white shadow-brand hover:bg-brand-700 disabled:opacity-60 disabled:shadow-none',
   deal: 'bg-deal-700 text-white hover:bg-deal-800 disabled:opacity-60',
-  secondary: 'border border-slate-300 bg-surface text-ink hover:border-ink disabled:opacity-60',
-  soft: 'bg-mist text-ink hover:bg-line disabled:opacity-60',
-  ghost: 'text-slate-600 hover:bg-mist hover:text-ink disabled:opacity-50',
+  secondary: 'border border-line bg-surface text-ink hover:border-brand-300 hover:text-brand-700 disabled:opacity-60',
+  soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100 disabled:opacity-60',
+  ghost: 'text-slate-600 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50',
   danger: 'bg-red-50 text-red-700 ring-1 ring-red-200 hover:bg-red-100 disabled:opacity-60',
 }
 
@@ -72,7 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-xl font-semibold transition-colors duration-150 disabled:cursor-not-allowed',
         BUTTON_STYLES[variant],
         BUTTON_SIZES[size],
         className,
@@ -87,7 +87,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 })
 
 const CONTROL =
-  'w-full min-h-11 rounded-[10px] border bg-surface px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-ink focus:ring-2 focus:ring-ink/10'
+  'w-full min-h-11 rounded-xl border bg-surface px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15'
 
 function FieldShell({ label, error, hint, htmlFor, children }: { label?: string; error?: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
@@ -118,7 +118,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
         ref={ref}
         id={inputId}
         aria-invalid={Boolean(error)}
-        className={cn(CONTROL, error ? 'border-red-500' : 'border-slate-300', className)}
+        className={cn(CONTROL, error ? 'border-red-500' : 'border-line', className)}
         {...props}
       />
     </FieldShell>
@@ -138,7 +138,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         ref={ref}
         id={inputId}
         aria-invalid={Boolean(error)}
-        className={cn(CONTROL, 'resize-y', error ? 'border-red-500' : 'border-slate-300', className)}
+        className={cn(CONTROL, 'resize-y', error ? 'border-red-500' : 'border-line', className)}
         {...props}
       />
     </FieldShell>
@@ -154,7 +154,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       <select
         ref={ref}
         id={inputId}
-        className={cn(CONTROL, 'cursor-pointer pr-8', error ? 'border-red-500' : 'border-slate-300', className)}
+        className={cn(CONTROL, 'cursor-pointer pr-8', error ? 'border-red-500' : 'border-line', className)}
         {...props}
       >
         {children}
@@ -189,8 +189,8 @@ export function Avatar({ name, url, size = 40, className = '' }: { name: string;
 type BadgeTone = 'slate' | 'brand' | 'amber' | 'sky' | 'emerald' | 'rose' | 'violet'
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  slate: 'bg-slate-100 text-slate-700',
-  brand: 'bg-brand-100 text-brand-800',
+  slate: 'bg-mist text-slate-700',
+  brand: 'bg-brand-100 text-brand-700',
   amber: 'bg-amber-100 text-amber-900',
   sky: 'bg-sky-100 text-sky-800',
   emerald: 'bg-deal-100 text-deal-800',
@@ -207,14 +207,14 @@ export function Badge({ children, tone = 'slate', className = '' }: { children: 
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-2xl border border-line bg-surface p-5', className)}>{children}</div>
+  return <div className={cn('rounded-2xl border border-line/70 bg-surface p-5 shadow-card', className)}>{children}</div>
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">{title}</h1>
+        <h1 className="text-2xl font-extrabold text-ink sm:text-[28px]">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -224,8 +224,8 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function EmptyState({ icon, title, description, action }: { icon: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-surface px-6 py-14 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-mist text-ink">{icon}</div>
+    <div className="flex flex-col items-center rounded-2xl border border-line/70 bg-surface px-6 py-14 text-center shadow-card">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">{icon}</div>
       <p className="font-display text-lg font-bold text-ink">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -235,7 +235,7 @@ export function EmptyState({ icon, title, description, action }: { icon: ReactNo
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (value: T) => void; tabs: { value: T; label: ReactNode }[] }) {
   return (
-    <div className="scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1" role="tablist">
+    <div className="scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-line/70 bg-surface p-1.5 shadow-card" role="tablist">
       {tabs.map((tab) => (
         <button
           key={tab.value}
@@ -243,8 +243,8 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
           aria-selected={tab.value === value}
           onClick={() => onChange(tab.value)}
           className={cn(
-            'min-h-9 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors',
-            tab.value === value ? 'bg-ink text-canvas' : 'text-slate-600 hover:bg-mist hover:text-ink',
+            'min-h-9 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-sm font-semibold transition-colors',
+            tab.value === value ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-mist hover:text-ink',
           )}
         >
           {tab.label}
@@ -287,7 +287,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 animate-fade-in bg-black/60" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-brand-950/50 backdrop-blur-[2px]" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
@@ -299,7 +299,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <h2 className="text-lg font-bold text-ink">{title}</h2>
-          <button onClick={onClose} aria-label="Đóng" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-brand-50 hover:text-brand-800">
+          <button onClick={onClose} aria-label="Đóng" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-brand-50 hover:text-brand-700">
             <X size={20} />
           </button>
         </div>

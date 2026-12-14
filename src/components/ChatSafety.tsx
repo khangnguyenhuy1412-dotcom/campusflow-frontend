@@ -23,7 +23,7 @@ export function MessageWarning({ warnings }: { warnings: string[] }) {
 }
 
 /**
- * Banner at the top of a conversation when the other person is new or has no QR-confirmed deal
+ * Banner at the top of a conversation when the other person is new or has no deal confirmed by its receiver
  * yet. Dismissible for this visit; it comes back next time.
  */
 export function CounterpartSafetyBanner({ conversationId }: { conversationId: number }) {
@@ -34,7 +34,7 @@ export function CounterpartSafetyBanner({ conversationId }: { conversationId: nu
 
   const reasons = [
     data.newAccount ? 'mới tham gia CampusFlow chưa tới 2 tuần' : null,
-    data.verifiedDeals === 0 ? 'chưa có giao dịch nào được xác nhận bằng mã QR' : null,
+    data.verifiedDeals === 0 ? 'chưa có giao dịch nào được người nhận xác nhận' : null,
   ].filter(Boolean)
 
   return (

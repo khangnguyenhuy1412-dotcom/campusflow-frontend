@@ -74,7 +74,7 @@ export function NegotiationPanel({ request, isOwner, onUpdate }: { request: Exch
       </ol>
 
       {myTurn && (
-        <div className="space-y-3 border-t border-slate-100 pt-3">
+        <div className="space-y-3 border-t border-line pt-3">
           {!isOwner && (
             <Button className="w-full" loading={acceptCounter.isPending} onClick={() => acceptCounter.mutate()}>
               <Check size={16} /> Đồng ý giá {formatPrice(request.offerPrice)}
@@ -93,7 +93,7 @@ export function NegotiationPanel({ request, isOwner, onUpdate }: { request: Exch
                 onChange={(event) => setAmount(event.target.value)}
                 placeholder="Giá bạn đề nghị"
                 aria-label="Giá đề nghị"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-surface pl-4 pr-10 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
+                className="h-11 w-full rounded-xl border border-line bg-surface pl-4 pr-10 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
               />
               <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-slate-400">đ</span>
             </div>

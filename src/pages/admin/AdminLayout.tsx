@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Ban, FileWarning, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users } from 'lucide-react'
+import { ArrowLeft, Ban, FileWarning, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users, Wallet } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
-import { staffSupportApi } from '../../api/endpoints'
+import { adminApi, staffSupportApi } from '../../api/endpoints'
 import { useAuth } from '../../auth/useAuth'
 import { EmptyState } from '../../components/ui'
 import { cn } from '../../lib/cn'
@@ -18,6 +18,7 @@ export function AdminLayout() {
     enabled: isStaff(user?.roles),
     refetchInterval: 60_000,
   })
+  const moneyWaiting = useQuery({ queryKey: ['admin', 'payouts', 'count'], queryFn: adminApi.payoutCount, enabled: admin, refetchInterval: 60_000 })
 
   if (!isStaff(user?.roles)) {
     return <EmptyState icon={<ShieldAlert size={26} />} title="Khu vực dành cho quản trị viên" description="Tài khoản của bạn không có quyền truy cập trang này." />
@@ -30,6 +31,7 @@ export function AdminLayout() {
     { to: '/admin/support', end: false, icon: Headset, label: 'Hỗ trợ', badge: inbox.data?.ticketsAwaitingReply },
     ...(admin
       ? [
+          { to: '/admin/payouts', end: false, icon: Wallet, label: 'Hàng chờ tiền', badge: moneyWaiting.data?.waiting },
           { to: '/admin/users', end: false, icon: Users, label: 'Người dùng' },
           { to: '/admin/catalog', end: false, icon: Shapes, label: 'Danh mục & trường' },
           { to: '/admin/keywords', end: false, icon: Ban, label: 'Từ khóa cấm' },
@@ -50,7 +52,7 @@ export function AdminLayout() {
             <p className="text-xs text-slate-500">{admin ? 'Quản trị viên' : 'Kiểm duyệt viên'}</p>
           </div>
         </div>
-        <nav className="scrollbar-none flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-surface p-1.5 shadow-sm lg:flex-col">
+        <nav className="scrollbar-none flex gap-1 overflow-x-auto rounded-2xl border border-line bg-surface p-1.5 shadow-sm lg:flex-col">
           {links.map(({ to, end, icon: Icon, label, badge }) => (
             <NavLink
               key={to}
@@ -59,7 +61,7 @@ export function AdminLayout() {
               className={({ isActive }) =>
                 cn(
                   'flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-                  isActive ? 'bg-ink text-canvas' : 'text-slate-600 hover:bg-slate-100',
+                  isActive ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-mist',
                 )
               }
             >
@@ -70,7 +72,7 @@ export function AdminLayout() {
           ))}
           {/* Moderators are students who also trade; admin accounts have no marketplace to go back to */}
           {!admin && (
-            <NavLink to="/" className="mt-1 hidden items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-500 hover:bg-slate-100 lg:flex">
+            <NavLink to="/" className="mt-1 hidden items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-500 hover:bg-mist lg:flex">
               <ArrowLeft size={17} /> Về trang chính
             </NavLink>
           )}

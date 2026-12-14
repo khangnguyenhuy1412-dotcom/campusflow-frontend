@@ -63,6 +63,11 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   MEETUP_SPOT_ADDED: 'Thêm điểm hẹn',
   MEETUP_SPOT_DELETED: 'Xóa điểm hẹn',
   DISPUTE_RESOLVED: 'Quyết định khiếu nại',
+  DEAL_CHAT_VIEWED: 'Xem tin nhắn giao dịch',
+  DEAL_CANCELLED_BY_STAFF: 'Hủy giao dịch, hoàn tiền người mua',
+  DEAL_COMPLETED_BY_STAFF: 'Hoàn tất giao dịch, chi cho người bán',
+  PAYMENT_REFUNDED: 'Hoàn tiền thủ công',
+  PAYMENT_RELEASED: 'Chi tiền thủ công',
 }
 
 export function isStaff(roles: string[] | undefined): boolean {
