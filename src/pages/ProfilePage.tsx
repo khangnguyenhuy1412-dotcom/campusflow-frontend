@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { exchangesApi, usersApi } from '../api/endpoints'
+import { StaffReviewTool, StaffUserTools } from '../components/StaffTools'
 import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
@@ -31,9 +32,9 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-        <div className="h-28 bg-gradient-to-r from-brand-500 via-violet-500 to-fuchsia-500 sm:h-36" />
-        <div className="px-6 pb-6">
+      <div className="relative overflow-hidden rounded-3xl border border-line bg-surface">
+        <div className="h-20 bg-mist sm:h-24" />
+        <div className="relative z-10 px-6 pb-6">
           {profile.isPending ? (
             <Skeleton className="-mt-12 h-24 w-24 rounded-full" />
           ) : (
@@ -72,7 +73,7 @@ export function ProfilePage() {
                 {!isMe && <BlockButton userId={profile.data.id} userName={profile.data.fullName} />}
                 {!isMe && <ReportButton targetType="USER" targetId={profile.data.id} variant="icon" />}
                 {isMe && (
-                  <Link to="/settings" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 px-4 text-sm font-medium hover:bg-slate-50">
+                  <Link to="/settings" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line px-4 text-sm font-medium hover:bg-mist">
                     <Settings size={16} /> Chỉnh sửa
                   </Link>
                 )}
@@ -81,6 +82,8 @@ export function ProfilePage() {
           )}
         </div>
       </div>
+
+      {profile.data && !isMe && <StaffUserTools userId={profile.data.id} name={profile.data.fullName} />}
 
       {profile.data && <BadgeList userId={profile.data.id} isMe={isMe} />}
 
@@ -184,6 +187,7 @@ function ReviewCard({ review, canReply, userId }: { review: Review; canReply: bo
             <Stars value={review.rating} size={14} />
             <span className="text-xs text-slate-400">{timeAgo(review.createdAt)}</span>
             {!canReply && <ReportButton targetType="REVIEW" targetId={review.id} variant="icon" className="ml-auto" />}
+            {!canReply && <StaffReviewTool reviewId={review.id} userId={userId} />}
           </div>
           <p className="mt-0.5 text-xs text-slate-500">Giao dịch: {review.itemTitle}</p>
           {review.comment && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{review.comment}</p>}

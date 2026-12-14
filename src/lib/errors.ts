@@ -5,6 +5,16 @@ import { ApiError } from '../api/client'
  * Unknown messages fall back to the backend text, so nothing is ever silently hidden.
  */
 const TRANSLATIONS: [RegExp, string][] = [
+  [/You cannot trade until/i, 'Tài khoản đang bị tạm khóa giao dịch vì nhiều lần bùng hàng. Xem thời hạn ở trang Cài đặt hoặc liên hệ hỗ trợ nếu có nhầm lẫn.'],
+  [/You can have at most (\d+) requests waiting/i, 'Bạn chỉ được có tối đa $1 yêu cầu đang chờ phản hồi. Đợi người bán trả lời hoặc rút bớt một yêu cầu.'],
+  [/The seller does not ship this item/i, 'Người bán không gửi ship món này; hãy chọn gặp trực tiếp.'],
+  [/The refund part must be more than 0/i, 'Số tiền hoàn phải lớn hơn 0 và nhỏ hơn số người mua đã trả.'],
+  [/Enter the part refunded to the buyer/i, 'Nhập số tiền hoàn cho người mua.'],
+  [/A cancelled deal can only end with a refund/i, 'Giao dịch đã hủy chỉ có thể hoàn tiền cho người mua.'],
+  [/This request never became a deal/i, 'Yêu cầu này chưa thành giao dịch nên không có gì để quyết định.'],
+  [/You cannot decide a deal you take part in/i, 'Bạn tham gia giao dịch này nên không thể tự quyết định.'],
+  [/You cannot pardon your own strike/i, 'Bạn không thể tự xóa vi phạm của chính mình.'],
+  [/Strike not found/i, 'Không tìm thấy vi phạm.'],
   [/Invalid email or password/i, 'Email hoặc mật khẩu không đúng.'],
   [/Account is disabled/i, 'Tài khoản đã bị khóa. Kiểm tra email để biết lý do.'],
   [/register with your student email/i, 'Vui lòng đăng ký bằng email sinh viên (đuôi .edu.vn).'],
@@ -39,8 +49,9 @@ const TRANSLATIONS: [RegExp, string][] = [
   [/offered item is no longer available|offered item is not available/i, 'Món bạn đưa ra để đổi không còn khả dụng.'],
   [/no longer available/i, 'Món đồ này không còn khả dụng.'],
   [/Choose one of your items to offer/i, 'Hãy chọn một món của bạn để đổi.'],
-  [/Wrong code, (\d+) attempt/i, 'Mã bàn giao không đúng, còn $1 lần thử.'],
-  [/code is invalid or expired\. Ask the giver/i, 'Mã bàn giao không hợp lệ hoặc đã hết hạn. Nhờ người giao tạo mã mới.'],
+  [/already marked this deal as delivered/i, 'Bạn đã báo giao đồ rồi, đang chờ người nhận xác nhận.'],
+  [/giver has not marked this deal as delivered/i, 'Người đưa đồ chưa báo đã giao.'],
+  [/Only the person receiving the item/i, 'Chỉ người nhận đồ mới làm được việc này.'],
   [/already reviewed/i, 'Bạn đã đánh giá giao dịch này rồi.'],
   [/already replied/i, 'Bạn đã trả lời đánh giá này rồi.'],
   [/active or completed exchange cannot be deleted/i, 'Tin đang/đã giao dịch nên không xóa được, bạn có thể ẩn tin.'],

@@ -20,9 +20,9 @@ import { CONDITION_LABELS } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
 const TYPES: { value: ItemType; label: string; hint: string; icon: typeof Tag; tone: string }[] = [
-  { value: 'SALE', label: 'Bán', hint: 'Thanh lý lấy tiền', icon: Tag, tone: 'from-brand-500 to-violet-500' },
-  { value: 'GIVEAWAY', label: 'Cho tặng', hint: 'Miễn phí cho bạn cần', icon: Gift, tone: 'from-emerald-400 to-teal-500' },
-  { value: 'EXCHANGE', label: 'Trao đổi', hint: 'Đổi lấy món khác', icon: Repeat2, tone: 'from-amber-400 to-orange-500' },
+  { value: 'SALE', label: 'Bán', hint: 'Thanh lý lấy tiền', icon: Tag, tone: 'bg-brand-600' },
+  { value: 'GIVEAWAY', label: 'Cho tặng', hint: 'Miễn phí cho bạn cần', icon: Gift, tone: 'bg-deal-700' },
+  { value: 'EXCHANGE', label: 'Trao đổi', hint: 'Đổi lấy món khác', icon: Repeat2, tone: 'bg-amber-500' },
 ]
 
 const schema = z
@@ -35,6 +35,8 @@ const schema = z
     condition: z.enum(['NEW', 'LIKE_NEW', 'USED', 'ACCEPTABLE']),
     exchangePreference: z.string().trim().max(255, 'Tối đa 255 ký tự'),
     location: z.string().trim().max(255, 'Tối đa 255 ký tự'),
+    shippingAvailable: z.boolean(),
+    prepaidOnly: z.boolean(),
   })
   .superRefine((values, ctx) => {
     if (values.itemType !== 'SALE') return
@@ -55,6 +57,8 @@ function toInput(values: FormValues): ItemInput {
     condition: values.condition,
     exchangePreference: values.itemType === 'EXCHANGE' && values.exchangePreference ? values.exchangePreference : null,
     location: values.location || null,
+    shippingAvailable: values.itemType === 'SALE' && values.shippingAvailable,
+    prepaidOnly: values.itemType === 'SALE' && values.prepaidOnly,
   }
 }
 
@@ -68,6 +72,8 @@ function toValues(item: ItemDetail): FormValues {
     condition: item.condition,
     exchangePreference: item.exchangePreference ?? '',
     location: item.location ?? '',
+    shippingAvailable: item.shippingAvailable,
+    prepaidOnly: item.prepaidOnly,
   }
 }
 
@@ -110,7 +116,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
     resolver: zodResolver(schema),
     defaultValues: item
       ? toValues(item)
-      : { title: '', description: '', categoryId: '', itemType: 'SALE', price: '', condition: 'USED', exchangePreference: '', location: '' },
+      : { title: '', description: '', categoryId: '', itemType: 'SALE', price: '', condition: 'USED', exchangePreference: '', location: '', shippingAvailable: false, prepaidOnly: false },
   })
   const itemType = useWatch({ control, name: 'itemType' })
   const categoryValue = useWatch({ control, name: 'categoryId' })
@@ -209,10 +215,10 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                       onClick={() => field.onChange(value)}
                       className={cn(
                         'flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition sm:p-4',
-                        field.value === value ? 'border-brand-500 bg-brand-50/60 shadow-md shadow-brand-500/10' : 'border-slate-200 hover:border-slate-300',
+                        field.value === value ? 'border-brand-600 bg-brand-50' : 'border-brand-100 hover:border-brand-400',
                       )}
                     >
-                      <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-white', tone)}>
+                      <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl text-white', tone)}>
                         <Icon size={20} />
                       </span>
                       <span className="text-sm font-semibold">{label}</span>
@@ -298,7 +304,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                       onClick={() => field.onChange(value)}
                       className={cn(
                         'rounded-full px-4 py-2 text-sm font-medium transition',
-                        field.value === value ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                        field.value === value ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
                       )}
                     >
                       {label}
@@ -324,11 +330,36 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
             error={errors.location?.message}
             {...register('location')}
           />
+
+          {itemType === 'SALE' && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-slate-700">Giao dịch</p>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm hover:bg-mist">
+                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-600" {...register('shippingAvailable')} />
+                <span>
+                  <span className="font-medium">Có thể gửi ship</span>
+                  <span className="block text-slate-500">
+                    Người mua ở xa thanh toán giá món đồ qua CampusFlow trước; phí ship người nhận trả cho shipper khi nhận hàng.
+                  </span>
+                </span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm hover:bg-mist">
+                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-600" {...register('prepaidOnly')} />
+                <span>
+                  <span className="font-medium">Chỉ nhận người thanh toán trước</span>
+                  <span className="block text-slate-500">
+                    Cả khi gặp trực tiếp, người mua phải thanh toán online trong 24 giờ sau khi bạn chấp nhận; không thì giao dịch tự hủy.
+                    Giúp tránh người đặt rồi bỏ.
+                  </span>
+                </span>
+              </label>
+            </div>
+          )}
         </Card>
 
         {error && <ErrorBox message={error} />}
 
-        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border border-slate-200 bg-white/90 p-3 shadow-lg backdrop-blur lg:bottom-4">
+        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border border-line bg-surface p-3 shadow-lg lg:bottom-4">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             Hủy
           </Button>

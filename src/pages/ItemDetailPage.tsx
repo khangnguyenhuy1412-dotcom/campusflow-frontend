@@ -1,22 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  ArrowUpToLine,
-  Eye,
-  EyeOff,
-  Heart,
-  ImageOff,
-  MapPin,
-  MessageCircle,
-  Pencil,
-  Share2,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Trash2,
-} from 'lucide-react'
+import { ArrowUpToLine, ChevronLeft, ChevronRight, Clock, Eye, EyeOff, Heart, ImageOff, MapPin, MessageCircle, Pencil, Share2, ShieldCheck, Sparkles, Star, Trash2, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -34,6 +17,7 @@ import { Avatar, Badge, Button, Card, ErrorBox, Skeleton } from '../components/u
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { isAdmin } from '../lib/moderation'
+import { StaffItemTools } from '../components/StaffTools'
 import { CONDITION_LABELS, formatDate, ITEM_TYPE_LABELS, priceLabel, REQUEST_ACTION_LABELS, STATUS_LABELS, timeAgo } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
@@ -66,7 +50,7 @@ export function ItemDetailPage() {
           <Card>
             <h2 className="mb-3 text-lg font-semibold">Mô tả chi tiết</h2>
             <p className="whitespace-pre-line text-[15px] leading-relaxed text-slate-700">{item.data.description}</p>
-            <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm sm:grid-cols-3">
+            <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-5 text-sm sm:grid-cols-3">
               <Spec label="Tình trạng" value={CONDITION_LABELS[item.data.condition]} />
               <Spec label="Danh mục" value={item.data.category.name} />
               <Spec label="Ngày đăng" value={formatDate(item.data.createdAt)} />
@@ -110,7 +94,7 @@ function Gallery({ item }: { item: ItemDetail }) {
 
   return (
     <div className="space-y-3">
-      <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+      <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-line bg-surface shadow-sm">
         {current ? (
           <>
             <img src={assetUrl(current.url) ?? undefined} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-2xl" />
@@ -127,18 +111,18 @@ function Gallery({ item }: { item: ItemDetail }) {
             <button
               onClick={() => go(-1)}
               aria-label="Ảnh trước"
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={() => go(1)}
               aria-label="Ảnh sau"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
             >
               <ChevronRight size={20} />
             </button>
-            <span className="absolute bottom-3 right-3 rounded-full bg-slate-900/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
+            <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
               {selected + 1}/{images.length}
             </span>
           </>
@@ -237,25 +221,31 @@ function ActionPanel({ item }: { item: ItemDetail }) {
         <Badge tone={item.itemType === 'SALE' ? 'brand' : item.itemType === 'GIVEAWAY' ? 'emerald' : 'amber'}>{ITEM_TYPE_LABELS[item.itemType]}</Badge>
         <Badge>{CONDITION_LABELS[item.condition]}</Badge>
         {!available && <Badge tone="rose">{STATUS_LABELS[item.status]}</Badge>}
-        <button onClick={share} className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Chia sẻ">
+        <button onClick={share} className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-mist hover:text-slate-700" aria-label="Chia sẻ">
           <Share2 size={18} />
         </button>
       </div>
       <div>
-        <h1 className="text-2xl font-bold leading-tight tracking-tight text-slate-900">{item.title}</h1>
-        <p
-          className={cn(
-            'mt-3 text-3xl font-extrabold tracking-tight',
-            item.itemType === 'SALE' ? 'text-gradient' : item.itemType === 'GIVEAWAY' ? 'text-emerald-600' : 'text-amber-600',
-          )}
-        >
-          {priceLabel(item.itemType, item.price)}
+        <h1 className="text-2xl font-bold leading-tight">{item.title}</h1>
+        <p className="mt-3 font-display text-3xl font-extrabold">
+          {/* Same highlighter mark as on the listing tiles: the price is the one highlighted thing */}
+          <span className={item.itemType === 'SALE' ? 'text-brand-600' : 'text-deal-700'}>{priceLabel(item.itemType, item.price)}</span>
         </p>
       </div>
       <div className="space-y-2 text-sm text-slate-600">
         {item.location && (
           <p className="flex items-center gap-2">
             <MapPin size={16} className="text-slate-400" /> {item.location}
+          </p>
+        )}
+        {item.itemType === 'SALE' && item.shippingAvailable && (
+          <p className="flex items-center gap-2">
+            <Truck size={16} className="text-slate-400" /> Có thể gửi ship · phí ship người nhận trả khi nhận hàng
+          </p>
+        )}
+        {item.itemType === 'SALE' && item.prepaidOnly && (
+          <p className="flex items-center gap-2">
+            <ShieldCheck size={16} className="text-slate-400" /> Chỉ nhận người thanh toán trước qua CampusFlow
           </p>
         )}
         <p className="flex items-center gap-2">
@@ -278,15 +268,7 @@ function ActionPanel({ item }: { item: ItemDetail }) {
 
       {admin ? (
         // Admin accounts only moderate; buying, chatting and saving are for students
-        <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-100">
-          <p className="flex items-center gap-2 font-semibold">
-            <ShieldCheck size={16} /> Tài khoản quản trị chỉ xem để kiểm duyệt
-          </p>
-          <p>Gỡ tin hoặc xử lý báo cáo về tin này trong trang quản trị.</p>
-          <Link to="/admin/reports" className="inline-block font-semibold text-amber-800 underline underline-offset-2">
-            Mở hàng chờ báo cáo →
-          </Link>
-        </div>
+        <StaffItemTools item={item} />
       ) : isOwner ? (
         <div className="space-y-2">
           <p className="flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">
@@ -332,15 +314,17 @@ function ActionPanel({ item }: { item: ItemDetail }) {
         </div>
       )}
 
-      <p className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+      <p className="flex items-start gap-2 rounded-xl bg-mist p-3 text-xs leading-relaxed text-slate-500">
         <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-500" />
-        Hẹn gặp ở nơi công cộng trong trường, kiểm tra đồ trước khi nhận và dùng mã bàn giao QR để xác nhận giao dịch.
+        Hẹn gặp ở nơi công cộng trong trường, kiểm tra đồ trước khi bấm "Đã nhận được đồ" để hoàn tất giao dịch.
       </p>
       {!isOwner && !admin && (
         <div className="flex justify-end">
           <ReportButton targetType="ITEM" targetId={item.id} />
         </div>
       )}
+      {/* Moderators trade like students and also get the moderation tools */}
+      {!admin && <StaffItemTools item={item} />}
       {!isOwner && <RequestModal item={item} open={requesting} onClose={() => setRequesting(false)} />}
     </Card>
   )

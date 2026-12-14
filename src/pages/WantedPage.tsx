@@ -49,19 +49,20 @@ export function WantedPage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-xl shadow-brand-600/20 sm:p-10">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-        <div className="relative flex flex-wrap items-center justify-between gap-6">
+      <section className="hero-wash rounded-[28px] border border-brand-100/70 px-5 py-8 sm:px-10 sm:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-xl">
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">Cần tìm giáo trình, tài liệu hay đồ dùng?</h1>
-            <p className="mt-3 text-white/80">
-              Đăng tin tìm đồ, CampusFlow sẽ tự <b>báo cho bạn ngay</b> khi có người đăng món khớp từ khóa. Người có đồ cũng thấy bạn đang cần.
+            <h1 className="text-[28px] font-extrabold leading-tight sm:text-[40px]">
+              Chưa ai bán <span className="text-brand-600">món bạn cần?</span>
+            </h1>
+            <p className="mt-3 text-slate-600">
+              Đăng tin tìm đồ: khi có người đăng món khớp từ khóa, CampusFlow báo cho bạn ngay. Người đang có đồ cũng thấy bạn cần.
             </p>
           </div>
           {member && (
             <button
               onClick={openCreate}
-              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-base font-semibold text-brand-700 shadow-lg transition hover:bg-brand-50 active:scale-[0.98]"
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand-600 px-6 text-base font-semibold text-white shadow-brand transition-colors hover:bg-brand-700"
             >
               <Plus size={18} /> Đăng tin tìm đồ
             </button>
@@ -150,7 +151,7 @@ function CategoryChip({ active, label, icon, onClick }: { active: boolean; label
       onClick={onClick}
       className={cn(
         'flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition',
-        active ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300',
+        active ? 'bg-brand-600 text-white' : 'bg-surface text-slate-600 ring-1 ring-line hover:ring-slate-300',
       )}
     >
       {icon !== undefined && <CategoryIcon name={icon} size={14} />}
@@ -205,7 +206,7 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
               href={assetUrl(image.url) ?? undefined}
               target="_blank"
               rel="noreferrer"
-              className="h-20 w-20 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 transition hover:opacity-90"
+              className="h-20 w-20 overflow-hidden rounded-xl border border-line bg-slate-100 transition hover:opacity-90"
             >
               <img src={assetUrl(image.thumbnailUrl ?? image.url) ?? undefined} alt="Ảnh minh họa món cần tìm" className="h-full w-full object-cover" loading="lazy" />
             </a>
@@ -219,7 +220,7 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
           </Link>
         ))}
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-slate-500">
         {post.category && (
           <span className="flex items-center gap-1">
             <CategoryIcon name={post.category.iconUrl} size={14} /> {post.category.name}
@@ -253,7 +254,7 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
             ))}
           </ItemGrid>
         ) : (
-          <p className="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
+          <p className="flex items-center gap-2 rounded-xl bg-mist p-3 text-sm text-slate-500">
             <BellRing size={16} /> Chưa có món khớp. Bạn sẽ được thông báo ngay khi có.
           </p>
         ))}

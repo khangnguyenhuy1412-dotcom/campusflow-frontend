@@ -1,57 +1,243 @@
 @import "tailwindcss";
 
+/*
+ * CampusFlow visual system: a friendly violet marketplace. White cards with soft lavender shadows on a
+ * pale lavender canvas, violet for actions, active states and prices, rounded corners everywhere.
+ */
 @theme {
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
 
-  /* Brand: indigo -> violet, used through brand-* utilities everywhere */
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
+  /* Violet brand, used across the whole app */
+  --color-brand-50: #f5f2ff;
+  --color-brand-100: #ece6fe;
+  --color-brand-200: #dbd0fd;
+  --color-brand-300: #c0aefa;
+  --color-brand-400: #9f84f4;
+  --color-brand-500: #7f5bec;
+  --color-brand-600: #6a3fe0;
+  --color-brand-700: #5a30c6;
+  --color-brand-800: #4a29a0;
+  --color-brand-900: #3d2580;
+  --color-brand-950: #261551;
 
-  --animate-fade-in: fade-in 0.25s ease-out;
-  --animate-pop-in: pop-in 0.2s ease-out;
+  /* Kept for old call sites: prices are now plain violet */
+  --color-marker: #6a3fe0;
+
+  /* Free / money received */
+  --color-deal-50: #edf8f2;
+  --color-deal-100: #d3efdf;
+  --color-deal-600: #13924f;
+  --color-deal-700: #0e7a47;
+  --color-deal-800: #0b5e37;
+
+  --color-canvas: #f8f7fd;
+  --color-surface: #ffffff;
+  --color-ink: #1c1830;
+  --color-line: #ebe8f4;
+  --color-mist: #f3f0fb;
+
+  /* Soft lavender elevation for cards, menus and the floating search box */
+  --shadow-card: 0 1px 2px rgb(40 24 90 / 0.04), 0 6px 20px rgb(76 48 170 / 0.07);
+  --shadow-card-hover: 0 2px 4px rgb(40 24 90 / 0.06), 0 12px 32px rgb(76 48 170 / 0.13);
+  --shadow-brand: 0 6px 16px rgb(106 63 224 / 0.28);
+  --shadow-block: var(--shadow-card);
+  --shadow-block-sm: 0 1px 2px rgb(40 24 90 / 0.05), 0 3px 10px rgb(76 48 170 / 0.06);
+  --shadow-block-deal: var(--shadow-card);
+  --shadow-block-ink: var(--shadow-card);
+
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-pop-in: pop-in 0.18s ease-out;
 
   @keyframes fade-in {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   @keyframes pop-in {
-    from { opacity: 0; transform: scale(0.96); }
+    from { opacity: 0; transform: scale(0.98); }
     to { opacity: 1; transform: none; }
   }
 }
 
 @layer base {
+  /* Declaring dark support stops Chrome Auto Dark Mode from inverting the colours (tested: "only light" did not);
+     every surface sets its own colours, so the page keeps its designed light look */
+  :root {
+    color-scheme: light dark;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-800 antialiased;
-    background-image:
-      radial-gradient(60rem 30rem at 10% -10%, rgb(99 102 241 / 0.10), transparent 60%),
-      radial-gradient(50rem 30rem at 110% 0%, rgb(168 85 247 / 0.08), transparent 60%);
-    background-attachment: fixed;
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  button:not(:disabled), [role='button'], summary, label[for], select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
   }
 
   ::selection {
-    @apply bg-brand-200 text-brand-900;
+    background: var(--color-brand-200);
+    color: var(--color-ink);
   }
 
   input[type='number']::-webkit-inner-spin-button {
     -webkit-appearance: none;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
+/*
+ * Dark theme (optional; the header toggle switches it). The same tokens get night values, and every
+ * Tailwind tint is mirrored (50<->950 ... 300<->700), so all existing pages follow without page edits.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-canvas: #0f0d17;
+  --color-surface: #181523;
+  --color-mist: #221e31;
+  --color-line: #2e2942;
+  --color-ink: #eeecf6;
+
+  /* Violet gets brighter on near-black so links read and white text on buttons keeps 4.5:1 */
+  --color-brand-50: #1e1638;
+  --color-brand-100: #291d4f;
+  --color-brand-200: #3a2a70;
+  --color-brand-300: #553fa3;
+  --color-brand-400: #a58cf7;
+  --color-brand-500: #7d5cf0;
+  --color-brand-600: #6c48e4;
+  --color-brand-700: #b9a5ff;
+  --color-brand-800: #d2c5ff;
+  --color-brand-900: #e8e1ff;
+  --color-brand-950: #f4f0ff;
+  --color-marker: #b9a5ff;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+  --shadow-card-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.35);
+
+  --color-deal-50: #0f2a1c;
+  --color-deal-100: #133824;
+  --color-deal-600: #2fbf72;
+  --color-deal-700: #4ade80;
+  --color-deal-800: #86efac;
+
+  --color-rose-50: oklch(27.1% 0.105 12.094);
+  --color-rose-100: oklch(41% 0.159 10.272);
+  --color-rose-200: oklch(45.5% 0.188 13.697);
+  --color-rose-300: oklch(51.4% 0.222 16.935);
+  --color-rose-700: oklch(81% 0.117 11.638);
+  --color-rose-800: oklch(89.2% 0.058 10.001);
+  --color-rose-900: oklch(94.1% 0.03 12.58);
+  --color-rose-950: oklch(96.9% 0.015 12.422);
+  --color-amber-50: oklch(27.9% 0.077 45.635);
+  --color-amber-100: oklch(41.4% 0.112 45.904);
+  --color-amber-200: oklch(47.3% 0.137 46.201);
+  --color-amber-300: oklch(55.5% 0.163 48.998);
+  --color-amber-700: oklch(87.9% 0.169 91.605);
+  --color-amber-800: oklch(92.4% 0.12 95.746);
+  --color-amber-900: oklch(96.2% 0.059 95.617);
+  --color-amber-950: oklch(98.7% 0.022 95.277);
+  --color-emerald-50: oklch(26.2% 0.051 172.552);
+  --color-emerald-100: oklch(37.8% 0.077 168.94);
+  --color-emerald-200: oklch(43.2% 0.095 166.913);
+  --color-emerald-300: oklch(50.8% 0.118 165.612);
+  --color-emerald-700: oklch(84.5% 0.143 164.978);
+  --color-emerald-800: oklch(90.5% 0.093 164.15);
+  --color-emerald-900: oklch(95% 0.052 163.051);
+  --color-emerald-950: oklch(97.9% 0.021 166.113);
+  --color-violet-50: oklch(28.3% 0.141 291.089);
+  --color-violet-100: oklch(38% 0.189 293.745);
+  --color-violet-200: oklch(43.2% 0.232 292.759);
+  --color-violet-300: oklch(49.1% 0.27 292.581);
+  --color-violet-700: oklch(81.1% 0.111 293.571);
+  --color-violet-800: oklch(89.4% 0.057 293.283);
+  --color-violet-900: oklch(94.3% 0.029 294.588);
+  --color-violet-950: oklch(96.9% 0.016 293.756);
+  --color-red-50: oklch(25.8% 0.092 26.042);
+  --color-red-100: oklch(39.6% 0.141 25.723);
+  --color-red-200: oklch(44.4% 0.177 26.899);
+  --color-red-300: oklch(50.5% 0.213 27.518);
+  --color-red-700: oklch(80.8% 0.114 19.571);
+  --color-red-800: oklch(88.5% 0.062 18.334);
+  --color-red-900: oklch(93.6% 0.032 17.717);
+  --color-red-950: oklch(97.1% 0.013 17.38);
+  --color-sky-50: oklch(29.3% 0.066 243.157);
+  --color-sky-100: oklch(39.1% 0.09 240.876);
+  --color-sky-200: oklch(44.3% 0.11 240.79);
+  --color-sky-300: oklch(50% 0.134 242.749);
+  --color-sky-700: oklch(82.8% 0.111 230.318);
+  --color-sky-800: oklch(90.1% 0.058 230.902);
+  --color-sky-900: oklch(95.1% 0.026 236.824);
+  --color-sky-950: oklch(97.7% 0.013 236.62);
+  --color-fuchsia-50: oklch(29.3% 0.136 325.661);
+  --color-fuchsia-100: oklch(40.1% 0.17 325.612);
+  --color-fuchsia-200: oklch(45.2% 0.211 324.591);
+  --color-fuchsia-300: oklch(51.8% 0.253 323.949);
+  --color-fuchsia-700: oklch(83.3% 0.145 321.434);
+  --color-fuchsia-800: oklch(90.3% 0.076 319.62);
+  --color-fuchsia-900: oklch(95.2% 0.037 318.852);
+  --color-fuchsia-950: oklch(97.7% 0.017 320.058);
+  --color-orange-50: oklch(26.6% 0.079 36.259);
+  --color-orange-100: oklch(40.8% 0.123 38.172);
+  --color-orange-200: oklch(47% 0.157 37.304);
+  --color-orange-300: oklch(55.3% 0.195 38.402);
+  --color-orange-700: oklch(83.7% 0.128 66.29);
+  --color-orange-800: oklch(90.1% 0.076 70.697);
+  --color-orange-900: oklch(95.4% 0.038 75.164);
+  --color-orange-950: oklch(98% 0.016 73.684);
+  --color-slate-50: oklch(12.9% 0.042 264.695);
+  --color-slate-100: oklch(20.8% 0.042 265.755);
+  --color-slate-200: oklch(27.9% 0.041 260.031);
+  --color-slate-300: oklch(37.2% 0.044 257.287);
+  --color-slate-400: oklch(55.4% 0.046 257.417);
+  --color-slate-500: oklch(70.4% 0.04 256.788);
+  --color-slate-600: oklch(86.9% 0.022 252.894);
+  --color-slate-700: oklch(86.9% 0.022 252.894);
+  --color-slate-800: oklch(92.9% 0.013 255.508);
+  --color-slate-900: oklch(96.8% 0.007 247.896);
+  --color-slate-950: oklch(98.4% 0.003 247.858);
+}
+
+:root[data-theme='dark'] body {
+  background-color: var(--color-canvas);
+}
+
+/* Prices: bold violet */
+@utility marker {
+  color: var(--color-brand-600);
+  font-weight: 800;
+}
+
+/* Kept for existing call sites: plain ink colour, no gradient */
 @utility text-gradient {
-  @apply bg-gradient-to-r from-brand-600 via-violet-600 to-fuchsia-500 bg-clip-text text-transparent;
+  @apply text-brand-600;
 }
 
 @utility bg-brand-gradient {
-  @apply bg-gradient-to-r from-brand-600 to-violet-600;
+  @apply bg-brand-600;
+}
+
+/* The pale lavender wash behind the home hero */
+@utility hero-wash {
+  background:
+    radial-gradient(60% 80% at 85% 20%, var(--color-brand-100) 0%, transparent 70%),
+    linear-gradient(180deg, var(--color-brand-50) 0%, var(--color-canvas) 100%);
 }
 
 @utility scrollbar-none {

@@ -125,13 +125,13 @@ function DailyBars({ title, total, days }: { title: string; total: number; days:
         </svg>
         {active && hover !== null && (
           <div
-            className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs text-white shadow-lg"
+            className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs text-canvas shadow-lg"
             style={{ left: `${(hover + 0.5) * slot}%` }}
           >
             <span className="text-slate-300">{label(active.date)}</span> · <b>{active.value}</b>
           </div>
         )}
-        <div className="mt-1 flex justify-between text-[11px] text-slate-400">
+        <div className="mt-1 flex justify-between text-xs text-slate-400">
           <span>{days[0] && label(days[0].date)}</span>
           <span>{days.length > 0 && label(days[days.length - 1].date)}</span>
         </div>

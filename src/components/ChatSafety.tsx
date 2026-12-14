@@ -12,7 +12,7 @@ const WARNING_TEXT: Record<string, string> = {
 export function MessageWarning({ warnings }: { warnings: string[] }) {
   if (warnings.length === 0) return null
   return (
-    <div className="mt-1 max-w-[78%] space-y-0.5 rounded-xl bg-amber-50 px-3 py-1.5 text-[11px] leading-snug text-amber-800 ring-1 ring-amber-200">
+    <div className="mt-1 max-w-[78%] space-y-0.5 rounded-xl bg-amber-50 px-3 py-1.5 text-xs leading-snug text-amber-800 ring-1 ring-amber-200">
       {warnings.map((warning) => (
         <p key={warning} className="flex items-start gap-1">
           <TriangleAlert size={12} className="mt-0.5 shrink-0" /> {WARNING_TEXT[warning] ?? 'Hãy cẩn thận với tin nhắn này.'}
@@ -23,7 +23,7 @@ export function MessageWarning({ warnings }: { warnings: string[] }) {
 }
 
 /**
- * Banner at the top of a conversation when the other person is new or has no QR-confirmed deal
+ * Banner at the top of a conversation when the other person is new or has no deal confirmed by its receiver
  * yet. Dismissible for this visit; it comes back next time.
  */
 export function CounterpartSafetyBanner({ conversationId }: { conversationId: number }) {
@@ -34,7 +34,7 @@ export function CounterpartSafetyBanner({ conversationId }: { conversationId: nu
 
   const reasons = [
     data.newAccount ? 'mới tham gia CampusFlow chưa tới 2 tuần' : null,
-    data.verifiedDeals === 0 ? 'chưa có giao dịch nào được xác nhận bằng mã QR' : null,
+    data.verifiedDeals === 0 ? 'chưa có giao dịch nào được người nhận xác nhận' : null,
   ].filter(Boolean)
 
   return (

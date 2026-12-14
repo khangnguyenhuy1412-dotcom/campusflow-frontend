@@ -88,24 +88,24 @@ export function ImagePicker<T extends PickerImage>({
     <div>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         {sortedExisting.map((image) => (
-          <figure key={image.id} className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+          <figure key={image.id} className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-slate-100">
             <img src={assetUrl(image.thumbnailUrl ?? image.url) ?? undefined} alt="" className="h-full w-full object-cover" />
             {image.primary && (
               <span className="absolute left-1.5 top-1.5 rounded-md bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">Ảnh bìa</span>
             )}
             {busyImageId === image.id && (
-              <span className="absolute inset-0 flex items-center justify-center bg-white/60">
+              <span className="absolute inset-0 flex items-center justify-center bg-surface/60">
                 <Loader2 className="animate-spin text-brand-600" />
               </span>
             )}
             <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/60 to-transparent p-1.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
               {!image.primary && onMakePrimary && (
-                <button type="button" onClick={() => onMakePrimary(image)} className="rounded-lg bg-white/90 p-1.5 text-slate-700 hover:text-brand-600" title="Đặt làm ảnh bìa">
+                <button type="button" onClick={() => onMakePrimary(image)} className="rounded-lg bg-surface/90 p-1.5 text-slate-700 hover:text-brand-600" title="Đặt làm ảnh bìa">
                   <Star size={14} />
                 </button>
               )}
               {onRemoveExisting && (
-                <button type="button" onClick={() => onRemoveExisting(image)} className="rounded-lg bg-white/90 p-1.5 text-slate-700 hover:text-rose-600" title="Xóa ảnh">
+                <button type="button" onClick={() => onRemoveExisting(image)} className="rounded-lg bg-surface/90 p-1.5 text-slate-700 hover:text-rose-600" title="Xóa ảnh">
                   <Trash2 size={14} />
                 </button>
               )}
@@ -118,14 +118,14 @@ export function ImagePicker<T extends PickerImage>({
             {existing.length === 0 && index === 0 && (
               <span className="absolute left-1.5 top-1.5 rounded-md bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">Ảnh bìa</span>
             )}
-            <span className="absolute bottom-1.5 left-1.5 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-medium text-brand-700">Mới</span>
+            <span className="absolute bottom-1.5 left-1.5 rounded-md bg-surface/90 px-1.5 py-0.5 text-[10px] font-medium text-brand-700">Mới</span>
             <button
               type="button"
               onClick={() => {
                 URL.revokeObjectURL(image.preview)
                 onRemovePending(image.key)
               }}
-              className="absolute right-1.5 top-1.5 rounded-lg bg-white/90 p-1.5 text-slate-700 hover:text-rose-600"
+              className="absolute right-1.5 top-1.5 rounded-lg bg-surface/90 p-1.5 text-slate-700 hover:text-rose-600"
               title="Bỏ ảnh"
             >
               <Trash2 size={14} />
@@ -133,7 +133,7 @@ export function ImagePicker<T extends PickerImage>({
           </figure>
         ))}
         {Array.from({ length: processing }, (_, index) => (
-          <div key={`processing-${index}`} className="flex aspect-square items-center justify-center rounded-xl border border-slate-200 bg-slate-50">
+          <div key={`processing-${index}`} className="flex aspect-square items-center justify-center rounded-xl border border-line bg-mist">
             <Loader2 className="animate-spin text-brand-500" />
           </div>
         ))}
@@ -149,7 +149,7 @@ export function ImagePicker<T extends PickerImage>({
             onDrop={onDrop}
             className={cn(
               'flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed text-center transition',
-              dragging ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-300 bg-slate-50/50 text-slate-500 hover:border-brand-400 hover:bg-brand-50/50 hover:text-brand-600',
+              dragging ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-300 bg-mist/50 text-slate-500 hover:border-brand-400 hover:bg-brand-50/50 hover:text-brand-600',
             )}
           >
             <ImagePlus size={24} />

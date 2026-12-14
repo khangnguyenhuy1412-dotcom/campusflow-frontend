@@ -15,6 +15,17 @@ import type {
   AssistantReply,
   AssistantTurn,
   DealChatMessage,
+  DealProblemReason,
+  DeliveryMethod,
+  PayoutAccount,
+  PayoutQueueEntry,
+  StaffAssistantContext,
+  StaffAssistantReply,
+  StaffDeal,
+  Strike,
+  TrustSummary,
+  CaseDecision,
+  CaseDecisionResult,
   Dispute,
   DisputeReason,
   DisputeStatus,
@@ -22,7 +33,6 @@ import type {
   CurrentUser,
   ExchangeRequest,
   ExchangeStatus,
-  HandoverCode,
   ItemComment,
   ItemCondition,
   ItemDetail,
@@ -103,14 +113,22 @@ export const adminCatalogApi = {
   deleteUniversity: (id: number) => api<void>(`/api/admin/universities/${id}`, { method: 'DELETE' }),
 }
 
-/** Optional online payment for accepted SALE deals (simulated gateway, held until the hand-over). */
+/** Optional online payment for accepted SALE deals (payOS or the simulator; held until the hand-over). */
 export const paymentsApi = {
   start: (exchangeRequestId: number) => api<Payment>(`/api/exchange-requests/${exchangeRequestId}/payment`, { method: 'POST' }),
   /** Undefined (204) when nobody paid online for this deal. */
   latest: (exchangeRequestId: number) => api<Payment | undefined>(`/api/exchange-requests/${exchangeRequestId}/payment`),
   get: (txnRef: string) => api<Payment>(`/api/payments/${txnRef}`),
+  /** Ask payOS again whether the transfer arrived (back from the payment page, or a late webhook). */
+  check: (txnRef: string) => api<Payment>(`/api/payments/${txnRef}/check`, { method: 'POST' }),
   mockResult: (txnRef: string, success: boolean) => api<Payment>(`/api/payments/${txnRef}/mock-result`, { method: 'POST', body: { success } }),
+  /** The user's own deal record; tradingBlockedUntil set while blocked. */
+  myTrust: () => api<TrustSummary>('/api/users/me/trust'),
   history: (page = 0) => api<Page<Payment>>('/api/users/me/payments', { query: { page, size: 20 } }),
+  /** Undefined (204) when the user has not added a bank account. */
+  payoutAccount: () => api<PayoutAccount | undefined>('/api/users/me/payout-account'),
+  savePayoutAccount: (bankName: string, accountNumber: string) =>
+    api<PayoutAccount>('/api/users/me/payout-account', { method: 'PUT', body: { bankName, accountNumber } }),
 }
 
 function evidenceForm(file: File, caption: string): FormData {
@@ -274,10 +292,23 @@ export const usersApi = {
 }
 
 export const exchangesApi = {
-  create: (itemId: number, message: string | null, offeredItemId?: number, offerPrice?: number) =>
+  create: (
+    itemId: number,
+    message: string | null,
+    offeredItemId?: number,
+    offerPrice?: number,
+    delivery: { method: DeliveryMethod; address?: string } = { method: 'MEETUP' },
+  ) =>
     api<ExchangeRequest>('/api/exchange-requests', {
       method: 'POST',
-      body: { itemId, message, offeredItemId: offeredItemId ?? null, offerPrice: offerPrice ?? null },
+      body: {
+        itemId,
+        message,
+        offeredItemId: offeredItemId ?? null,
+        offerPrice: offerPrice ?? null,
+        deliveryMethod: delivery.method,
+        shippingAddress: delivery.address ?? null,
+      },
     }),
   counterOffer: (id: number, amount: number) =>
     api<ExchangeRequest>(`/api/exchange-requests/${id}/counter-offer`, { method: 'POST', body: { amount } }),
@@ -289,12 +320,23 @@ export const exchangesApi = {
     api<Page<ExchangeRequest>>('/api/exchange-requests/received', { query: { status, page, size: 10 } }),
   get: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}`),
   accept: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/accept`, { method: 'POST' }),
+  /** How reliable the other side of the deal has been. */
+  counterpartTrust: (id: number) => api<TrustSummary>(`/api/exchange-requests/${id}/counterpart-trust`),
+  /** Seller of a shipping deal: sent the parcel (after the buyer paid). */
+  markShipped: (id: number, carrier: string, trackingCode: string) =>
+    api<ExchangeRequest>(`/api/exchange-requests/${id}/shipped`, { method: 'POST', body: { carrier, trackingCode } }),
+  /** Either side: report a problem to the team; returns the support ticket (add photos to it). */
+  reportProblem: (id: number, reason: DealProblemReason, message: string) =>
+    api<SupportTicket>(`/api/exchange-requests/${id}/problems`, { method: 'POST', body: { reason, message } }),
+  myProblems: (id: number) => api<SupportTicket[]>(`/api/exchange-requests/${id}/problems`),
   reject: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/reject`, { method: 'POST' }),
   cancel: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/cancel`, { method: 'POST' }),
-  complete: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/complete`, { method: 'POST' }),
-  handoverCode: (id: number) => api<HandoverCode>(`/api/exchange-requests/${id}/handover-code`, { method: 'POST' }),
-  confirmHandover: (id: number, code: string) =>
-    api<ExchangeRequest>(`/api/exchange-requests/${id}/confirm-handover`, { method: 'POST', body: { code } }),
+  /** Giver: "I handed it over". Does not complete the deal. */
+  markDelivered: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/delivered`, { method: 'POST' }),
+  /** Receiver: "I got it". The only way a person completes a deal. */
+  confirmReceived: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/received`, { method: 'POST' }),
+  /** Receiver: "I did not get it", after the giver marked it delivered. */
+  reportNotReceived: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/not-received`, { method: 'POST' }),
   review: (id: number, rating: number, comment: string | null) =>
     api<Review>(`/api/exchange-requests/${id}/reviews`, { method: 'POST', body: { rating, comment } }),
   replyToReview: (reviewId: number, reply: string) =>
@@ -351,6 +393,18 @@ export const assistantApi = {
   disputeSummary: (disputeId: number) => api<{ text: string }>(`/api/moderation/disputes/${disputeId}/ai-summary`, { method: 'POST' }),
   /** Staff: draft of the next support reply, to edit before sending. */
   supportDraft: (ticketId: number) => api<{ text: string }>(`/api/moderation/support-tickets/${ticketId}/ai-draft`, { method: 'POST' }),
+  /** Staff: "Trợ lý quản trị" reads users and cases and drafts messages; it never acts. */
+  staffChat: (messages: AssistantTurn[], context: StaffAssistantContext) =>
+    api<StaffAssistantReply>('/api/moderation/assistant/chat', {
+      method: 'POST',
+      body: {
+        messages,
+        contextExchangeId: context.exchangeId ?? null,
+        contextDisputeId: context.disputeId ?? null,
+        contextTicketId: context.ticketId ?? null,
+        contextUserId: context.userId ?? null,
+      },
+    }),
 }
 
 export const notificationsApi = {
@@ -399,6 +453,12 @@ export const staffSupportApi = {
       body: { userId, subject, message, relatedReportId: related.reportId ?? null, relatedDisputeId: related.disputeId ?? null },
     }),
   inbox: () => api<StaffInbox>('/api/moderation/inbox'),
+  deal: (exchangeId: number) => api<StaffDeal>(`/api/moderation/exchanges/${exchangeId}`),
+  decideCase: (exchangeId: number, decision: CaseDecision) =>
+    api<CaseDecisionResult>(`/api/moderation/exchanges/${exchangeId}/decision`, { method: 'POST', body: decision }),
+  userTrust: (userId: number) => api<TrustSummary>(`/api/moderation/users/${userId}/trust`),
+  strikes: (userId: number) => api<Strike[]>(`/api/moderation/users/${userId}/strikes`),
+  pardon: (strikeId: number) => api<Strike>(`/api/moderation/strikes/${strikeId}/pardon`, { method: 'POST' }),
 }
 
 export const moderationApi = {
@@ -408,6 +468,14 @@ export const moderationApi = {
     api<ReportDetail>(`/api/moderation/reports/${id}/resolve`, { method: 'POST', body: { action, note } }),
   dismiss: (id: number, note: string | null) =>
     api<ReportDetail>(`/api/moderation/reports/${id}/dismiss`, { method: 'POST', body: { note } }),
+  removeItem: (id: number, note: string | null) =>
+    api<void>(`/api/moderation/items/${id}/remove`, { method: 'POST', body: { note } }),
+  hideReview: (id: number, note: string | null) =>
+    api<void>(`/api/moderation/reviews/${id}/hide`, { method: 'POST', body: { note } }),
+  hideComment: (id: number, note: string | null) =>
+    api<void>(`/api/moderation/comments/${id}/hide`, { method: 'POST', body: { note } }),
+  /** Moderators can ban; only admins can lift a ban. */
+  ban: (id: number, note: string) => api<void>(`/api/moderation/users/${id}/ban`, { method: 'POST', body: { note } }),
   restoreItem: (id: number) => api<void>(`/api/moderation/items/${id}/restore`, { method: 'POST' }),
   restoreReview: (id: number) => api<void>(`/api/moderation/reviews/${id}/restore`, { method: 'POST' }),
   restoreComment: (id: number) => api<void>(`/api/moderation/comments/${id}/restore`, { method: 'POST' }),
@@ -422,4 +490,8 @@ export const adminApi = {
   setModerator: (id: number, moderator: boolean) =>
     api<AdminUser>(`/api/admin/users/${id}/moderator`, { method: 'PUT', body: { moderator } }),
   auditLogs: (page = 0) => api<Page<AuditLog>>('/api/admin/audit-logs', { query: { page, size: 30 } }),
+  payouts: (type: 'refund' | 'payout') => api<PayoutQueueEntry[]>('/api/admin/payouts', { query: { type } }),
+  payoutCount: () => api<{ waiting: number }>('/api/admin/payouts/count'),
+  payoutDone: (paymentId: number, reference: string) =>
+    api<PayoutQueueEntry>(`/api/admin/payouts/${paymentId}/done`, { method: 'POST', body: { reference } }),
 }

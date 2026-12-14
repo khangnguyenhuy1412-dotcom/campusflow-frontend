@@ -9,6 +9,7 @@ import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { formatTime, timeAgo } from '../lib/format'
 import { AttachButton, AttachmentView, PendingAttachment } from './MessageAttachment'
+import { StaffDealContext } from './StaffDealContext'
 import { Avatar, Badge, Button, ErrorBox, Spinner } from './ui'
 
 interface TicketApi {
@@ -104,13 +105,13 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
+      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
         {onBack ? (
-          <button type="button" onClick={onBack} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100" aria-label="Quay lại">
+          <button type="button" onClick={onBack} className="rounded-lg p-1 text-slate-500 hover:bg-mist" aria-label="Quay lại">
             <ArrowLeft size={20} />
           </button>
         ) : (
-          <Link to={backTo} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Quay lại">
+          <Link to={backTo} className="rounded-lg p-1 text-slate-500 hover:bg-mist lg:hidden" aria-label="Quay lại">
             <ArrowLeft size={20} />
           </Link>
         )}
@@ -130,6 +131,11 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
                 {info.relatedReportId ? ` · liên quan báo cáo #${info.relatedReportId}` : ''}
                 {info.relatedDisputeId && !staffView ? ` · về khiếu nại #${info.relatedDisputeId}` : ''}
               </p>
+              {info.relatedExchangeId && !staffView && (
+                <Link to={`/exchanges/${info.relatedExchangeId}`} className="text-xs font-medium text-brand-700 hover:underline">
+                  Xem giao dịch #{info.relatedExchangeId} →
+                </Link>
+              )}
               {/* Staff jump from the conversation to the complaint it is about */}
               {info.relatedDisputeId && staffView && (
                 <Link to={`/admin/disputes?open=${info.relatedDisputeId}`} className="text-xs font-medium text-amber-700 hover:underline">
@@ -153,8 +159,9 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
           <Spinner className="py-0" />
         )}
       </header>
+      {staffView && info?.relatedExchangeId && <StaffDealContext exchangeId={info.relatedExchangeId} />}
 
-      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-slate-50/60 px-4 py-4">
+      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-mist/60 px-4 py-4">
         {history.isPending ? (
           <Spinner />
         ) : (
@@ -162,14 +169,14 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
             const mine = staffView ? message.fromStaff : !message.fromStaff
             return (
               <div key={message.id} className={cn('flex flex-col', mine ? 'items-end' : 'items-start')}>
-                <span className="mb-1 px-1 text-[11px] text-slate-400">
+                <span className="mb-1 px-1 text-xs text-slate-400">
                   {message.fromStaff && !staffView ? 'Đội hỗ trợ CampusFlow' : message.senderName} · {formatTime(message.createdAt)}
                 </span>
                 <div
                   className={cn(
                     'max-w-[80%] whitespace-pre-line break-words rounded-2xl text-sm shadow-sm',
                     message.attachmentUrl ? 'p-1.5' : 'px-3.5 py-2',
-                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-white text-slate-800 ring-1 ring-slate-100',
+                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-surface text-slate-800 ring-1 ring-slate-100',
                   )}
                 >
                   {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} onLoad={scrollToBottom} />}
@@ -182,19 +189,19 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
       </div>
 
       {closed ? (
-        <p className="border-t border-slate-100 p-4 text-center text-sm text-slate-500">Yêu cầu đã đóng. Mở yêu cầu mới nếu bạn cần hỗ trợ thêm.</p>
+        <p className="border-t border-line p-4 text-center text-sm text-slate-500">Yêu cầu đã đóng. Mở yêu cầu mới nếu bạn cần hỗ trợ thêm.</p>
       ) : (
         <>
           {file && <PendingAttachment file={file} onRemove={() => setFile(null)} />}
           {staffView && suggestDraft && (
-            <div className="flex items-center gap-2 border-t border-slate-100 px-3 pt-2 text-xs text-slate-500">
+            <div className="flex items-center gap-2 border-t border-line px-3 pt-2 text-xs text-slate-500">
               <Button size="sm" variant="ghost" loading={drafting.isPending} onClick={() => drafting.mutate()}>
                 <Sparkles size={14} /> Gợi ý trả lời bằng AI
               </Button>
               <span>AI chỉ soạn nháp, bạn sửa rồi mới gửi.</span>
             </div>
           )}
-          <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-100 p-3">
+          <form onSubmit={submit} className="flex items-end gap-2 border-t border-line p-3">
             <AttachButton onPick={setFile} disabled={send.isPending} />
             <textarea
               value={draft}
@@ -206,12 +213,12 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
               maxLength={2000}
               placeholder={file ? 'Thêm chú thích (không bắt buộc)...' : staffView ? 'Trả lời sinh viên...' : 'Nhập nội dung, có thể gửi kèm ảnh/video...'}
               aria-label="Tin nhắn"
-              className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-white focus:ring-4 focus:ring-brand-500/10"
+              className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-line bg-mist px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
             />
             <button
               type="submit"
               disabled={(!draft.trim() && !file) || send.isPending}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white shadow-md shadow-brand-500/30 transition hover:brightness-110 disabled:opacity-40"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-700 disabled:opacity-40"
               aria-label="Gửi"
             >
               {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}

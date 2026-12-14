@@ -20,7 +20,7 @@ export function Pagination({ page, totalPages, onChange }: PaginationProps) {
   const button = 'flex h-10 min-w-10 items-center justify-center rounded-xl px-3 text-sm font-medium transition disabled:opacity-40'
   return (
     <nav className="mt-8 flex items-center justify-center gap-1.5" aria-label="Phân trang">
-      <button disabled={page === 0} onClick={() => onChange(page - 1)} className={cn(button, 'bg-white ring-1 ring-slate-200 hover:bg-slate-50')} aria-label="Trang trước">
+      <button disabled={page === 0} onClick={() => onChange(page - 1)} className={cn(button, 'bg-surface ring-1 ring-line hover:bg-mist')} aria-label="Trang trước">
         <ChevronLeft size={18} />
       </button>
       {pageList(page, totalPages).map((value, index) =>
@@ -33,13 +33,13 @@ export function Pagination({ page, totalPages, onChange }: PaginationProps) {
             key={value}
             onClick={() => onChange(value)}
             aria-current={value === page ? 'page' : undefined}
-            className={cn(button, value === page ? 'bg-brand-gradient text-white shadow-md shadow-brand-500/25' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50')}
+            className={cn(button, value === page ? 'bg-brand-gradient text-white' : 'bg-surface text-slate-600 ring-1 ring-line hover:bg-mist')}
           >
             {value + 1}
           </button>
         ),
       )}
-      <button disabled={page + 1 >= totalPages} onClick={() => onChange(page + 1)} className={cn(button, 'bg-white ring-1 ring-slate-200 hover:bg-slate-50')} aria-label="Trang sau">
+      <button disabled={page + 1 >= totalPages} onClick={() => onChange(page + 1)} className={cn(button, 'bg-surface ring-1 ring-line hover:bg-mist')} aria-label="Trang sau">
         <ChevronRight size={18} />
       </button>
     </nav>

@@ -35,7 +35,7 @@ export function MyItemsPage() {
         title="Tin đăng của tôi"
         subtitle="Quản lý, chỉnh sửa và theo dõi trạng thái các món bạn đã đăng."
         actions={
-          <Link to="/items/new" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-gradient px-4 text-sm font-semibold text-white shadow-md shadow-brand-500/25">
+          <Link to="/items/new" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-gradient px-4 text-sm font-semibold text-white">
             <Plus size={18} /> Đăng tin mới
           </Link>
         }

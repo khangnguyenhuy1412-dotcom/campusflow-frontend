@@ -137,7 +137,7 @@ function CreateForm() {
               onChange={(event) => setPlaceNote(event.target.value)}
               maxLength={150}
               placeholder="VD: phòng C302, bàn số 12"
-              className="h-11 w-full rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
+              className="h-11 w-full rounded-xl border border-line px-4 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
             />
           </label>
         </div>
@@ -150,7 +150,7 @@ function CreateForm() {
                 role="radio"
                 aria-checked={minutes === option.minutes}
                 onClick={() => setMinutes(option.minutes)}
-                className={cn('rounded-full px-3 py-1.5 text-sm font-medium transition', minutes === option.minutes ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}
+                className={cn('rounded-full px-3 py-1.5 text-sm font-medium transition', minutes === option.minutes ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}
               >
                 {option.label}
               </button>
@@ -225,7 +225,7 @@ function BoardRequest({ request, now }: { request: UrgentRequest; now: number })
             maxLength={300}
             placeholder="VD: Mình có, đang ở tầng 2 thư viện"
             aria-label="Lời nhắn giúp đỡ"
-            className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-brand-400"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-line px-3 text-sm outline-none focus:border-brand-400"
           />
           <Button size="sm" type="submit" loading={respond.isPending} disabled={message.trim().length < 2}>
             <HandHelping size={15} /> Mình giúp được
@@ -291,7 +291,7 @@ function MyRequest({ request, now }: { request: UrgentRequest; now: number }) {
       ) : (
         <ul className="space-y-2">
           {request.responses.map((response) => (
-            <li key={response.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-2.5">
+            <li key={response.id} className="flex items-center gap-3 rounded-xl border border-line p-2.5">
               <Avatar name={response.user.fullName} url={response.user.avatarUrl} size={34} />
               <div className="min-w-0 flex-1 text-sm">
                 <p className="font-medium">{response.user.fullName}</p>
