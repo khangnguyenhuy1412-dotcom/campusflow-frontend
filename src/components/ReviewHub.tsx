@@ -2,8 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Eye, Handshake, MessageSquare, Pencil, ShieldAlert } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { exchangesApi } from '../api/endpoints'
+import { aiApi, exchangesApi } from '../api/endpoints'
 import type { ExchangeRequest, LowRatingReason, Review, ReviewMediationReason } from '../api/types'
+import { useAuth } from '../auth/useAuth'
+import { useAiEnabled } from '../lib/aiStatus'
 import { errorMessage } from '../lib/errors'
 import { formatDateTime, timeAgo } from '../lib/format'
 import {
@@ -16,6 +18,7 @@ import {
   reviewEditRules,
   reviewInputProblem,
 } from '../lib/reviews'
+import { AiInsightCard } from './AiInsightCard'
 import { Badge, Button, ErrorBox, Select, Spinner, Stars, TextArea } from './ui'
 
 /** Small labels on a review: how the deal was verified, edited, settled, being looked at. */
@@ -100,6 +103,8 @@ function ReviewEditor({
   const [reason, setReason] = useState<LowRatingReason | null>(existing?.lowRatingReason ?? null)
   const [touched, setTouched] = useState(false)
   const problem = reviewInputProblem(rating, comment, reason)
+  const { user } = useAuth()
+  const coachOn = useAiEnabled() && Boolean(user?.verified)
   const submit = useMutation({
     mutationFn: () => {
       const input = { rating, comment: comment.trim() || null, lowRatingReason: rating <= 2 ? reason : null }
@@ -154,6 +159,15 @@ function ReviewEditor({
         </p>
       )}
       {touched && problem && <ErrorBox message={problem} />}
+      {coachOn && comment.trim().length >= 5 && (
+        <AiInsightCard
+          key={`${rating}-${comment}`}
+          title="AI góp ý trước khi gửi"
+          description="AI xem đánh giá của bạn đã rõ ràng, công bằng và không xúc phạm chưa, rồi gợi ý cách viết lại."
+          buttonLabel="Nhờ AI góp ý"
+          load={() => aiApi.reviewCoach({ rating, comment: comment.trim(), lowRatingReason: rating <= 2 ? reason : null })}
+        />
+      )}
       <div className="flex justify-end gap-2">
         {onClose && (
           <Button variant="ghost" onClick={onClose}>

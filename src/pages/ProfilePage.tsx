@@ -3,11 +3,12 @@ import { CalendarDays, GraduationCap, Package, Settings, ShieldCheck, Star, User
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { exchangesApi, usersApi } from '../api/endpoints'
+import { aiApi, exchangesApi, usersApi } from '../api/endpoints'
 import { StaffReviewTool, StaffUserTools } from '../components/StaffTools'
 import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
+import { StudentAiInsightCard } from '../components/AiInsightCard'
 import { BadgeList } from '../components/BadgeList'
 import { BlockButton } from '../components/BlockButton'
 import { FollowButton } from '../components/FollowButton'
@@ -96,6 +97,14 @@ export function ProfilePage() {
       {profile.data && !isMe && <StaffUserTools userId={profile.data.id} name={profile.data.fullName} />}
 
       {profile.data && <BadgeList userId={profile.data.id} isMe={isMe} />}
+
+      {profile.data && !isMe && profile.data.reviewCount > 0 && (
+        <StudentAiInsightCard
+          title="AI tóm tắt uy tín"
+          description="AI đọc các đánh giá để tóm tắt điều người khác khen, chê và độ tin cậy của các đánh giá."
+          load={() => aiApi.profileSummary(profile.data.id)}
+        />
+      )}
 
       <Tabs<Tab>
         value={tab}

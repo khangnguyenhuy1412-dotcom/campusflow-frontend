@@ -49,7 +49,7 @@ describe('HelpBubble', () => {
 
     expect(await screen.findByRole('link', { name: '#57' })).toHaveAttribute('href', '/items/57')
     expect(screen.getByText('Máy tính Casio fx-580VN')).toBeInTheDocument()
-    expect(mocks.chat).toHaveBeenCalledWith([{ role: 'user', content: 'Tìm giáo trình Giải tích 1 giá rẻ' }], undefined)
+    expect(mocks.chat).toHaveBeenCalledWith([{ role: 'user', content: 'Tìm giáo trình Giải tích 1 giá rẻ' }], {})
   })
 
   it('sends the listing being viewed as context', async () => {
@@ -60,7 +60,7 @@ describe('HelpBubble', () => {
     fireEvent.click(await screen.findByText('Người bán món này có uy tín không?'))
 
     await screen.findByText('Người bán có 4.8 sao')
-    expect(mocks.chat).toHaveBeenCalledWith(expect.any(Array), 12)
+    expect(mocks.chat).toHaveBeenCalledWith(expect.any(Array), { itemId: 12 })
   })
 
   it('offers the moderation team when the assistant cannot help', async () => {

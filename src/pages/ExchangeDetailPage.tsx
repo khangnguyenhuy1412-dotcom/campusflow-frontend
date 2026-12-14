@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock, Handshake, Mail, MessageCircle, PackageCheck, Phone, Repeat2, ShieldCheck, Truck, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock, Handshake, Mail, MessageCircle, PackageCheck, Phone, Repeat2, ShieldCheck, Sparkles, Truck, X } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
@@ -16,9 +16,11 @@ import { ReviewHub } from '../components/ReviewHub'
 import { ShippingPanel } from '../components/ShippingPanel'
 import { CounterpartTrust } from '../components/TrustCard'
 import { Avatar, Button, Card, ErrorBox, Spinner } from '../components/ui'
+import { useAiEnabled } from '../lib/aiStatus'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { formatDateTime, formatPrice, priceLabel, timeAgo } from '../lib/format'
+import { askAssistant } from '../lib/studentAssistant'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ExchangeDetailPage() {
@@ -288,6 +290,8 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
 
       {(request.status === 'ACCEPTED' || request.status === 'COMPLETED' || request.status === 'CANCELLED') && <DealProblemButton request={request} />}
 
+      <AskAiAboutDeal requestId={request.id} />
+
       {closed && (
         <Card>
           <p className="text-sm text-slate-600">
@@ -441,3 +445,19 @@ function ReceiverHandover({ request, onDone }: { request: ExchangeRequest; onDon
     </Card>
   )
 }
+
+/** Opens "Trợ lý CampusFlow" with this deal as context: where it stands and what to do next. */
+function AskAiAboutDeal({ requestId }: { requestId: number }) {
+  const { user } = useAuth()
+  const aiOn = useAiEnabled()
+  if (!aiOn || !user?.verified) return null
+  return (
+    <button
+      onClick={() => askAssistant(`Giao dịch #${requestId} của mình đang ở bước nào và mình cần làm gì tiếp theo?`)}
+      className="flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-800"
+    >
+      <Sparkles size={15} /> Hỏi AI về giao dịch này
+    </button>
+  )
+}
+

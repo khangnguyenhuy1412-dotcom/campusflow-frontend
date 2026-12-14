@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, History, MessageSquare, Scale } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { moderationApi } from '../api/endpoints'
+import { aiApi, moderationApi } from '../api/endpoints'
+import { useAiEnabled } from '../lib/aiStatus'
 import { errorMessage } from '../lib/errors'
 import { formatDateTime } from '../lib/format'
 import { DEAL_KIND_HINTS, DEAL_KIND_LABELS } from '../lib/reviews'
+import { AiInsightCard } from './AiInsightCard'
 import { ReviewBadges } from './ReviewHub'
 import { Badge, Button, ErrorBox, Skeleton } from './ui'
 
@@ -17,6 +19,7 @@ import { Badge, Button, ErrorBox, Skeleton } from './ui'
 export function StaffReviewPanel({ reviewId }: { reviewId: number }) {
   const queryClient = useQueryClient()
   const [showThread, setShowThread] = useState(false)
+  const aiOn = useAiEnabled()
   const detail = useQuery({ queryKey: ['staff-review', reviewId], queryFn: () => moderationApi.review(reviewId) })
   const thread = useQuery({
     queryKey: ['staff-review-thread', reviewId],
@@ -117,6 +120,15 @@ export function StaffReviewPanel({ reviewId }: { reviewId: number }) {
           </ul>
         )}
       </div>
+
+      {aiOn && (
+        <AiInsightCard
+          title="AI phân tích đánh giá"
+          description="AI đọc đánh giá, lịch sử sửa, giao dịch và tin nhắn riêng giữa hai bên (việc đọc được ghi nhật ký) để tìm dấu hiệu tống tiền, trả đũa và gợi ý lựa chọn."
+          buttonLabel="Phân tích bằng AI"
+          load={() => aiApi.reviewAnalysis(reviewId)}
+        />
+      )}
 
       <div className="flex flex-wrap gap-2 border-t border-line pt-3">
         <Button size="sm" variant="secondary" loading={weight.isPending} onClick={() => weight.mutate(!data.weightReduced)}>

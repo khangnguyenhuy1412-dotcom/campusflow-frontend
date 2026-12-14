@@ -736,6 +736,24 @@ export interface PayoutQueueEntry {
   blockedReason: string | null
   paidAt: string | null
   gatewayReference: string | null
+  /** Rule-based warning signs to check before transferring (never block by themselves). */
+  riskFlags: PayoutRiskFlag[]
+}
+
+export type PayoutRiskFlag =
+  | 'NEW_ACCOUNT'
+  | 'BANK_ACCOUNT_CHANGED_RECENTLY'
+  | 'NOT_CONFIRMED_BY_BUYER'
+  | 'QUICK_COMPLETION'
+  | 'OPEN_REPORTS'
+  | 'LARGE_AMOUNT'
+
+/** An AI note shown with the facts it was written from; text is null when AI is off on the server. */
+export interface AiInsight {
+  text: string | null
+  facts: Record<string, unknown>
+  aiAvailable: boolean
+  generatedAt: string | null
 }
 
 export interface StaffDealPayment {

@@ -1,6 +1,7 @@
 import { api } from './client'
 import type {
   AdminStats,
+  AiInsight,
   AiSuggestion,
   AdminUser,
   AppNotification,
@@ -164,6 +165,14 @@ export const aiApi = {
     if (photo) form.append('photo', photo)
     return api<AiSuggestion>('/api/ai/listing-suggestion', { method: 'POST', formData: form })
   },
+  /** On-page notes; each comes with its facts and is cached on the server until the facts change. */
+  itemSafety: (itemId: number) => api<AiInsight>(`/api/ai/items/${itemId}/safety`, { method: 'POST' }),
+  profileSummary: (userId: number) => api<AiInsight>(`/api/ai/users/${userId}/summary`, { method: 'POST' }),
+  reviewCoach: (input: ReviewInput) => api<AiInsight>('/api/ai/review-coach', { method: 'POST', body: input }),
+  reportTriage: (reportId: number) => api<AiInsight>(`/api/moderation/ai/reports/${reportId}/triage`, { method: 'POST' }),
+  /** Reads the private thread of the review (audited). */
+  reviewAnalysis: (reviewId: number) => api<AiInsight>(`/api/moderation/ai/reviews/${reviewId}/analysis`, { method: 'POST' }),
+  staffUserSummary: (userId: number) => api<AiInsight>(`/api/moderation/ai/users/${userId}/summary`, { method: 'POST' }),
 }
 
 /** Timestamped, hashed evidence of a deal or a report, and complaints after a deal. */
@@ -400,8 +409,11 @@ export const chatApi = {
 /** "Trợ lý CampusFlow" (Claude Haiku); off when the server has no API key. */
 export const assistantApi = {
   status: () => api<{ enabled: boolean }>('/api/assistant/status'),
-  chat: (messages: AssistantTurn[], contextItemId?: number) =>
-    api<AssistantReply>('/api/assistant/chat', { method: 'POST', body: { messages, contextItemId: contextItemId ?? null } }),
+  chat: (messages: AssistantTurn[], context: { itemId?: number; exchangeId?: number } = {}) =>
+    api<AssistantReply>('/api/assistant/chat', {
+      method: 'POST',
+      body: { messages, contextItemId: context.itemId ?? null, contextExchangeId: context.exchangeId ?? null },
+    }),
   /** Staff: neutral summary of a complaint (reads the deal chat, which is audited). */
   disputeSummary: (disputeId: number) => api<{ text: string }>(`/api/moderation/disputes/${disputeId}/ai-summary`, { method: 'POST' }),
   /** Staff: draft of the next support reply, to edit before sending. */
