@@ -11,6 +11,7 @@ function trustVerdict(trust: TrustSummary, now: number): { label: string; tone: 
     return { label: 'Đang bị tạm khóa giao dịch', tone: 'bad' }
   }
   if (trust.recentStrikes > 0) return { label: `${trust.recentStrikes} lần bùng hàng trong 30 ngày`, tone: 'warn' }
+  if (trust.recentReturns >= 3) return { label: `${trust.recentReturns} lần trả hàng trong 30 ngày`, tone: 'warn' }
   if (trust.newAccount) return { label: 'Tài khoản mới', tone: 'new' }
   return { label: 'Giao dịch đáng tin cậy', tone: 'good' }
 }
@@ -35,7 +36,8 @@ export function TrustFacts({ trust, className }: { trust: TrustSummary; classNam
         <Icon size={16} /> {verdict.label}
       </p>
       <p className="text-xs opacity-90">
-        {trust.completedDeals} giao dịch hoàn tất · {trust.cancelledAfterAccept} lần hủy sau khi chốt
+        {trust.completedDeals} giao dịch hoàn tất · {trust.cancelledAfterAccept} lần hủy sau khi chốt · {trust.returns} lần trả hàng
+        {trust.recentReturns > 0 && <> ({trust.recentReturns} trong 30 ngày)</>}
         {trust.warnings > 0 && <> · {trust.warnings} cảnh cáo</>} · tham gia {new Date(trust.memberSince).toLocaleDateString('vi-VN')}
       </p>
       {blocked && trust.tradingBlockedUntil && (
@@ -57,7 +59,7 @@ export function CounterpartTrust({ exchangeId, name, load }: { exchangeId: numbe
   )
 }
 
-/** Shown on every page while the user's trading is blocked for spoiling deals. */
+/** Shown on every page while a moderator has blocked the user's trading. */
 export function TradingBlockedBanner({ load }: { load: () => Promise<TrustSummary> }) {
   const trust = useQuery({ queryKey: ['my-trust'], queryFn: load, staleTime: 5 * 60_000 })
   const [now] = useState(() => Date.now())
@@ -65,7 +67,7 @@ export function TradingBlockedBanner({ load }: { load: () => Promise<TrustSummar
   if (!until || new Date(until).getTime() <= now) return null
   return (
     <div className="border-t border-rose-100 bg-rose-50/90 px-4 py-2 text-center text-sm text-rose-800">
-      Tài khoản tạm khóa giao dịch đến {formatDateTime(until)} vì nhiều lần bùng hàng. Bạn vẫn xem tin và nhắn tin được; nếu có nhầm lẫn, hãy
+      Ban quản trị tạm khóa giao dịch của bạn đến {formatDateTime(until)}. Bạn vẫn xem tin và nhắn tin được; nếu có nhầm lẫn, hãy
       liên hệ Hỗ trợ.
     </div>
   )

@@ -5,11 +5,11 @@ import { toast } from 'sonner'
 import { exchangesApi } from '../api/endpoints'
 import type { ExchangeRequest } from '../api/types'
 import { errorMessage } from '../lib/errors'
+import { CARRIERS } from '../lib/returns'
 import { formatDateTime, formatPrice } from '../lib/format'
 import { Button, Card, Field, Select } from './ui'
 
 /** Carriers students use most; "Khác" lets the seller type any other. */
-const CARRIERS = ['GHN', 'GHTK', 'Viettel Post', 'J&T Express', 'SPX Express', 'VNPost', 'Ahamove', 'Grab Express']
 
 /** After paying, a shipping seller has this long to ship before the deal is cancelled and the buyer refunded. */
 const SHIP_WINDOW_MS = 3 * 24 * 60 * 60 * 1000
@@ -34,6 +34,9 @@ export function ShippingPanel({
   onUpdate: (updated: ExchangeRequest) => void
 }) {
   const open = request.status === 'ACCEPTED'
+  // A gift has nothing to pay: the giver ships as soon as the request is accepted
+  const isGift = request.item.itemType !== 'SALE'
+  const shipFrom = isGift ? request.acceptedAt : request.paidAt
   return (
     <Card className="space-y-4">
       <h2 className="flex items-center gap-2 font-semibold">
@@ -63,7 +66,7 @@ export function ShippingPanel({
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>
           <dt className="text-slate-500">Thanh toán qua CampusFlow</dt>
-          <dd className="font-semibold text-brand-700">{request.amountDue === null ? '—' : formatPrice(request.amountDue)}</dd>
+          <dd className="font-semibold text-brand-700">{isGift ? 'Không (đồ cho tặng)' : request.amountDue === null ? '—' : formatPrice(request.amountDue)}</dd>
         </div>
         <div>
           <dt className="text-slate-500">Phí ship</dt>
@@ -74,8 +77,8 @@ export function ShippingPanel({
       {request.shippedAt ? (
         <ShippedInfo request={request} isOwner={isOwner} />
       ) : !open ? null : isOwner ? (
-        request.paidAt ? (
-          <ShipForm request={request} onUpdate={onUpdate} />
+        shipFrom ? (
+          <ShipForm request={request} shipFrom={shipFrom} isGift={isGift} onUpdate={onUpdate} />
         ) : (
           <p className="text-sm text-slate-600">
             Chờ người mua thanh toán rồi mới gửi hàng. Khi gửi, chọn hình thức người nhận trả phí ship (thu phí khi giao).
@@ -83,9 +86,9 @@ export function ShippingPanel({
         )
       ) : (
         <p className="text-sm text-slate-600">
-          {request.paidAt
-              ? `Người bán cần gửi hàng trước ${formatDateTime(plus(request.paidAt, SHIP_WINDOW_MS))}; quá hạn, giao dịch tự hủy và bạn được hoàn tiền.`
-              : 'Thanh toán ở trên để người bán gửi hàng.'}
+          {shipFrom
+            ? `Người gửi cần gửi hàng trước ${formatDateTime(plus(shipFrom, SHIP_WINDOW_MS))}; quá hạn, giao dịch tự hủy${isGift ? '' : ' và bạn được hoàn tiền'}.`
+            : 'Thanh toán ở trên để người bán gửi hàng.'}
         </p>
       )}
     </Card>
@@ -116,14 +119,24 @@ function ShippedInfo({ request, isOwner }: { request: ExchangeRequest; isOwner: 
         <p className="text-slate-500">
           {isOwner
             ? `Người mua có đến ${formatDateTime(deadline)} để xác nhận; không phản hồi thì giao dịch tự hoàn tất.`
-            : `Nhận hàng, kiểm tra rồi bấm "Đã nhận được đồ". Không phản hồi đến ${formatDateTime(deadline)} thì giao dịch tự hoàn tất.`}
+            : `Nhận hàng, kiểm tra rồi bấm "Nhận hàng". Không phản hồi đến ${formatDateTime(deadline)} thì giao dịch tự hoàn tất.`}
         </p>
       )}
     </div>
   )
 }
 
-function ShipForm({ request, onUpdate }: { request: ExchangeRequest; onUpdate: (updated: ExchangeRequest) => void }) {
+function ShipForm({
+  request,
+  shipFrom,
+  isGift,
+  onUpdate,
+}: {
+  request: ExchangeRequest
+  shipFrom: string
+  isGift: boolean
+  onUpdate: (updated: ExchangeRequest) => void
+}) {
   const [carrier, setCarrier] = useState(CARRIERS[0])
   const [otherCarrier, setOtherCarrier] = useState('')
   const [tracking, setTracking] = useState('')
@@ -141,7 +154,8 @@ function ShipForm({ request, onUpdate }: { request: ExchangeRequest; onUpdate: (
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-600">
-        Người mua đã thanh toán. Gửi hàng trước {formatDateTime(plus(request.paidAt ?? '', SHIP_WINDOW_MS))} rồi nhập mã vận đơn.
+        {isGift ? 'Đồ cho tặng, không cần chờ thanh toán.' : 'Người mua đã thanh toán.'} Gửi hàng trước {formatDateTime(plus(shipFrom, SHIP_WINDOW_MS))} rồi
+        nhập mã vận đơn (chọn người nhận trả phí ship).
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
         <Select value={carrier} onChange={(event) => setCarrier(event.target.value)} aria-label="Đơn vị vận chuyển">

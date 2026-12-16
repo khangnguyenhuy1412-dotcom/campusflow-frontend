@@ -11,6 +11,7 @@ import { catalogApi, itemsApi } from '../api/endpoints'
 import type { ItemCondition, ItemDetail, ItemImage, ItemInput, ItemType } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ImagePicker, type PendingImage } from '../components/ImagePicker'
+import { PayoutAccountPrompt } from '../components/PayoutAccountForm'
 import { Button, Card, EmptyState, ErrorBox, Field, Select, Spinner, TextArea } from '../components/ui'
 import { AiSuggestButton } from '../components/AiSuggestButton'
 import { PriceSuggestion } from '../components/PriceSuggestion'
@@ -57,7 +58,7 @@ function toInput(values: FormValues): ItemInput {
     condition: values.condition,
     exchangePreference: values.itemType === 'EXCHANGE' && values.exchangePreference ? values.exchangePreference : null,
     location: values.location || null,
-    shippingAvailable: values.itemType === 'SALE' && values.shippingAvailable,
+    shippingAvailable: values.itemType !== 'EXCHANGE' && values.shippingAvailable,
     prepaidOnly: values.itemType === 'SALE' && values.prepaidOnly,
   }
 }
@@ -331,6 +332,21 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
             {...register('location')}
           />
 
+          {itemType === 'GIVEAWAY' && (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-slate-700">Giao dịch</p>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 text-sm hover:bg-mist">
+                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand-600" {...register('shippingAvailable')} />
+                <span>
+                  <span className="font-medium">Có thể gửi ship</span>
+                  <span className="block text-slate-500">Người nhận ở xa nhận qua ship và tự trả phí ship cho shipper khi nhận hàng.</span>
+                </span>
+              </label>
+            </div>
+          )}
+
+          {itemType === 'EXCHANGE' && <p className="text-xs text-slate-500">Trao đổi luôn gặp trực tiếp để hai bên xem đồ của nhau.</p>}
+
           {itemType === 'SALE' && (
             <div className="space-y-2">
               <p className="text-sm font-medium text-slate-700">Giao dịch</p>
@@ -353,6 +369,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                   </span>
                 </span>
               </label>
+              <PayoutAccountPrompt purpose="sell" />
             </div>
           )}
         </Card>

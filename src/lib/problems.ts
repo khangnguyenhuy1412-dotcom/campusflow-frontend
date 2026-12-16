@@ -10,5 +10,6 @@ export const DEAL_PROBLEM_LABELS: Record<DealProblemReason, string> = {
   DAMAGED_IN_TRANSIT: 'Hàng hư hỏng khi vận chuyển',
   WRONG_ITEM: 'Gửi sai món',
   BAD_FAITH: 'Bên kia cố tình phá giao dịch',
+  RETURN_MISMATCH: 'Hàng trả về không đúng',
   OTHER: 'Vấn đề khác',
 }

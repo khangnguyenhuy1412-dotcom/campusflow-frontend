@@ -59,11 +59,16 @@ export function RealtimeBridge() {
         if (staff) {
           // New complaints and reports for the moderation team
           client.subscribe('/user/queue/staff', (frame) => {
-            const alert = JSON.parse(frame.body) as { kind: 'DISPUTE' | 'REPORT'; id: number; title: string }
+            const alert = JSON.parse(frame.body) as { kind: 'DISPUTE' | 'REPORT' | 'RETURN'; id: number; title: string }
             const dispute = alert.kind === 'DISPUTE'
-            toast(dispute ? '⚠️ Khiếu nại giao dịch mới' : '🚩 Báo cáo vi phạm mới', {
-              description: dispute ? alert.title : undefined,
-              action: { label: 'Xem', onClick: () => window.location.assign(dispute ? `/admin/disputes?open=${alert.id}` : '/admin/reports') },
+            const itemReturn = alert.kind === 'RETURN'
+            toast(itemReturn ? '↩️ Người bán báo hàng trả về không đúng' : dispute ? '⚠️ Khiếu nại giao dịch mới' : '🚩 Báo cáo vi phạm mới', {
+              description: dispute || itemReturn ? alert.title : undefined,
+              action: {
+                label: 'Xem',
+                onClick: () =>
+                  window.location.assign(itemReturn ? `/admin/returns?open=${alert.id}` : dispute ? `/admin/disputes?open=${alert.id}` : '/admin/reports'),
+              },
               duration: 10_000,
             })
             queryClient.invalidateQueries({ queryKey: ['moderation'] })

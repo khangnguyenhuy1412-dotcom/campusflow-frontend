@@ -9,6 +9,8 @@ import type { ExchangeRequest, Payment } from '../api/types'
 import { errorMessage } from '../lib/errors'
 import { formatPrice } from '../lib/format'
 import { isExternalCheckout, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_TONES } from '../lib/payments'
+import { usePayoutAccount } from '../hooks/usePayoutAccount'
+import { PayoutAccountPrompt } from './PayoutAccountForm'
 import { Badge, Button, Card } from './ui'
 
 /** How often the deal page asks whether the buyer's transfer arrived while the QR is shown. */
@@ -109,7 +111,7 @@ export function PaymentPanel({ request, isBuyer }: { request: ExchangeRequest; i
               : 'Giao dịch hoàn tất. CampusFlow đang chuyển tiền cho bạn.'}
         </p>
       )}
-      {latest?.status === 'RELEASE_PENDING' && !isBuyer && <PayoutAccountHint purpose="nhận tiền bán hàng" />}
+      {latest?.status === 'RELEASE_PENDING' && !isBuyer && <PayoutAccountHint purpose="sell" />}
       {latest?.status === 'REFUND_PENDING' && (
         <p className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
           <Clock size={16} className="mt-0.5 shrink-0" />
@@ -125,7 +127,7 @@ export function PaymentPanel({ request, isBuyer }: { request: ExchangeRequest; i
           </span>
         </p>
       )}
-      {latest?.status === 'REFUND_PENDING' && isBuyer && <PayoutAccountHint purpose="nhận tiền hoàn" />}
+      {latest?.status === 'REFUND_PENDING' && isBuyer && <PayoutAccountHint purpose="buy" />}
       {latest?.status === 'SETTLED' && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-emerald-700">
           <ShieldCheck size={16} /> {isBuyer ? 'Tiền đã được chuyển cho người bán.' : 'Tiền đã được chuyển cho bạn.'}
@@ -144,6 +146,7 @@ export function PaymentPanel({ request, isBuyer }: { request: ExchangeRequest; i
         </p>
       )}
 
+      {canPay && !showQr && <PayoutAccountPrompt purpose="buy" />}
       {canPay && !showQr && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
           <p className="flex flex-1 basis-60 items-start gap-1.5 text-xs text-slate-500">
@@ -274,27 +277,16 @@ function QrCheckout({
 }
 
 /** Refunds and payouts are transferred by hand to the user's bank account; nudge them to add one. */
-function PayoutAccountHint({ purpose }: { purpose: string }) {
-  const account = useQuery({ queryKey: ['payout-account'], queryFn: async () => (await paymentsApi.payoutAccount()) ?? null })
+function PayoutAccountHint({ purpose }: { purpose: 'sell' | 'buy' }) {
+  const account = usePayoutAccount()
   if (account.isPending) return null
-  if (account.data) {
-    return (
-      <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        <Landmark size={14} /> Tiền sẽ chuyển vào {account.data.bankName} {account.data.accountNumber} ({account.data.accountHolder}).
-        <Link to="/settings#payout" className="font-medium text-brand-700 hover:underline">
-          Đổi
-        </Link>
-      </p>
-    )
-  }
+  if (!account.data) return <PayoutAccountPrompt purpose={purpose} />
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 p-3 text-sm">
-      <span className="flex items-center gap-2 text-amber-800">
-        <Landmark size={16} /> Thêm tài khoản ngân hàng để {purpose}.
-      </span>
-      <Link to="/settings#payout" className="font-semibold text-brand-700 hover:underline">
-        Thêm tài khoản →
+    <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+      <Landmark size={14} /> Tiền sẽ chuyển vào {account.data.bankName} {account.data.accountNumber} ({account.data.accountHolder}).
+      <Link to="/settings#payout" className="font-medium text-brand-700 hover:underline">
+        Đổi
       </Link>
-    </div>
+    </p>
   )
 }

@@ -10,8 +10,9 @@ import { DEAL_PROBLEM_LABELS } from '../lib/problems'
 import { Button, ErrorBox, Modal, Select, TextArea } from './ui'
 
 
-const MEETUP_REASONS: DealProblemReason[] = ['NO_SHOW', 'NOT_AS_DESCRIBED', 'WANT_REFUND', 'WRONG_AMOUNT', 'BAD_FAITH', 'OTHER']
-const SHIPPING_REASONS: DealProblemReason[] = ['NOT_RECEIVED', 'DAMAGED_IN_TRANSIT', 'WRONG_ITEM', 'NOT_AS_DESCRIBED', 'WANT_REFUND', 'WRONG_AMOUNT', 'BAD_FAITH', 'OTHER']
+// Problems with the item itself are handled by "Trả hàng" on receipt; these are about the other side or the money
+const MEETUP_REASONS: DealProblemReason[] = ['NO_SHOW', 'WRONG_AMOUNT', 'BAD_FAITH', 'OTHER']
+const SHIPPING_REASONS: DealProblemReason[] = ['NOT_RECEIVED', 'WRONG_AMOUNT', 'BAD_FAITH', 'OTHER']
 const MAX_PHOTOS = 3
 
 /**
@@ -71,6 +72,7 @@ export function DealProblemButton({ request }: { request: ExchangeRequest }) {
 
       <Modal open={open} onClose={() => setOpen(false)} title="Báo vấn đề cho ban quản trị">
         <div className="space-y-4">
+          <p className="rounded-xl bg-mist p-3 text-sm text-slate-600">Đồ không ưng, hư hay sai mô tả? Không cần báo: khi nhận đồ, chọn "Trả hàng" để gửi lại và được hoàn tiền.</p>
           <Select label="Vấn đề" value={reason} onChange={(event) => setReason(event.target.value as DealProblemReason)}>
             {reasons.map((value) => (
               <option key={value} value={value}>
