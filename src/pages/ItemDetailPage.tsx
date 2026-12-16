@@ -242,7 +242,7 @@ function ActionPanel({ item }: { item: ItemDetail }) {
             <MapPin size={16} className="text-slate-400" /> {item.location}
           </p>
         )}
-        {item.itemType === 'SALE' && item.shippingAvailable && (
+        {item.itemType !== 'EXCHANGE' && item.shippingAvailable && (
           <p className="flex items-center gap-2">
             <Truck size={16} className="text-slate-400" /> Có thể gửi ship · phí ship người nhận trả khi nhận hàng
           </p>

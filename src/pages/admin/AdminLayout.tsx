@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Ban, FileWarning, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users, Wallet } from 'lucide-react'
+import { ArrowLeft, Ban, FileWarning, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Undo2, Users, Wallet } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { adminApi, staffSupportApi } from '../../api/endpoints'
 import { useAuth } from '../../auth/useAuth'
@@ -28,6 +28,7 @@ export function AdminLayout() {
     ...(admin ? [{ to: '/admin', end: true, icon: LayoutDashboard, label: 'Tổng quan' }] : []),
     { to: '/admin/reports', end: false, icon: Flag, label: 'Báo cáo vi phạm', badge: inbox.data?.openReports },
     { to: '/admin/disputes', end: false, icon: FileWarning, label: 'Khiếu nại', badge: inbox.data?.openDisputes },
+    { to: '/admin/returns', end: false, icon: Undo2, label: 'Trả hàng', badge: inbox.data?.openReturnDisputes },
     { to: '/admin/support', end: false, icon: Headset, label: 'Hỗ trợ', badge: inbox.data?.ticketsAwaitingReply },
     ...(admin
       ? [

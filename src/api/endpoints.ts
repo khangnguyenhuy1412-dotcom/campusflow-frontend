@@ -1,5 +1,8 @@
 import { api } from './client'
 import type {
+  ReturnReason,
+  StaffNote,
+  StaffReturnEntry,
   AdminStats,
   AiInsight,
   AiSuggestion,
@@ -173,6 +176,8 @@ export const aiApi = {
   /** Reads the private thread of the review (audited). */
   reviewAnalysis: (reviewId: number) => api<AiInsight>(`/api/moderation/ai/reviews/${reviewId}/analysis`, { method: 'POST' }),
   staffUserSummary: (userId: number) => api<AiInsight>(`/api/moderation/ai/users/${userId}/summary`, { method: 'POST' }),
+  paymentDigest: () => api<AiInsight>('/api/admin/ai/payments/digest', { method: 'POST' }),
+  caseDigest: () => api<AiInsight>('/api/moderation/ai/cases/digest', { method: 'POST' }),
 }
 
 /** Timestamped, hashed evidence of a deal or a report, and complaints after a deal. */
@@ -350,6 +355,20 @@ export const exchangesApi = {
   confirmReceived: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/received`, { method: 'POST' }),
   /** Receiver: "I did not get it", after the giver marked it delivered. */
   reportNotReceived: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/not-received`, { method: 'POST' }),
+  /** Receiver: send the item back instead of accepting it (they pay the postage). */
+  requestReturn: (id: number, reason: ReturnReason, note: string) =>
+    api<ExchangeRequest>(`/api/exchange-requests/${id}/return`, { method: 'POST', body: { reason, note: note || null } }),
+  /** Receiver: the item went back (carrier and waybill for a parcel; nothing for a meetup). */
+  returnSent: (id: number, carrier?: string, trackingCode?: string) =>
+    api<ExchangeRequest>(`/api/exchange-requests/${id}/return/sent`, {
+      method: 'POST',
+      body: { carrier: carrier ?? null, trackingCode: trackingCode ?? null },
+    }),
+  /** Giver: got the item back as it left; the receiver is refunded. */
+  returnReceived: (id: number) => api<ExchangeRequest>(`/api/exchange-requests/${id}/return/received`, { method: 'POST' }),
+  /** The seller says the returned item came back wrong; staff decide (returns queue). */
+  returnDispute: (id: number, note: string) =>
+    api<ExchangeRequest>(`/api/exchange-requests/${id}/return/dispute`, { method: 'POST', body: { note } }),
   review: (id: number, input: ReviewInput) =>
     api<Review>(`/api/exchange-requests/${id}/reviews`, { method: 'POST', body: input }),
   reviews: (id: number) => api<Review[]>(`/api/exchange-requests/${id}/reviews`),
@@ -392,6 +411,8 @@ function attachmentForm(file: File, caption: string): FormData {
 
 export const chatApi = {
   start: (itemId: number) => api<Conversation>('/api/conversations', { method: 'POST', body: { itemId } }),
+  /** The conversation about a request, for either side (lets the seller write first). */
+  startForRequest: (requestId: number) => api<Conversation>(`/api/conversations/for-request/${requestId}`, { method: 'POST' }),
   list: (page = 0) => api<Page<Conversation>>('/api/conversations', { query: { page, size: 30 } }),
   unreadCount: () => api<{ unread: number }>('/api/conversations/unread-count'),
   get: (id: number) => api<Conversation>(`/api/conversations/${id}`),
@@ -479,11 +500,19 @@ export const staffSupportApi = {
     }),
   inbox: () => api<StaffInbox>('/api/moderation/inbox'),
   deal: (exchangeId: number) => api<StaffDeal>(`/api/moderation/exchanges/${exchangeId}`),
+  /** Both sides' photos and videos of a deal someone raised with staff. */
+  /** Open returns: disputed by the seller (waiting for staff) or still with the seller. */
+  returns: (disputed: boolean) => api<StaffReturnEntry[]>('/api/moderation/returns', { query: { disputed } }),
+  dealEvidence: (exchangeId: number) => api<Evidence[]>(`/api/moderation/exchanges/${exchangeId}/evidence`),
   decideCase: (exchangeId: number, decision: CaseDecision) =>
     api<CaseDecisionResult>(`/api/moderation/exchanges/${exchangeId}/decision`, { method: 'POST', body: decision }),
   userTrust: (userId: number) => api<TrustSummary>(`/api/moderation/users/${userId}/trust`),
   strikes: (userId: number) => api<Strike[]>(`/api/moderation/users/${userId}/strikes`),
   pardon: (strikeId: number) => api<Strike>(`/api/moderation/strikes/${strikeId}/pardon`, { method: 'POST' }),
+  /** Internal notes about a user; the user never sees them. */
+  notes: (userId: number) => api<StaffNote[]>(`/api/moderation/users/${userId}/notes`),
+  addNote: (userId: number, content: string) =>
+    api<StaffNote>(`/api/moderation/users/${userId}/notes`, { method: 'POST', body: { content } }),
 }
 
 export const moderationApi = {
@@ -521,6 +550,8 @@ export const adminApi = {
   auditLogs: (page = 0) => api<Page<AuditLog>>('/api/admin/audit-logs', { query: { page, size: 30 } }),
   payouts: (type: 'refund' | 'payout') => api<PayoutQueueEntry[]>('/api/admin/payouts', { query: { type } }),
   payoutCount: () => api<{ waiting: number }>('/api/admin/payouts/count'),
+  /** Payouts on hold while a problem about the deal is open; they cannot be paid from here. */
+  heldPayouts: () => api<PayoutQueueEntry[]>('/api/admin/payouts/held'),
   payoutDone: (paymentId: number, reference: string) =>
     api<PayoutQueueEntry>(`/api/admin/payouts/${paymentId}/done`, { method: 'POST', body: { reference } }),
 }

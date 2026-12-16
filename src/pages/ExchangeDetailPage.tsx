@@ -12,6 +12,7 @@ import { DisputePanel, EvidencePanel } from '../components/DisputePanels'
 import { MeetupPanel } from '../components/MeetupPanel'
 import { NegotiationPanel } from '../components/NegotiationPanel'
 import { PaymentPanel } from '../components/PaymentPanel'
+import { ReturnChoice, ReturnPanel } from '../components/ReturnPanel'
 import { ReviewHub } from '../components/ReviewHub'
 import { ShippingPanel } from '../components/ShippingPanel'
 import { CounterpartTrust } from '../components/TrustCard'
@@ -36,12 +37,19 @@ export function ExchangeDetailPage() {
 
 const MEETUP_STEPS = ['Gửi yêu cầu', 'Được chấp nhận', 'Gặp & bàn giao', 'Hoàn tất']
 const SHIPPING_STEPS = ['Gửi yêu cầu', 'Được chấp nhận', 'Đã thanh toán', 'Đang giao', 'Hoàn tất']
+const GIFT_SHIPPING_STEPS = ['Gửi yêu cầu', 'Được chấp nhận', 'Đang giao', 'Hoàn tất']
 
 function stepsOf(request: ExchangeRequest): string[] {
-  return request.deliveryMethod === 'SHIPPING' ? SHIPPING_STEPS : MEETUP_STEPS
+  if (request.deliveryMethod !== 'SHIPPING') return MEETUP_STEPS
+  return request.item.itemType === 'SALE' ? SHIPPING_STEPS : GIFT_SHIPPING_STEPS
 }
 
 function stepOf(request: ExchangeRequest): number {
+  if (request.deliveryMethod === 'SHIPPING' && request.item.itemType !== 'SALE') {
+    if (request.status === 'COMPLETED') return 4
+    if (request.status === 'ACCEPTED') return request.shippedAt ? 3 : 2
+    return 1
+  }
   if (request.deliveryMethod === 'SHIPPING') {
     if (request.status === 'COMPLETED') return 5
     if (request.status === 'ACCEPTED') return request.shippedAt ? 4 : request.paidAt ? 3 : 2
@@ -73,7 +81,8 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
     onError: (error) => toast.error(errorMessage(error)),
   })
   const startChat = useMutation({
-    mutationFn: () => chatApi.start(request.item.id),
+    // Either side opens the same conversation; the seller can write first to someone who sent a request
+    mutationFn: () => chatApi.startForRequest(request.id),
     onSuccess: (conversation) => navigate(`/chat/${conversation.id}`),
     onError: (error) => toast.error(errorMessage(error)),
   })
@@ -181,7 +190,10 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
           <p className="text-sm text-slate-600">
             {isOwner ? `Chấp nhận để chia sẻ thông tin liên hệ với ${counterpart.fullName}. Các yêu cầu khác cho món này sẽ tự bị từ chối.` : 'Đang chờ người đăng phản hồi.'}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="soft" loading={startChat.isPending} onClick={() => startChat.mutate()}>
+              <MessageCircle size={16} /> {isOwner ? 'Nhắn người mua' : 'Nhắn người đăng'}
+            </Button>
             {isOwner ? (
               <>
                 <Button variant="danger" loading={action.isPending} onClick={() => action.mutate(() => exchangesApi.reject(request.id))}>
@@ -232,20 +244,18 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
                 )}
               </div>
             )}
-            {!isOwner && (
-              <Button variant="soft" className="w-full" loading={startChat.isPending} onClick={() => startChat.mutate()}>
-                <MessageCircle size={16} /> Nhắn tin
-              </Button>
-            )}
-            {/* Once the parcel left, the buyer reports a problem instead of cancelling */}
-            {!(request.shippedAt && !isOwner) && (
+            <Button variant="soft" className="w-full" loading={startChat.isPending} onClick={() => startChat.mutate()}>
+              <MessageCircle size={16} /> {isOwner ? 'Nhắn người mua' : 'Nhắn tin'}
+            </Button>
+            {/* Once the parcel left, the buyer returns it or reports a problem instead of cancelling */}
+            {!(request.shippedAt && !isOwner) && !request.itemReturn && (
               <button
                 onClick={() =>
                   window.confirm(
                     (request.paidAt
                       ? 'Hủy giao dịch? Món đồ sẽ mở lại cho người khác và tiền đã trả được hoàn cho người mua.'
                       : 'Hủy giao dịch đã chấp nhận? Món đồ sẽ mở lại cho người khác.') +
-                      '\n\nHủy sau khi đã chốt bị tính là một lần bùng hàng (3 lần trong 30 ngày: khóa giao dịch 7 ngày). Nếu bên kia có lỗi, hãy bấm "Báo vấn đề" trước khi hủy để không bị tính.',
+                      '\n\nHủy sau khi đã chốt bị tính là một lần bùng hàng (người giao dịch sau sẽ thấy). Nếu bên kia có lỗi, hãy bấm "Báo vấn đề" trước khi hủy để không bị tính.',
                   ) && action.mutate(() => exchangesApi.cancel(request.id))
                 }
                 className="text-sm text-slate-500 hover:text-rose-600"
@@ -254,7 +264,9 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
               </button>
             )}
           </Card>
-          {isOwner ? (
+          {request.itemReturn ? (
+            <ReturnPanel request={request} isOwner={isOwner} onDone={update} />
+          ) : isOwner ? (
             !shipping && <GiverHandover request={request} onDone={update} />
           ) : (
             (!shipping || request.shippedAt) && <ReceiverHandover request={request} onDone={update} />
@@ -384,7 +396,10 @@ function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: 
   )
 }
 
-/** The receiver completes the deal after checking the item, or says it never arrived. */
+/**
+ * After checking the item the receiver has two choices: accept it (the deal completes and held money
+ * goes to the giver) or return it at their own cost. If it never arrived, they say so.
+ */
 function ReceiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: (updated: ExchangeRequest) => void }) {
   const giver = request.owner.fullName
   const deadline = autoCompleteAt(request)
@@ -392,7 +407,7 @@ function ReceiverHandover({ request, onDone }: { request: ExchangeRequest; onDon
   const received = useMutation({
     mutationFn: () => exchangesApi.confirmReceived(request.id),
     onSuccess: (updated) => {
-      toast.success('Giao dịch hoàn tất! Hãy để lại đánh giá nhé.')
+      toast.success('Đã nhận hàng, giao dịch hoàn tất! Hãy để lại đánh giá nhé.')
       onDone(updated)
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -409,37 +424,44 @@ function ReceiverHandover({ request, onDone }: { request: ExchangeRequest; onDon
   return (
     <Card className="space-y-4">
       <h2 className="flex items-center gap-2 font-semibold">
-        <PackageCheck size={18} className="text-brand-600" /> Xác nhận đã nhận đồ
+        <PackageCheck size={18} className="text-brand-600" /> {request.item.itemType === 'SALE' ? 'Nhận hàng hay trả hàng?' : 'Xác nhận đã nhận đồ'}
       </h2>
       {request.deliveredAt ? (
         <div className="space-y-1 rounded-xl bg-mist p-3 text-sm text-slate-700">
           <p className="font-medium text-ink">
             {giver} báo đã giao đồ lúc {formatDateTime(request.deliveredAt)}.
           </p>
-          {deadline && <p>Nếu bạn không phản hồi, giao dịch tự hoàn tất lúc {formatDateTime(deadline)}.</p>}
+          {deadline && <p>Nếu bạn không chọn, lúc {formatDateTime(deadline)} sẽ tính là đã nhận hàng.</p>}
         </div>
       ) : (
         <p className="text-sm text-slate-600">Chỉ bấm khi bạn đã cầm đồ trên tay và kiểm tra xong.</p>
       )}
+      <p className="text-xs text-slate-500">
+        Kiểm tra kỹ trước khi chọn{request.deliveryMethod === 'SHIPPING' ? ' (nên quay video lúc mở hàng)' : ''}.
+        {request.item.itemType === 'SALE'
+          ? ' Đã nhận hàng thì không đòi lại tiền được nữa; không ưng thì chọn "Trả hàng" (bạn chịu phí gửi trả).'
+          : ' Có vấn đề thì bấm "Báo vấn đề" để ban quản trị hỗ trợ.'}
+      </p>
       <Button
         className="w-full"
         loading={received.isPending}
         onClick={() =>
           window.confirm(
-            `Bạn đã nhận và kiểm tra món đồ?${paid ? ' Nếu đã thanh toán online, tiền sẽ được chuyển cho người bán.' : ''} Không thể hoàn tác.`,
+            `Nhận món đồ này?${paid ? ' Nếu đã thanh toán online, tiền sẽ được chuyển cho người bán.' : ''} Sau đó không thể trả hàng hay đòi lại tiền.`,
           ) && received.mutate()
         }
       >
-        <CheckCircle2 size={16} /> Đã nhận được đồ
+        <CheckCircle2 size={16} /> Nhận hàng
       </Button>
+      {request.deliveredAt && request.item.itemType === 'SALE' && <ReturnChoice request={request} onDone={onDone} />}
       {request.deliveredAt && (
         <Button
-          variant="secondary"
+          variant="ghost"
           className="w-full"
           loading={notReceived.isPending}
           onClick={() => window.confirm(`Báo cho ${giver} là bạn chưa nhận được đồ?`) && notReceived.mutate()}
         >
-          Chưa nhận được / có vấn đề
+          Chưa nhận được đồ
         </Button>
       )}
     </Card>

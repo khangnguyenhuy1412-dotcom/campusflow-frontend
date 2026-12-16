@@ -5,12 +5,13 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { adminApi } from '../../api/endpoints'
 import type { PayoutQueueEntry } from '../../api/types'
+import { PaymentDigestCard } from '../../components/RiskDigestCards'
 import { Button, Card, EmptyState, ErrorBox, Field, PageHeader, Skeleton, Tabs } from '../../components/ui'
 import { errorMessage } from '../../lib/errors'
 import { formatDateTime, formatPrice } from '../../lib/format'
 import { PAYOUT_RISK_HINTS, PAYOUT_RISK_LABELS } from '../../lib/payments'
 
-type Kind = 'refund' | 'payout'
+type Kind = 'refund' | 'payout' | 'held'
 
 /**
  * Money held by the platform that has to leave by hand: refunds to buyers and payouts to sellers.
@@ -18,7 +19,7 @@ type Kind = 'refund' | 'payout'
  */
 export function AdminPayoutsPage() {
   const [kind, setKind] = useState<Kind>('refund')
-  const queue = useQuery({ queryKey: ['admin', 'payouts', kind], queryFn: () => adminApi.payouts(kind) })
+  const queue = useQuery({ queryKey: ['admin', 'payouts', kind], queryFn: () => (kind === 'held' ? adminApi.heldPayouts() : adminApi.payouts(kind)) })
 
   return (
     <div>
@@ -26,22 +27,30 @@ export function AdminPayoutsPage() {
         title="Hàng chờ tiền"
         subtitle="Chuyển khoản từ tài khoản CampusFlow bằng app ngân hàng, rồi nhập mã giao dịch để ghi nhận. Mọi lần chuyển đều vào nhật ký."
       />
-      <div className="mb-4">
+      <PaymentDigestCard />
+      <div className="mb-4 mt-4">
         <Tabs<Kind>
           value={kind}
           onChange={setKind}
           tabs={[
             { value: 'refund', label: 'Cần hoàn cho người mua' },
             { value: 'payout', label: 'Cần chi cho người bán' },
+            { value: 'held', label: 'Đang chờ kết luận' },
           ]}
         />
       </div>
+      {kind === 'held' && (
+        <p className="mb-3 rounded-xl bg-mist p-3 text-sm text-slate-600">
+          Các khoản này còn báo cáo vấn đề đang mở nên không chi được và không nằm trong danh sách chi. Kết luận vụ việc (Hỗ trợ / Trả hàng)
+          xong thì khoản tiền tự chuyển sang đúng danh sách.
+        </p>
+      )}
       {queue.isPending ? (
         <Skeleton className="h-64" />
       ) : queue.isError ? (
         <ErrorBox message={errorMessage(queue.error)} />
       ) : queue.data.length === 0 ? (
-        <EmptyState icon={<Wallet size={26} />} title="Không có khoản nào đang chờ" />
+        <EmptyState icon={<Wallet size={26} />} title={kind === 'held' ? 'Không có khoản nào đang bị giữ' : 'Không có khoản nào đang chờ'} />
       ) : (
         <div className="space-y-3">
           {queue.data.map((entry) => (
@@ -57,7 +66,7 @@ export function AdminPayoutsPage() {
 function blockedText(reason: string): string {
   if (reason.includes('not added a bank account')) return 'Người nhận chưa thêm tài khoản ngân hàng (đã được nhắc qua thông báo).'
   if (reason.includes('no longer matches')) return 'Họ tên đã đổi, chủ tài khoản không còn khớp: người nhận cần lưu lại tài khoản.'
-  if (reason.includes('changed recently')) return 'Tài khoản vừa được thêm/đổi, chờ hết 24 giờ an toàn.'
+  if (reason.includes('changed recently')) return 'Tài khoản vừa được thêm/đổi: kiểm tra kỹ trước khi chi.'
   if (reason.includes('problem about this deal')) return 'Giao dịch còn báo cáo vấn đề đang mở: xử lý và đóng trước khi chi.'
   return reason
 }

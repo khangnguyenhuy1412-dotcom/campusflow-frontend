@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, Gavel, History, Undo2 } from 'lucide-react'
+import { AlertTriangle, Gavel, History, NotebookPen, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { staffSupportApi } from '../api/endpoints'
@@ -8,6 +8,7 @@ import { errorMessage } from '../lib/errors'
 import { formatDateTime, formatPrice } from '../lib/format'
 import { DEAL_PROBLEM_LABELS } from '../lib/problems'
 import { cn } from '../lib/cn'
+import { DealEvidenceCompare } from './DealEvidenceCompare'
 import { TrustFacts } from './TrustCard'
 import { Badge, Button, Field, Select, TextArea } from './ui'
 
@@ -152,6 +153,8 @@ export function CaseDecisionForm({ deal, onDone }: { deal: StaffDeal; onDone?: (
         <PartyRecord userId={deal.buyerId} role="Người mua" name={deal.buyer.fullName} />
         <PartyRecord userId={deal.sellerId} role="Người bán" name={deal.seller.fullName} />
       </div>
+
+      <DealEvidenceCompare deal={deal} />
 
       <EvidenceRequests deal={deal} />
 
@@ -327,6 +330,56 @@ export function PartyRecord({ userId, role, name }: { userId: number; role: stri
             ))}
           </ul>
         ))}
+      <StaffNotes userId={userId} />
+    </div>
+  )
+}
+
+/** Internal notes staff keep about a user (e.g. many returns); the user never sees them. */
+function StaffNotes({ userId }: { userId: number }) {
+  const queryClient = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const [draft, setDraft] = useState('')
+  const notes = useQuery({ queryKey: ['staff-notes', userId], queryFn: () => staffSupportApi.notes(userId), enabled: open })
+  const add = useMutation({
+    mutationFn: () => staffSupportApi.addNote(userId, draft.trim()),
+    onSuccess: () => {
+      setDraft('')
+      toast.success('Đã lưu ghi chú')
+      void queryClient.invalidateQueries({ queryKey: ['staff-notes', userId] })
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+  return (
+    <div className="space-y-1.5">
+      <button type="button" onClick={() => setOpen(!open)} className="flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline">
+        <NotebookPen size={12} /> {open ? 'Ẩn ghi chú nội bộ' : 'Ghi chú nội bộ'}
+      </button>
+      {open && (
+        <>
+          {notes.data?.length === 0 && <p className="text-xs text-slate-500">Chưa có ghi chú. Người dùng không thấy các ghi chú này.</p>}
+          <ul className="space-y-1">
+            {notes.data?.map((note) => (
+              <li key={note.id} className="rounded-lg bg-mist px-2 py-1 text-xs">
+                <p className="whitespace-pre-line text-ink">{note.content}</p>
+                <p className="mt-0.5 text-slate-500">
+                  {note.authorName} · {formatDateTime(note.createdAt)}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <TextArea
+            rows={2}
+            maxLength={1000}
+            value={draft}
+            placeholder="VD: trả hàng 4 lần trong tháng, đều lý do đổi ý — theo dõi thêm"
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <Button size="sm" variant="soft" disabled={draft.trim().length < 3} loading={add.isPending} onClick={() => add.mutate()}>
+            Lưu ghi chú
+          </Button>
+        </>
+      )}
     </div>
   )
 }

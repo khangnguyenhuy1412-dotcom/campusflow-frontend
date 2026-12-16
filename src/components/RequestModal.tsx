@@ -14,7 +14,7 @@ import { Button, ErrorBox, Modal, Spinner, TextArea } from './ui'
 const PLACEHOLDERS = {
   SALE: 'Chào bạn, mình muốn mua món này. Mình có thể nhận vào chiều mai ở cổng trường được không?',
   GIVEAWAY: 'Chào bạn, mình đang cần món này để học. Cảm ơn bạn nhiều nếu được nhận nhé!',
-  EXCHANGE: 'Chào bạn, mình muốn đổi bằng món bên dưới, bạn xem có hợp không nhé.',
+  EXCHANGE: 'Chào bạn, mình muốn đổi bằng cuốn Clean Code (còn mới 90%). Mình gặp ở thư viện chiều thứ 5 được không?',
 }
 
 /** Sends a buy / take / exchange request for a listing. */
@@ -30,7 +30,9 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
   const isExchange = item.itemType === 'EXCHANGE'
   const [delivery, setDelivery] = useState<DeliveryMethod>('MEETUP')
   const [address, setAddress] = useState('')
-  const canShip = isSale && item.shippingAvailable
+  const isGift = item.itemType === 'GIVEAWAY'
+  // Swaps always happen in person; sales and gifts can be posted when the lister allows it
+  const canShip = (isSale || isGift) && item.shippingAvailable
   const shipping = canShip && delivery === 'SHIPPING'
   const addressInvalid = shipping && address.trim().length < 10
   const myItems = useQuery({
@@ -67,14 +69,18 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
 
         {isExchange && (
           <div>
-            <p className="mb-2 text-sm font-medium text-slate-700">Chọn món bạn đưa ra để đổi</p>
+            <p className="mb-1 text-sm font-medium text-slate-700">Món bạn đưa ra để đổi</p>
+            <p className="mb-2 text-xs text-slate-500">
+              Chọn một món đã đăng, hoặc không cần chọn: chỉ cần ghi món bạn muốn đổi trong lời nhắn. Nên nhắn hỏi người đăng trước.
+              Trao đổi luôn gặp trực tiếp.
+            </p>
             {myItems.isPending ? (
               <Spinner />
             ) : !myItems.data?.content.length ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">
-                Bạn chưa có tin nào đang mở để đổi.
-                <Link to="/items/new" className="mt-2 flex items-center justify-center gap-1 font-medium text-brand-600">
-                  <PackagePlus size={16} /> Đăng món muốn đổi
+              <div className="rounded-2xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">
+                Bạn chưa có tin nào đang mở. Ghi món muốn đổi trong lời nhắn bên dưới, hoặc
+                <Link to="/items/new" className="ml-1 inline-flex items-center gap-1 font-medium text-brand-600">
+                  <PackagePlus size={16} /> đăng món đó
                 </Link>
               </div>
             ) : (
@@ -83,7 +89,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
                   <button
                     key={mine.id}
                     type="button"
-                    onClick={() => setOfferedId(mine.id)}
+                    onClick={() => setOfferedId(offeredId === mine.id ? null : mine.id)}
                     className={cn(
                       'overflow-hidden rounded-xl border-2 text-left transition',
                       offeredId === mine.id ? 'border-brand-500 ring-4 ring-brand-500/10' : 'border-line hover:border-slate-300',
@@ -137,7 +143,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
               {(
                 [
                   { value: 'MEETUP', icon: Handshake, title: 'Gặp trực tiếp', hint: 'Hẹn ở trường, xem đồ rồi trả' },
-                  { value: 'SHIPPING', icon: Truck, title: 'Giao qua ship', hint: 'Trả online trước, phí ship trả khi nhận' },
+                  { value: 'SHIPPING', icon: Truck, title: 'Giao qua ship', hint: isGift ? 'Miễn phí món đồ, phí ship trả khi nhận' : 'Trả online trước, phí ship trả khi nhận' },
                 ] as const
               ).map((option) => (
                 <button
@@ -169,7 +175,13 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
                 placeholder="Nguyễn Văn A, 0901 234 567, 227 Nguyễn Văn Cừ, P.4, Q.5, TP.HCM"
               />
             )}
-            {shipping && (
+            {shipping && isGift && (
+              <p className="text-xs text-slate-500">
+                Không phải trả gì qua CampusFlow. Khi người đăng chấp nhận, họ gửi hàng trong 3 ngày; phí ship bạn trả cho shipper khi nhận.
+                Địa chỉ chỉ người đăng của giao dịch này thấy.
+              </p>
+            )}
+            {shipping && isSale && (
               <p className="text-xs text-slate-500">
                 Khi người bán chấp nhận, bạn có 24 giờ để thanh toán giá món đồ online; CampusFlow giữ tiền đến khi bạn nhận hàng.
                 Phí ship bạn trả cho shipper khi nhận. Địa chỉ chỉ người bán của giao dịch này thấy.
@@ -179,7 +191,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
         )}
 
         <TextArea
-          label="Lời nhắn cho người đăng"
+          label={isExchange && offeredId === null ? 'Lời nhắn: bạn muốn đổi bằng món gì?' : 'Lời nhắn cho người đăng'}
           rows={4}
           maxLength={1000}
           value={message}
@@ -198,7 +210,7 @@ export function RequestModal({ item, open, onClose }: { item: ItemDetail; open: 
           <Button variant="ghost" onClick={onClose}>
             Hủy
           </Button>
-          <Button loading={send.isPending} disabled={(isExchange && offeredId === null) || offerInvalid || (haggle && isSale && !offerPrice) || addressInvalid} onClick={() => send.mutate()}>
+          <Button loading={send.isPending} disabled={(isExchange && offeredId === null && message.trim().length < 5) || offerInvalid || (haggle && isSale && !offerPrice) || addressInvalid} onClick={() => send.mutate()}>
             Gửi yêu cầu
           </Button>
         </div>

@@ -10,6 +10,7 @@ import { useAuth } from '../../auth/useAuth'
 import { CaseDecisionForm } from '../../components/CaseDecisionForm'
 import { AskStaffAssistantButton } from '../../components/StaffAssistantChat'
 import { EvidenceList } from '../../components/EvidenceList'
+import { CaseDigestCard } from '../../components/RiskDigestCards'
 import { AttachmentView } from '../../components/MessageAttachment'
 import { Pagination } from '../../components/Pagination'
 import { Badge, Button, Card, EmptyState, ErrorBox, Modal, PageHeader, Skeleton, Tabs, TextArea } from '../../components/ui'
@@ -36,6 +37,7 @@ export function AdminDisputesPage() {
   return (
     <div>
       <PageHeader title="Khiếu nại giao dịch" subtitle="Hàng giả, không đúng mô tả, hư hỏng… So sánh bằng chứng có dấu thời gian của hai bên rồi ra quyết định." />
+      <CaseDigestCard className="mb-4" />
       <div className="mb-5">
         <Tabs<Filter>
           value={filter}

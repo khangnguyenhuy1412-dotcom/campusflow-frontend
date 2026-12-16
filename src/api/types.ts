@@ -162,6 +162,8 @@ export interface DealChatMessage {
 export interface StaffInbox {
   openReports: number
   openDisputes: number
+  /** Returns the seller disputed, waiting in the returns queue. */
+  openReturnDisputes: number
   ticketsAwaitingReply: number
 }
 
@@ -381,10 +383,52 @@ export interface ExchangeRequest {
   shippedAt: string | null
   shippingCarrier: string | null
   trackingCode: string | null
-  /** When the deal was completed; complaints are possible for 3 days after it. */
+  /** The buyer chose to send the item back instead of accepting it; null when they did not. */
+  itemReturn: ItemReturn | null
+  /** When the buyer accepted the item (or the deal completed by itself). */
   completedAt: string | null
   createdAt: string
   updatedAt: string
+}
+
+export type ReturnReason = 'NOT_AS_DESCRIBED' | 'DAMAGED' | 'WRONG_ITEM' | 'NOT_WORKING' | 'CHANGED_MIND' | 'OTHER'
+
+/** A return in progress: the buyer pays the postage; the seller confirms it came back, or disputes it. */
+export interface ItemReturn {
+  requestedAt: string
+  reason: ReturnReason
+  reasonLabel: string
+  note: string | null
+  sentAt: string | null
+  carrier: string | null
+  trackingCode: string | null
+  /** The seller said it came back wrong: staff decide, no automatic refund. */
+  disputedAt: string | null
+  /** What the seller says is wrong with the returned item. */
+  disputeNote: string | null
+}
+
+/** One open return in the staff queue (separate from support). */
+export interface StaffReturnEntry {
+  dealId: number
+  itemTitle: string
+  buyerId: number
+  buyerName: string
+  sellerId: number
+  sellerName: string
+  deliveryMethod: DeliveryMethod
+  /** Held by CampusFlow; null when the buyer paid in cash. */
+  amountHeld: number | null
+  itemReturn: ItemReturn
+}
+
+/** An internal note staff keep about a user (the user never sees it). */
+export interface StaffNote {
+  id: number
+  content: string
+  authorId: number
+  authorName: string
+  createdAt: string
 }
 
 export type DeliveryMethod = 'MEETUP' | 'SHIPPING'
@@ -701,6 +745,8 @@ export type DealProblemReason =
   | 'WRONG_ITEM'
   /** The other side deliberately spoils the deal (agrees then vanishes, changes terms...). */
   | 'BAD_FAITH'
+  /** The seller says a returned item came back wrong or damaged (own button in the return panel). */
+  | 'RETURN_MISMATCH'
   | 'OTHER'
 
 export interface PayoutAccount {
@@ -709,7 +755,7 @@ export interface PayoutAccount {
   /** Always the user's own name, without accents, in capitals. */
   accountHolder: string
   updatedAt: string
-  /** Money goes to a new or changed account only from this moment on. */
+  /** Kept for older clients; money can go to the account as soon as it is saved. */
   usableFrom: string
 }
 
@@ -798,6 +844,8 @@ export interface StaffDeal {
   deliveredAt: string | null
   receiverObjected: boolean
   receiverConfirmed: boolean
+  /** Set once the buyer chose to return the item. */
+  itemReturn: ItemReturn | null
   completedAt: string | null
   createdAt: string
   payments: StaffDealPayment[]
@@ -807,13 +855,16 @@ export interface StaffDeal {
 /** How reliable a user has been in deals (shown to the other side and to staff). */
 export interface TrustSummary {
   completedDeals: number
-  /** Strikes in the last 30 days that count towards a trading block. */
+  /** Strikes in the last 30 days (shown to the other side; they never block on their own). */
   recentStrikes: number
   /** Deals this user cancelled after agreeing (all time). */
   cancelledAfterAccept: number
   warnings: number
+  /** Items this user sent back as the buyer in the last 30 days, and in total (shown, never blocking). */
+  recentReturns: number
+  returns: number
   memberSince: string
-  /** Under 7 days old or no completed deal yet: fewer open requests allowed. */
+  /** Under 7 days old or no completed deal yet. */
   newAccount: boolean
   tradingBlockedUntil: string | null
 }
