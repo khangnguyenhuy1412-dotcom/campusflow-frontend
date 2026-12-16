@@ -1,5 +1,4 @@
 import { Heart } from 'lucide-react'
-import type { MouseEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useFavorites } from '../hooks/useFavorites'
@@ -18,12 +17,9 @@ export function FavoriteButton({ itemId, ownerId, variant = 'overlay', className
   if (user?.id === ownerId || isAdmin(user?.roles)) return null
   const saved = favorites.isSaved(itemId)
 
-  function click(event: MouseEvent) {
-    // The overlay sits inside the card's link
-    event.preventDefault()
-    event.stopPropagation()
+  function click() {
     if (status !== 'authenticated') {
-      navigate('/login', { state: { from: location.pathname } })
+      navigate('/login', { state: { from: location.pathname + location.search } })
       return
     }
     favorites.toggle(itemId)
@@ -55,8 +51,8 @@ export function FavoriteButton({ itemId, ownerId, variant = 'overlay', className
       aria-label={label}
       title={label}
       className={cn(
-        'flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink transition-colors hover:bg-mist',
-        saved ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500',
+        'flex size-10 items-center justify-center rounded-full border border-line/40 bg-surface shadow-[0_2px_8px_#14162812] transition hover:bg-rose-50 motion-safe:hover:scale-105 motion-safe:active:scale-95',
+        saved ? 'text-rose-600 ring-1 ring-rose-200' : 'text-ink hover:text-rose-600',
         className,
       )}
     >

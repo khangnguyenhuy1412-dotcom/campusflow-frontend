@@ -39,10 +39,10 @@ export function AdminLayout() {
   ]
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="lg:sticky lg:top-24 lg:self-start">
+    <div className="admin-shell grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] xl:gap-9">
+      <aside className="lg:sticky lg:top-36 lg:self-start xl:top-24">
         <div className="mb-4 hidden items-center gap-2 px-2 lg:flex">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-brand-50 text-brand-700">
             <ShieldAlert size={16} />
           </span>
           <div>
@@ -50,7 +50,7 @@ export function AdminLayout() {
             <p className="text-xs text-slate-500">{admin ? 'Quản trị viên' : 'Kiểm duyệt viên'}</p>
           </div>
         </div>
-        <nav className="scrollbar-none flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 bg-surface p-1.5 shadow-sm lg:flex-col">
+        <nav className="admin-links scrollbar-none flex gap-1 overflow-x-auto border-b border-line pb-2 lg:flex-col lg:border-r lg:border-b-0 lg:pr-4">
           {links.map(({ to, end, icon: Icon, label, badge }) => (
             <NavLink
               key={to}
@@ -58,8 +58,8 @@ export function AdminLayout() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
-                  isActive ? 'bg-ink text-canvas' : 'text-slate-600 hover:bg-slate-100',
+                  'flex min-h-11 shrink-0 items-center gap-3 border-l-2 border-transparent px-3 py-2.5 text-sm font-medium transition-colors focus-visible:-outline-offset-2',
+                  isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-mist',
                 )
               }
             >

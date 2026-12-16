@@ -20,7 +20,7 @@ export function SettingsPage() {
   const { user } = useAuth()
   if (!user) return null
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="account-settings mx-auto max-w-3xl space-y-6">
       <PageHeader title="Cài đặt tài khoản" subtitle={user.email} />
       <ProfileSection user={user} />
       <PasswordSection />

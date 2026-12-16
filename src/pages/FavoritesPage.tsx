@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { favoritesApi } from '../api/endpoints'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
 import { Pagination } from '../components/Pagination'
-import { EmptyState, ErrorBox, PageHeader } from '../components/ui'
+import { EmptyState, ErrorBox } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 
 /** /me/favorites: listings the student saved, most recently saved first. */
@@ -19,7 +19,15 @@ export function FavoritesPage() {
 
   return (
     <div>
-      <PageHeader title="Tin đã lưu" subtitle="Những món bạn quan tâm. Tin đã giao dịch xong vẫn hiện để bạn biết, tin bị ẩn hoặc gỡ sẽ tự biến mất." />
+      <div className="mb-7 flex items-center gap-4 border-b border-line pb-5">
+        <span className="shrink-0 text-brand-700" aria-hidden>
+          <Heart size={30} strokeWidth={1.4} />
+        </span>
+        <div>
+          <h1 className="text-ink">Tin đã lưu</h1>
+          <p className="mt-1 text-sm text-slate-600">Xem lại những món bạn đã bấm tim.</p>
+        </div>
+      </div>
       {favorites.isPending ? (
         <ItemGrid>
           {[0, 1, 2, 3].map((index) => (

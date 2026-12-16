@@ -21,10 +21,10 @@ export function ChatPage() {
   const conversations = useQuery({ queryKey: ['conversations'], queryFn: () => chatApi.list() })
 
   return (
-    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
-      <aside className={cn('flex min-h-0 flex-col border-r border-slate-100', id !== null && 'hidden lg:flex')}>
+    <div className="conversation-frame -mt-2 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-lg border border-line bg-surface lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <aside className={cn('flex min-h-0 min-w-0 flex-col border-r border-line', id !== null && 'hidden lg:flex')}>
         <div className="border-b border-slate-100 px-5 py-4">
-          <h1 className="text-lg font-bold">Tin nhắn</h1>
+          <h1 className="text-lg text-ink">Tin nhắn</h1>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {conversations.isPending ? (

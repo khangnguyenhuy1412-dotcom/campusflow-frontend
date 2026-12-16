@@ -45,7 +45,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   loading?: boolean
 }
 
-// Quiet buttons: ink-blue for the main action, outlines for the rest
+// Use a solid primary action with quieter secondary controls.
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
     'bg-brand-600 text-white hover:bg-brand-500 disabled:opacity-60',
@@ -72,7 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] font-semibold transition-colors duration-150 disabled:cursor-not-allowed',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 disabled:cursor-not-allowed',
         BUTTON_STYLES[variant],
         BUTTON_SIZES[size],
         className,
@@ -87,7 +87,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 })
 
 const CONTROL =
-  'w-full min-h-11 rounded-[10px] border bg-surface px-3.5 py-2.5 text-[15px] text-ink outline-none transition-colors placeholder:text-slate-400 focus:border-ink focus:ring-2 focus:ring-ink/10'
+  'w-full min-h-11 rounded-xl border bg-surface px-3.5 py-2.5 text-base text-ink outline-none transition-colors placeholder:text-slate-500 focus:border-brand-700 focus:ring-2 focus:ring-brand-700/20 sm:text-[15px]'
 
 function FieldShell({ label, error, hint, htmlFor, children }: { label?: string; error?: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
@@ -212,10 +212,10 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-extrabold text-ink sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+      <div className="min-w-0">
+        <h1 className="text-ink">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-sm text-slate-600 [overflow-wrap:anywhere]">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -224,10 +224,10 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function EmptyState({ icon, title, description, action }: { icon: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-surface px-6 py-14 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-mist text-ink">{icon}</div>
-      <p className="font-display text-lg font-bold text-ink">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-sm text-slate-500">{description}</p>}
+    <div className="flex flex-col items-center border-y border-line bg-mist/40 px-5 py-10 text-center sm:py-14">
+      <div className="mb-3 flex size-12 items-center justify-center text-brand-700">{icon}</div>
+      <p className="display-title text-2xl text-ink">{title}</p>
+      {description && <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   )
@@ -235,7 +235,7 @@ export function EmptyState({ icon, title, description, action }: { icon: ReactNo
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (value: T) => void; tabs: { value: T; label: ReactNode }[] }) {
   return (
-    <div className="scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1" role="tablist">
+    <div className="scrollbar-none inline-flex max-w-full gap-5 overflow-x-auto border-b border-line" role="tablist">
       {tabs.map((tab) => (
         <button
           key={tab.value}
@@ -243,8 +243,8 @@ export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; on
           aria-selected={tab.value === value}
           onClick={() => onChange(tab.value)}
           className={cn(
-            'min-h-9 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors',
-            tab.value === value ? 'bg-ink text-canvas' : 'text-slate-600 hover:bg-mist hover:text-ink',
+            'min-h-11 whitespace-nowrap border-b-2 px-1 py-2 text-sm transition-colors focus-visible:-outline-offset-2',
+            tab.value === value ? 'border-brand-700 font-medium text-brand-700' : 'border-transparent text-slate-600 hover:text-ink',
           )}
         >
           {tab.label}
@@ -298,7 +298,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
         )}
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 className="text-lg font-bold text-ink">{title}</h2>
+          <h2 className="display-title text-[1.8rem] text-ink">{title}</h2>
           <button onClick={onClose} aria-label="Đóng" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-brand-50 hover:text-brand-800">
             <X size={20} />
           </button>

@@ -7,7 +7,6 @@ import {
   Eye,
   EyeOff,
   Heart,
-  ImageOff,
   MapPin,
   MessageCircle,
   Pencil,
@@ -26,7 +25,7 @@ import type { ItemDetail } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { CommentSection } from '../components/CommentSection'
-import { ItemCard, ItemGrid } from '../components/ItemCard'
+import { ItemCard, ItemGrid, MissingPhoto } from '../components/ItemCard'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { ReportButton } from '../components/ReportButton'
 import { RequestModal } from '../components/RequestModal'
@@ -48,22 +47,26 @@ export function ItemDetailPage() {
 
   return (
     // keyed by item: moving to another listing (e.g. from "Tin tương tự") starts with fresh forms and panels
-    <div key={item.data.id} className="space-y-8">
-      <nav className="flex items-center gap-1.5 text-sm text-slate-500">
+    <div key={item.data.id} className="space-y-5 sm:space-y-7">
+      <nav aria-label="Đường dẫn tin đăng" className="flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
         <Link to="/" className="hover:text-slate-800">
           Trang chủ
         </Link>
         <ChevronRight size={14} />
-        <Link to={`/?categoryId=${item.data.category.id}`} className="flex items-center gap-1 hover:text-slate-800">
+        <Link to={`/?categoryId=${item.data.category.id}`} className="flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 font-medium text-brand-700 hover:bg-brand-100">
           <CategoryIcon name={item.data.category.iconUrl} size={14} />
           {item.data.category.name}
         </Link>
       </nav>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
-        <div className="space-y-6">
-          <Gallery key={item.data.id} item={item.data} />
-          <Card>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-6">
+        <Gallery key={item.data.id} item={item.data} />
+        <div className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:max-[76rem]:top-32">
+          <ActionPanel item={item.data} />
+          <SellerCard item={item.data} />
+        </div>
+        <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
+          <Card className="rounded-3xl">
             <h2 className="mb-3 text-lg font-semibold">Mô tả chi tiết</h2>
             <p className="whitespace-pre-line text-[15px] leading-relaxed text-slate-700">{item.data.description}</p>
             <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm sm:grid-cols-3">
@@ -72,16 +75,12 @@ export function ItemDetailPage() {
               <Spec label="Ngày đăng" value={formatDate(item.data.createdAt)} />
             </dl>
             {item.data.exchangePreference && (
-              <div className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-100">
+              <div className="mt-5 rounded-2xl bg-brand-50 p-4 text-sm text-brand-800">
                 <span className="font-semibold">Muốn đổi lấy: </span>
                 {item.data.exchangePreference}
               </div>
             )}
           </Card>
-        </div>
-        <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <ActionPanel item={item.data} />
-          <SellerCard item={item.data} />
         </div>
       </div>
 
@@ -96,7 +95,7 @@ export function ItemDetailPage() {
 function Spec({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs text-slate-400">{label}</dt>
+      <dt className="text-xs text-slate-500">{label}</dt>
       <dd className="font-medium text-slate-700">{value}</dd>
     </div>
   )
@@ -110,31 +109,30 @@ function Gallery({ item }: { item: ItemDetail }) {
 
   return (
     <div className="space-y-3">
-      <div className="group relative aspect-[4/3] overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-sm">
+      <div
+        className={cn('group relative overflow-hidden rounded-3xl border border-line shadow-panel', current ? 'aspect-[4/3] max-h-[30rem] bg-surface' : 'h-40 sm:h-60 lg:h-[21rem]')}
+      >
         {current ? (
           <>
             <img src={assetUrl(current.url) ?? undefined} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-2xl" />
             <img src={assetUrl(current.url) ?? undefined} alt={item.title} className="relative h-full w-full object-contain" />
           </>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-300">
-            <ImageOff size={40} />
-            Chưa có ảnh
-          </div>
+          <MissingPhoto icon={item.category.iconUrl} />
         )}
         {images.length > 1 && (
           <>
             <button
               onClick={() => go(-1)}
               aria-label="Ảnh trước"
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
             >
               <ChevronLeft size={20} />
             </button>
             <button
               onClick={() => go(1)}
               aria-label="Ảnh sau"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-hover:opacity-100"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-surface/90 p-2 shadow-md transition hover:scale-105 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
             >
               <ChevronRight size={20} />
             </button>
@@ -151,6 +149,7 @@ function Gallery({ item }: { item: ItemDetail }) {
               key={image.id}
               onClick={() => setSelected(index)}
               aria-label={`Ảnh ${index + 1}`}
+              aria-pressed={index === selected}
               className={cn(
                 'h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition',
                 index === selected ? 'border-brand-500 shadow-md' : 'border-transparent opacity-70 hover:opacity-100',
@@ -232,23 +231,22 @@ function ActionPanel({ item }: { item: ItemDetail }) {
   }
 
   return (
-    <Card className="space-y-5 p-6">
+    <Card className="space-y-4 rounded-lg p-4 sm:space-y-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={item.itemType === 'SALE' ? 'brand' : item.itemType === 'GIVEAWAY' ? 'emerald' : 'amber'}>{ITEM_TYPE_LABELS[item.itemType]}</Badge>
         <Badge>{CONDITION_LABELS[item.condition]}</Badge>
         {!available && <Badge tone="rose">{STATUS_LABELS[item.status]}</Badge>}
-        <button onClick={share} className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Chia sẻ">
+        <button onClick={share} className="ml-auto rounded-full bg-mist p-3 text-slate-600 hover:bg-brand-50 hover:text-brand-700" aria-label="Chia sẻ">
           <Share2 size={18} />
         </button>
       </div>
       <div>
-        <h1 className="text-2xl font-bold leading-tight">{item.title}</h1>
-        <p className="mt-3 font-display text-3xl font-extrabold">
-          {/* Same highlighter mark as on the listing tiles: the price is the one highlighted thing */}
-          <span className={item.itemType === 'SALE' ? 'marker text-ink' : 'text-deal-700'}>{priceLabel(item.itemType, item.price)}</span>
+        <h1 className="text-balance break-words text-ink">{item.title}</h1>
+        <p className={cn('mt-3 text-2xl font-semibold tracking-tight', item.itemType === 'SALE' ? 'text-brand-700' : 'text-deal-700')}>
+          {priceLabel(item.itemType, item.price)}
         </p>
       </div>
-      <div className="space-y-2 text-sm text-slate-600">
+      <div className="space-y-2 border-y border-line py-4 text-sm text-slate-600">
         {item.location && (
           <p className="flex items-center gap-2">
             <MapPin size={16} className="text-slate-400" /> {item.location}
@@ -314,11 +312,11 @@ function ActionPanel({ item }: { item: ItemDetail }) {
           <Button size="lg" className="w-full" onClick={() => guard(() => setRequesting(true))}>
             {REQUEST_ACTION_LABELS[item.itemType]}
           </Button>
-          <div className="flex gap-2">
-            <Button size="lg" variant="secondary" className="flex-1" loading={startChat.isPending} onClick={() => guard(() => startChat.mutate())}>
+          <div className="flex gap-2 max-sm:pr-7">
+            <Button size="lg" variant="secondary" className="flex-1 max-[374px]:px-2 max-[374px]:text-sm" loading={startChat.isPending} onClick={() => guard(() => startChat.mutate())}>
               <MessageCircle size={18} /> Nhắn tin
             </Button>
-            <FavoriteButton itemId={item.id} ownerId={item.owner.id} variant="button" className="h-12" />
+            <FavoriteButton itemId={item.id} ownerId={item.owner.id} variant="button" className="h-12 max-[374px]:px-2" />
           </div>
         </div>
       ) : (
@@ -328,7 +326,7 @@ function ActionPanel({ item }: { item: ItemDetail }) {
         </div>
       )}
 
-      <p className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
+      <p className="flex items-start gap-2 rounded-xl bg-deal-50 p-3 text-xs leading-relaxed text-deal-800">
         <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-500" />
         Hẹn gặp ở nơi công cộng trong trường, kiểm tra đồ trước khi nhận và dùng mã bàn giao QR để xác nhận giao dịch.
       </p>

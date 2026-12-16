@@ -32,18 +32,18 @@ export function ProfilePage() {
   return (
     <div className="space-y-6">
       <div className="relative overflow-hidden rounded-3xl border border-line bg-surface">
-        <div className="h-20 bg-mist sm:h-24" />
-        <div className="relative z-10 px-6 pb-6">
+        <div className="profile-cover h-24 sm:h-32" />
+        <div className="relative z-10 px-4 pb-6 sm:px-6">
           {profile.isPending ? (
             <Skeleton className="-mt-12 h-24 w-24 rounded-full" />
           ) : (
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="-mt-12 flex items-end gap-4">
+              <div className="-mt-12 flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-end sm:gap-5">
                 <Avatar name={profile.data.fullName} url={profile.data.avatarUrl} size={104} className="ring-4" />
-                <div className="pb-1">
-                  <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-slate-900">
+                <div className="min-w-0 max-w-full pb-1 sm:pt-14">
+                  <h1 className="flex items-center gap-2 text-ink">
                     {profile.data.fullName}
-                    {profile.data.verified && <ShieldCheck className="text-emerald-500" size={22} aria-label="Đã xác thực" />}
+                    {profile.data.verified && <ShieldCheck className="shrink-0 text-deal-700" size={22} aria-label="Đã xác thực" />}
                   </h1>
                   <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
                     {profile.data.university && (

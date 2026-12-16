@@ -42,7 +42,7 @@ export function PaymentPage() {
           </span>
           <p className="text-sm text-slate-500">Thanh toán cho</p>
           <p className="font-semibold">{data.itemTitle}</p>
-          <p className="mt-2 text-3xl font-extrabold tracking-tight">{formatPrice(data.amount)}</p>
+          <p className="mt-3 text-3xl font-semibold tracking-tight text-brand-700 tabular-nums">{formatPrice(data.amount)}</p>
           <div className="mt-2">
             <Badge tone={PAYMENT_STATUS_TONES[data.status]}>{PAYMENT_STATUS_LABELS[data.status]}</Badge>
           </div>
@@ -87,7 +87,7 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex justify-between gap-3">
       <dt className="text-slate-500">{label}</dt>
-      <dd className="text-right font-medium text-slate-800">{value}</dd>
+      <dd className="min-w-0 text-right font-medium text-slate-800 [overflow-wrap:anywhere]">{value}</dd>
     </div>
   )
 }
