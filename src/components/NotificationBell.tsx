@@ -62,7 +62,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] animate-pop-in overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-xl">
+        <div className="absolute -right-12 top-full z-30 mt-2 w-[22rem] sm:right-0 max-w-[calc(100vw-2rem)] animate-pop-in overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-xl">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <p className="font-semibold">Thông báo</p>
             {count > 0 && (

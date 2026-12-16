@@ -48,7 +48,7 @@ export function ExchangesPage() {
         <select
           value={status ?? ''}
           onChange={(event) => set('status', event.target.value || undefined)}
-          className="h-10 rounded-xl border border-slate-200 bg-surface px-3 text-sm shadow-sm outline-none"
+          className="h-11 rounded-md border border-slate-300 bg-surface px-3 text-sm"
           aria-label="Lọc theo trạng thái"
         >
           <option value="">Mọi trạng thái</option>
@@ -100,9 +100,9 @@ function RequestRow({ request }: { request: ExchangeRequest }) {
   return (
     <Link
       to={`/exchanges/${request.id}`}
-      className="flex gap-4 rounded-2xl border border-slate-200/80 bg-surface p-4 shadow-sm transition hover:border-brand-200 hover:shadow-md"
+      className="flex gap-3 border-b border-line px-1 py-5 transition-colors hover:bg-brand-50 sm:gap-5 sm:px-4"
     >
-      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+      <div className="size-16 shrink-0 overflow-hidden rounded-md bg-mist sm:size-20">
         {request.item.thumbnailUrl && <img src={assetUrl(request.item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
       </div>
       <div className="min-w-0 flex-1">

@@ -1,42 +1,51 @@
 @import "tailwindcss";
+@import "./market.css";
 
-/*
- * CampusFlow visual system. Grounded in what students actually carry: blue ballpoint ink (the brand)
- * and a yellow highlighter, used in exactly one place — the mark under a price. Everything else is
- * quiet: white paper, grey lines, photos first, like the second-hand apps students already use.
- */
 @theme {
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Times New Roman", "Liberation Serif", serif;
+  --radius-md: 0.2rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.3rem;
+  --radius-2xl: 0.4rem;
+  --radius-3xl: 0.5rem;
+  --color-paper: #fffaf2;
+  --color-ink: #211e19;
+  --color-canvas: #fcfbf8;
+  --color-header: #fcfbf8;
+  --color-surface: #fffefa;
+  --color-line: #dfd9d0;
+  --color-mist: #f1ede6;
+  --color-brand-50: #f5efe7;
+  --color-brand-100: #eee5dc;
+  --color-brand-200: #e2cdb9;
+  --color-brand-300: #bf9472;
+  --color-brand-400: #a47452;
+  --color-brand-500: #68422c;
+  --color-brand-600: #251f1a;
+  --color-brand-700: #814b2d;
+  --color-brand-800: #633d27;
+  --color-brand-900: #492b1c;
+  --color-brand-950: #2d1c13;
 
-  /* "Mực xanh": blue ballpoint ink. brand-* is used across the whole app */
-  --color-brand-50: #eef1fb;
-  --color-brand-100: #dce3f7;
-  --color-brand-200: #b9c6ef;
-  --color-brand-300: #8fa2e3;
-  --color-brand-400: #5f78d3;
-  --color-brand-500: #3a57c7;
-  --color-brand-600: #1f3fbf;
-  --color-brand-700: #1a33a0;
-  --color-brand-800: #162a80;
-  --color-brand-900: #122163;
-  --color-brand-950: #0b1440;
+  --color-slate-50: #faf8f5;
+  --color-slate-100: #f2eee8;
+  --color-slate-200: #e3ddd5;
+  --color-slate-300: #c5bcb0;
+  --color-slate-400: #958a7f;
+  --color-slate-500: #74695f;
+  --color-slate-600: #615b52;
+  --color-slate-700: #473f36;
+  --color-slate-800: #352f29;
+  --color-slate-900: #211e19;
+  --color-slate-950: #181511;
 
-  /* Highlighter yellow: only for the price mark */
-  --color-marker: #ffe45c;
-
-  /* Free / money received */
-  --color-deal-50: #edf8f2;
-  --color-deal-100: #d3efdf;
-  --color-deal-600: #13924f;
-  --color-deal-700: #0e7a47;
-  --color-deal-800: #0b5e37;
-
-  --color-canvas: #f5f6fa;
-  --color-surface: #ffffff;
-  --color-ink: #16181d;
-  --color-line: #e3e5ea;
-  --color-mist: #f4f5f7;
+  --color-deal-50: #edf3eb;
+  --color-deal-100: #dbeadd;
+  --color-deal-600: #427753;
+  --color-deal-700: #325943;
+  --color-deal-800: #234231;
+  --shadow-panel: 0 1px 3px #38240806;
 
   /* The earlier "ledge" shadows are retired; the names stay so old call sites render flat */
   --shadow-block: 0 0 #0000;
@@ -68,7 +77,7 @@
     @apply bg-canvas text-ink antialiased;
   }
 
-  h1, h2, h3 {
+  h1 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
@@ -78,12 +87,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-600);
+    outline: 2px solid var(--color-brand-700);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: var(--color-marker);
+    background: var(--color-brand-200);
     color: var(--color-ink);
   }
 
@@ -102,35 +111,34 @@
 }
 
 /*
- * Dark theme (the default; the header toggle switches it). The same tokens get night values, and every
+ * Dark theme. The same tokens get night values, and every
  * Tailwind tint is mirrored (50<->950 ... 300<->700), so all existing pages follow without page edits.
  */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-canvas: #0d0f14;
-  --color-surface: #161922;
-  --color-mist: #1f2330;
-  --color-line: #2b3040;
-  --color-ink: #eceef4;
-
-  /* Ink blue gets brighter on black so links read and white text on buttons keeps 4.5:1 */
-  --color-brand-50: #141c3d;
-  --color-brand-100: #1b2552;
-  --color-brand-200: #263474;
-  --color-brand-300: #3a4f9e;
-  --color-brand-400: #6f86e8;
-  --color-brand-500: #4d6cf0;
-  --color-brand-600: #3b5bdb;
-  --color-brand-700: #9db0ff;
-  --color-brand-800: #c3cfff;
-  --color-brand-900: #e1e7ff;
-  --color-brand-950: #f0f3ff;
-
-  --color-deal-50: #0f2a1c;
-  --color-deal-100: #133824;
-  --color-deal-600: #2fbf72;
-  --color-deal-700: #4ade80;
-  --color-deal-800: #86efac;
+  --color-canvas: #171512;
+  --color-surface: #211e1a;
+  --color-mist: #2c2823;
+  --color-line: #474139;
+  --color-ink: #faf6ed;
+  --color-header: #1e1b18;
+  --shadow-panel: 0 1px 4px #0002;
+  --color-brand-50: #332820;
+  --color-brand-100: #443427;
+  --color-brand-200: #584432;
+  --color-brand-300: #8d6b4e;
+  --color-brand-400: #c69d78;
+  --color-brand-500: #955d39;
+  --color-brand-600: #804c2d;
+  --color-brand-700: #f0c39d;
+  --color-brand-800: #f6d4b3;
+  --color-brand-900: #ffe4ce;
+  --color-brand-950: #fff1e5;
+  --color-deal-50: #192c20;
+  --color-deal-100: #273f30;
+  --color-deal-600: #78b38c;
+  --color-deal-700: #97d3ab;
+  --color-deal-800: #bee6c7;
 
   --color-rose-50: oklch(27.1% 0.105 12.094);
   --color-rose-100: oklch(41% 0.159 10.272);
@@ -196,51 +204,86 @@
   --color-orange-800: oklch(90.1% 0.076 70.697);
   --color-orange-900: oklch(95.4% 0.038 75.164);
   --color-orange-950: oklch(98% 0.016 73.684);
-  --color-slate-50: oklch(12.9% 0.042 264.695);
-  --color-slate-100: oklch(20.8% 0.042 265.755);
-  --color-slate-200: oklch(27.9% 0.041 260.031);
-  --color-slate-300: oklch(37.2% 0.044 257.287);
-  --color-slate-400: oklch(55.4% 0.046 257.417);
-  --color-slate-500: oklch(70.4% 0.04 256.788);
-  --color-slate-600: oklch(86.9% 0.022 252.894);
-  --color-slate-700: oklch(86.9% 0.022 252.894);
-  --color-slate-800: oklch(92.9% 0.013 255.508);
-  --color-slate-900: oklch(96.8% 0.007 247.896);
-  --color-slate-950: oklch(98.4% 0.003 247.858);
+  --color-slate-50: #1a1816;
+  --color-slate-100: #2c2824;
+  --color-slate-200: #423b34;
+  --color-slate-300: #655a50;
+  --color-slate-400: #9e9083;
+  --color-slate-500: #b9ab9d;
+  --color-slate-600: #d2c7b9;
+  --color-slate-700: #dfd6cc;
+  --color-slate-800: #ebe3da;
+  --color-slate-900: #f6f1eb;
+  --color-slate-950: #fffaf3;
 }
 
-:root[data-theme='dark'] body {
-  background-color: var(--color-canvas);
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
-/* At night the highlighter mark becomes glowing yellow ink instead of a band behind dark text */
-:root[data-theme='dark'] .marker {
-  color: var(--color-marker);
-  background-image: linear-gradient(transparent 70%, rgb(255 228 92 / 0.22) 70%, rgb(255 228 92 / 0.22) 94%, transparent 94%);
-}
 
-/* Night version of the exercise-book paper: faint chalk grid on charcoal, the red margin kept */
-/* The one bold thing: a highlighter stroke under prices */
-@utility marker {
-  background-image: linear-gradient(transparent 58%, var(--color-marker) 58%, var(--color-marker) 92%, transparent 92%);
-  padding-inline: 0.15em;
-  margin-inline: -0.15em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+/* Shared type for page titles. Compact section labels and prices stay sans serif. */
+main h1, .display-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: 1.13;
+  overflow-wrap: anywhere;
 }
-
-/* Kept for existing call sites: plain ink colour, no gradient */
-@utility text-gradient {
-  @apply text-brand-600;
-}
-
-@utility bg-brand-gradient {
-  @apply bg-brand-600;
-}
-
+main h1 { font-size: clamp(1.95rem, 3.2vw, 2.75rem); }
+main h1.text-lg { font-size: 1.65rem; }
+main h1.text-xl { font-size: 1.8rem; }
+main h2, main h3 { overflow-wrap: anywhere; }
+main :where(table) { font-variant-numeric: tabular-nums; }
+main thead { background: var(--color-mist); color: var(--color-slate-700); }
+main tbody tr:hover { background: var(--color-slate-50); }
+:root[data-theme='dark'] .bg-deal-700.text-white:hover { background-color: #417653; }
+@utility text-gradient { color: var(--color-brand-700); }
+@utility bg-brand-gradient { background-color: var(--color-brand-600); }
 @utility scrollbar-none {
   scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.auth-poster {
+  min-height: 32rem;
+  padding-top: 11rem;
+  color: white;
+  background: linear-gradient(0deg, #1c130efc 8%, #1c130ef2 48%, #1c130e30 88%), url('/study-desk-small.webp') 79% center / cover;
+}
+.wanted-banner {
+  color: white;
+  background: linear-gradient(90deg, #20150efc, #20150ecc 49%, #20150e38), url('/study-desk-small.webp') center 50% / cover;
+  & :focus-visible { outline-color: white; }
+  @media (max-width: 48rem) {
+    background-image: linear-gradient(90deg, #20150ef5, #20150eac), url('/study-desk-small.webp');
+    background-position: 27% center;
   }
+}
+
+:root[data-theme='dark'] {
+  & .text-brand-600, & .hover\:text-brand-600:hover { color: var(--color-brand-700); }
+  & .bg-deal-700 { background-color: #346445; }
+  & .fill-brand-500 { fill: var(--color-brand-400); }
+}
+.profile-cover {
+  background: linear-gradient(90deg, #281a11, #281a11b0 56%, transparent), url('/study-desk-small.webp') center 44% / cover;
+}
+.account-settings h2, .item-editor h2 {
+  font: 400 1.625rem/1.2 var(--font-display);
+  letter-spacing: -.025em;
+}
+.conversation-frame {
+  --chrome-height: 9.5rem;
+  height: calc(100dvh - var(--chrome-height));
+  min-height: 22rem;
+  @media (min-width: 76rem) { --chrome-height: 8rem; }
+  @media (max-width: 63.999rem) { --chrome-height: 12.5rem; }
+  @media (max-width: 39.999rem) { --chrome-height: 12rem; }
+}
+.admin-shell {
+  & aside, & section { min-width: 0; }
+  & h1 { font-size: clamp(1.875rem, 3vw, 2.5rem); }
+  & .admin-links a[aria-current="page"] { border-color: var(--color-brand-700); }
+  & .admin-links svg { stroke-width: 1.6; }
 }

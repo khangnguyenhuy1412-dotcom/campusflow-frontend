@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Compass, FileWarning, Headset, MessageCircle, Plus, Search, ShieldAlert, ShieldCheck, UserRound, Zap } from 'lucide-react'
+import { Compass, FileWarning, Headset, Heart, MessageCircle, Plus, Search, ShieldAlert, ShieldCheck, UserRound, Zap } from 'lucide-react'
 import { Suspense, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { chatApi } from '../api/endpoints'
@@ -17,37 +17,50 @@ const ADMIN_ALLOWED_PATHS = [/^\/admin(\/|$)/, /^\/settings$/, /^\/items\/\d+$/,
 
 export function Logo({ to = '/' }: { to?: string }) {
   return (
-    <Link to={to} className="flex min-h-11 shrink-0 items-center" aria-label="CampusFlow – trang chủ">
-      {/* Wordmark only; the brand colour is the ink of a student's ballpoint pen */}
-      <span className="font-display text-2xl font-extrabold tracking-tight text-brand-700">campusflow</span>
+    <Link to={to} className="wordmark" aria-label="CampusFlow – trang chủ">
+      Campus<em>Flow</em>
     </Link>
   )
 }
 
-function ChatLink() {
-  const unread = useQuery({ queryKey: ['chat-unread'], queryFn: chatApi.unreadCount, refetchInterval: 60_000 })
-  const count = unread.data?.unread ?? 0
+function ChatLink({ mobile = false }: { mobile?: boolean }) {
+  const { status } = useAuth()
+  const unread = useQuery({ queryKey: ['chat-unread'], queryFn: chatApi.unreadCount, refetchInterval: 60_000, enabled: status === 'authenticated' })
+  const count = status === 'authenticated' ? (unread.data?.unread ?? 0) : 0
+
   return (
-    <Link to="/chat" className="relative flex h-11 w-11 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-brand-50 hover:text-brand-700" aria-label="Tin nhắn">
-      <MessageCircle size={20} />
-      {count > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-          {count > 99 ? '99+' : count}
-        </span>
-      )}
-    </Link>
+    <NavLink
+      to="/chat"
+      className={mobile ? mobileTab : 'relative hidden size-11 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-brand-50 hover:text-brand-700 lg:flex'}
+      aria-label={count ? `Tin nhắn, ${count} chưa đọc` : 'Tin nhắn'}
+      title="Tin nhắn"
+    >
+      <span className="relative" aria-hidden>
+        <MessageCircle size={mobile ? 22 : 20} />
+        {count > 0 && (
+          <span className="absolute -right-2.5 -top-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-0.5 text-[9px] font-bold text-white ring-2 ring-surface">
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
+      </span>
+      {mobile && 'Tin nhắn'}
+    </NavLink>
   )
 }
 
 const NAV_LINK = ({ isActive }: { isActive: boolean }) =>
-  cn('flex h-16 items-center gap-1.5 border-b-2 px-2 text-sm font-semibold transition-colors', isActive ? 'border-ink text-ink' : 'border-transparent text-slate-600 hover:text-ink')
+  cn('flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors', isActive ? 'text-ink' : 'text-slate-600 hover:text-brand-700')
 
 export function Layout() {
   const { user, status } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
-  const urlKeyword = location.pathname === '/' ? (params.get('keyword') ?? '') : ''
+  // HomePage owns the category query and URL filters. This slot only positions its menu.
+  const [categorySlot, setCategorySlot] = useState<HTMLDivElement | null>(null)
+  const home = location.pathname === '/'
+  const heroSearch = home && !Number(params.get('page')) && [...params.keys()].every((key) => key === 'page' || key === 'sort')
+  const urlKeyword = home ? (params.get('keyword') ?? '') : ''
   const [keyword, setKeyword] = useState(urlKeyword)
   const [syncedKeyword, setSyncedKeyword] = useState(urlKeyword)
   // Keep the box in sync when the URL changes elsewhere (back button, "clear filters")
@@ -72,45 +85,48 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-surface">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-5">
+      <header className="sticky top-0 z-30 border-b border-line bg-header">
+        <div className={cn('site-bar', heroSearch && !admin && 'site-cover', member && 'site-member')}>
           <Logo to={admin ? '/admin' : '/'} />
           {!admin && (
-          <nav className="hidden items-center gap-1 lg:flex">
-            <NavLink to="/" end className={NAV_LINK}>
-              Khám phá
-            </NavLink>
-            <NavLink to="/wanted" className={NAV_LINK}>
-              Tìm đồ
-            </NavLink>
-            {member && (
-              <NavLink to="/exchanges" className={NAV_LINK}>
-                Giao dịch
+            <nav aria-label="Điều hướng chính" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
+              <NavLink to="/" end className={NAV_LINK}>
+                Khám phá
               </NavLink>
-            )}
-            {member && (
-              <NavLink to="/urgent" className={NAV_LINK}>
-                <Zap size={16} aria-hidden /> Cần gấp
+              <NavLink to="/wanted" className={NAV_LINK}>
+                Tìm đồ
               </NavLink>
-            )}
-          </nav>
+              {member && (
+                <NavLink to="/exchanges" className={NAV_LINK}>
+                  Giao dịch
+                </NavLink>
+              )}
+              {member && (
+                <NavLink to="/urgent" className={NAV_LINK}>
+                  <Zap size={16} aria-hidden /> Cần gấp
+                </NavLink>
+              )}
+            </nav>
           )}
+          {home && !admin && <div ref={setCategorySlot} className="category-slot" />}
           {admin ? (
-            <p className="flex-1 truncate text-sm font-semibold text-slate-500">Trang quản trị</p>
+            <p className="hidden flex-1 truncate text-sm font-semibold text-slate-500 sm:block">Trang quản trị</p>
+          ) : heroSearch ? (
+            <span className="hidden flex-1 sm:block" />
           ) : (
-          <form onSubmit={search} className={cn('relative flex-1', location.pathname === '/' && !location.search && 'max-sm:invisible')} role="search">
-            <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
-            <input
-              value={keyword}
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder="Tìm giáo trình, laptop, xe đạp..."
-              aria-label="Tìm kiếm"
-              className="h-11 w-full rounded-[10px] border border-transparent bg-mist pl-10 pr-4 text-[15px] outline-none transition-colors placeholder:text-slate-500 focus:border-ink focus:bg-surface focus:ring-2 focus:ring-ink/10"
-            />
-          </form>
+            <form onSubmit={search} className="site-search relative min-w-0" role="search" aria-label="Tìm kiếm trên CampusFlow">
+              <Search size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden />
+              <input
+                value={keyword}
+                onChange={(event) => setKeyword(event.target.value)}
+                placeholder="Tìm giáo trình, laptop, xe đạp..."
+                aria-label="Tìm kiếm"
+                className="h-11 w-full rounded-lg border border-line bg-mist pl-10 pr-3 text-base text-ink transition-colors placeholder:text-slate-500 focus:bg-surface sm:text-sm"
+              />
+            </form>
           )}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <ThemeToggle className="hidden sm:flex" />
+          <div className="site-actions ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <ThemeToggle className={status === 'authenticated' ? 'hidden sm:flex' : 'flex max-[359px]:w-9'} />
             {status === 'authenticated' && user ? (
               <>
                 {isStaff && !admin && (
@@ -119,6 +135,16 @@ export function Layout() {
                   </Link>
                 )}
                 {!admin && <ChatLink />}
+                {!admin && (
+                  <NavLink
+                    to="/me/favorites"
+                    className={({ isActive }) => cn('saved-link flex size-11 items-center justify-center rounded-xl text-ink hover:bg-brand-50 hover:text-brand-700', isActive && 'bg-rose-50 text-rose-600')}
+                    aria-label="Tin đã lưu"
+                    title="Tin đã lưu"
+                  >
+                    <Heart size={20} aria-hidden />
+                  </NavLink>
+                )}
                 <NotificationBell />
                 {admin ? (
                   <Link
@@ -130,7 +156,7 @@ export function Layout() {
                 ) : (
                   <Link
                     to="/items/new"
-                    className="hidden h-11 items-center gap-1.5 rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-500 md:inline-flex"
+                    className="hidden h-11 items-center gap-1.5 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-500 md:inline-flex"
                   >
                     <Plus size={18} /> Đăng tin
                   </Link>
@@ -139,12 +165,12 @@ export function Layout() {
               </>
             ) : status === 'anonymous' ? (
               <>
-                <Link to="/login" className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-800">
+                <Link to="/login" className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-brand-50 hover:text-brand-800 max-[359px]:px-2">
                   Đăng nhập
                 </Link>
                 <Link
                   to="/register"
-                  className="hidden min-h-11 items-center rounded-[10px] bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-500 sm:flex"
+                  className="hidden min-h-11 items-center rounded-md bg-ink px-6 text-sm font-semibold text-canvas transition hover:bg-brand-600 hover:text-white sm:flex"
                 >
                   Đăng ký
                 </Link>
@@ -170,9 +196,9 @@ export function Layout() {
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 animate-fade-in px-4 pb-24 pt-6 lg:pb-12">
+      <main className="mx-auto w-full max-w-7xl flex-1 animate-fade-in px-4 pb-24 pt-3 sm:pt-5 lg:pb-12">
         <Suspense fallback={<Spinner />}>
-          <Outlet />
+          <Outlet context={categorySlot} />
         </Suspense>
       </main>
 
@@ -219,7 +245,7 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; to: string }[] }[
 /** Full footer: what CampusFlow is, where things are, and the safety rules people should know before meeting. */
 function SiteFooter() {
   return (
-    <footer className="mb-20 border-t border-line bg-surface lg:mb-0">
+    <footer className="mb-20 border-t border-line bg-mist lg:mb-0">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1.3fr]">
         <div className="col-span-2 lg:col-span-1">
           <Logo />
@@ -242,7 +268,7 @@ function SiteFooter() {
             </ul>
           </nav>
         ))}
-        <div className="col-span-2 rounded-xl bg-mist p-4 text-sm sm:col-span-1">
+        <div className="col-span-2 border-t border-line pt-4 text-sm sm:col-span-1 sm:border-t-0 sm:pt-0">
           <h2 className="flex items-center gap-2 font-sans text-sm font-semibold tracking-normal text-ink">
             <ShieldCheck size={16} className="text-deal-700" aria-hidden /> Giao dịch an toàn
           </h2>
@@ -261,24 +287,25 @@ function SiteFooter() {
   )
 }
 
+const mobileTab = ({ isActive }: { isActive: boolean }) =>
+  cn('m-0.5 flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-center text-[11px] font-semibold sm:text-xs', isActive ? 'text-brand-700' : 'text-slate-600')
+
 /** Bottom tab bar on phones, where most students will use the app. */
 function MobileNav() {
   const { status, user } = useAuth()
-  const tab = ({ isActive }: { isActive: boolean }) =>
-    cn('flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-semibold', isActive ? 'text-brand-700' : 'text-slate-600')
   if (isAdmin(user?.roles)) {
     return (
       <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <NavLink to="/admin" end className={tab}>
+        <NavLink to="/admin" end className={mobileTab}>
           <ShieldAlert size={22} /> Quản trị
         </NavLink>
-        <NavLink to="/admin/disputes" className={tab}>
+        <NavLink to="/admin/disputes" className={mobileTab}>
           <FileWarning size={22} /> Khiếu nại
         </NavLink>
-        <NavLink to="/admin/support" className={tab}>
+        <NavLink to="/admin/support" className={mobileTab}>
           <Headset size={22} /> Hỗ trợ
         </NavLink>
-        <NavLink to="/settings" className={tab}>
+        <NavLink to="/settings" className={mobileTab}>
           <UserRound size={22} /> Tài khoản
         </NavLink>
       </nav>
@@ -286,22 +313,20 @@ function MobileNav() {
   }
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
-      <NavLink to="/" end className={tab}>
+      <NavLink to="/" end className={mobileTab}>
         <Compass size={22} /> Khám phá
       </NavLink>
-      <NavLink to="/wanted" className={tab}>
+      <NavLink to="/wanted" className={mobileTab}>
         <Search size={22} /> Tìm đồ
       </NavLink>
       <Link to={status === 'authenticated' ? '/items/new' : '/login'} className="-mt-5 flex flex-1 flex-col items-center gap-0.5 text-xs font-semibold text-brand-700">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600 text-white ring-4 ring-canvas">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-canvas ring-4 ring-surface">
           <Plus size={26} aria-hidden />
         </span>
         Đăng tin
       </Link>
-      <NavLink to="/chat" className={tab}>
-        <MessageCircle size={22} /> Tin nhắn
-      </NavLink>
-      <NavLink to={user ? `/users/${user.id}` : '/login'} className={tab}>
+      <ChatLink mobile />
+      <NavLink to={user ? `/users/${user.id}` : '/login'} className={mobileTab}>
         <UserRound size={22} /> Tôi
       </NavLink>
     </nav>

@@ -49,18 +49,18 @@ export function WantedPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-line bg-surface px-5 py-8 sm:px-10 sm:py-10">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+      <section className="wanted-banner px-5 py-7 sm:px-9 sm:py-10">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-xl">
-            <h1 className="text-3xl font-extrabold sm:text-5xl">Chưa ai bán món bạn cần?</h1>
-            <p className="mt-3 text-slate-600">
-              Đăng tin tìm đồ: khi có người đăng món khớp từ khóa, CampusFlow báo cho bạn ngay. Người đang có đồ cũng thấy bạn cần.
+            <h1 className="text-paper">Chưa ai bán <span className="italic text-[#f1cfac]">món bạn cần?</span></h1>
+            <p className="mt-2 text-sm leading-relaxed text-white/95 sm:text-base">
+              Đăng món bạn cần để mọi người trong trường biết. CampusFlow sẽ báo khi có tin khớp với từ khóa của bạn.
             </p>
           </div>
           {member && (
             <button
               onClick={openCreate}
-              className="inline-flex h-12 items-center gap-2 rounded-[10px] bg-brand-600 px-6 text-base font-semibold text-white transition-colors hover:bg-brand-500"
+              className="inline-flex h-12 items-center gap-2 rounded-md bg-paper px-6 text-sm font-medium text-[#251f1a] transition-colors hover:bg-[#f1cfac]"
             >
               <Plus size={18} /> Đăng tin tìm đồ
             </button>
@@ -79,10 +79,10 @@ export function WantedPage() {
             ]}
           />
         ) : (
-          <h2 className="text-lg font-bold">Mọi người đang tìm</h2>
+          <h2 className="display-title text-3xl">Mọi người đang tìm</h2>
         )}
         {view === 'board' && (
-          <div className="scrollbar-none flex max-w-full gap-2 overflow-x-auto">
+          <div className="scrollbar-none flex max-w-full gap-2 overflow-x-auto p-1 sm:flex-wrap">
             <CategoryChip active={!categoryId} label="Tất cả" onClick={() => setParams({})} />
             {categories.data?.map((category) => (
               <CategoryChip
@@ -148,8 +148,8 @@ function CategoryChip({ active, label, icon, onClick }: { active: boolean; label
     <button
       onClick={onClick}
       className={cn(
-        'flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition',
-        active ? 'bg-ink text-canvas' : 'bg-surface text-slate-600 ring-1 ring-slate-200 hover:ring-slate-300',
+        'flex min-h-11 shrink-0 items-center gap-2 rounded-md px-3.5 py-2 text-[13px] font-medium transition',
+        active ? 'bg-ink text-canvas' : 'bg-surface text-ink ring-1 ring-line hover:ring-brand-300',
       )}
     >
       {icon !== undefined && <CategoryIcon name={icon} size={14} />}

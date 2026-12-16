@@ -4,9 +4,9 @@ import { useState } from 'react'
 type Theme = 'dark' | 'light'
 const STORAGE_KEY = 'campusflow.theme'
 
-/** Switches between the dark (default) and light theme; the choice is remembered on this device. */
+/** Switches between the light and dark theme; the choice is remembered on this device. */
 export function ThemeToggle({ className = '', withLabel = false }: { className?: string; withLabel?: boolean }) {
-  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'))
+  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'))
   const next: Theme = theme === 'dark' ? 'light' : 'dark'
 
   function toggle() {

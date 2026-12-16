@@ -93,13 +93,13 @@ function StatsView({ stats }: { stats: UserStats }) {
           <span className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-500">
             <Star size={22} className="fill-amber-400" />
           </span>
-          <p className="text-3xl font-extrabold tabular-nums">{stats.reviewCount > 0 && stats.reputationScore !== null ? stats.reputationScore.toFixed(1) : '—'}</p>
+          <p className="text-3xl font-medium tracking-tight tabular-nums">{stats.reviewCount > 0 && stats.reputationScore !== null ? stats.reputationScore.toFixed(1) : '—'}</p>
           <p className="text-sm text-slate-500">Điểm uy tín · {stats.reviewCount} đánh giá</p>
-          <p className="mt-3 text-xs text-slate-400">Hoàn tất giao dịch đúng hẹn và mô tả đồ trung thực để được đánh giá cao.</p>
+          <p className="mt-3 text-xs text-slate-500">Hoàn tất giao dịch đúng hẹn và mô tả đồ trung thực để được đánh giá cao.</p>
         </Card>
       </div>
 
-      <p className="flex items-center gap-2 text-xs text-slate-400">
+      <p className="flex items-center gap-2 text-xs text-slate-500">
         <BarChart3 size={14} /> Mỗi người xem chỉ được tính một lượt mỗi giờ; lượt bạn tự xem tin của mình không được tính.
       </p>
     </div>
@@ -114,7 +114,7 @@ function Tile({ icon, tone, label, value }: { icon: ReactNode; tone: string; lab
   return (
     <Card className="p-5">
       <span className={cn('mb-3 flex h-10 w-10 items-center justify-center rounded-xl', tone)}>{icon}</span>
-      <p className="text-2xl font-extrabold tabular-nums">{value.toLocaleString('vi-VN')}</p>
+      <p className="text-3xl font-medium tracking-tight tabular-nums">{value.toLocaleString('vi-VN')}</p>
       <p className="text-sm text-slate-500">{label}</p>
     </Card>
   )

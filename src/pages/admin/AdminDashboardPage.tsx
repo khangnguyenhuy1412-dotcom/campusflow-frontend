@@ -22,7 +22,7 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <PageHeader title="Tổng quan" subtitle="Tình hình CampusFlow trong 30 ngày gần nhất." />
       {stats.isPending ? (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {[0, 1, 2, 3, 4].map((index) => (
             <Skeleton key={index} className="h-28" />
           ))}
@@ -39,7 +39,7 @@ function Dashboard({ stats }: { stats: AdminStats }) {
   const sum = (key: 'newUsers' | 'newItems' | 'completedExchanges') => last30Days.reduce((total, day) => total + day[key], 0)
   return (
     <>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <StatTile icon={<Users size={18} />} label="Người dùng" value={totals.users} />
         <StatTile icon={<ShieldCheck size={18} />} label="Đã xác thực" value={totals.verifiedUsers} note={`${Math.round((totals.verifiedUsers / Math.max(totals.users, 1)) * 100)}% tổng số`} />
         <StatTile icon={<ArrowLeftRight size={18} />} label="Giao dịch xong (7 ngày)" value={totals.completedExchangesLast7Days} />
@@ -70,12 +70,12 @@ function Dashboard({ stats }: { stats: AdminStats }) {
 
 function StatTile({ icon, label, value, note, to, alert = false }: { icon: ReactNode; label: string; value: number; note?: string; to?: string; alert?: boolean }) {
   const body = (
-    <Card className="h-full transition hover:shadow-md">
-      <div className="flex items-center gap-2 text-sm text-slate-500">
+    <Card className="h-full min-w-0 transition-colors hover:border-brand-300">
+      <div className="flex min-h-10 items-start gap-2 text-sm text-slate-600">
         <span className={alert ? 'text-rose-600' : 'text-brand-600'}>{icon}</span>
         {label}
       </div>
-      <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{value.toLocaleString('vi-VN')}</p>
+      <p className="mt-2 text-3xl font-medium tracking-tight text-ink tabular-nums">{value.toLocaleString('vi-VN')}</p>
       {note && <p className="mt-1 text-xs text-slate-500">{note}</p>}
     </Card>
   )
@@ -96,9 +96,9 @@ function DailyBars({ title, total, days }: { title: string; total: number; days:
     <Card>
       <div className="flex items-baseline justify-between">
         <p className="text-sm font-medium text-slate-600">{title}</p>
-        <p className="text-xs text-slate-400">cao nhất {max}/ngày</p>
+        <p className="text-xs text-slate-500">cao nhất {max}/ngày</p>
       </div>
-      <p className="text-2xl font-bold text-slate-900">{total.toLocaleString('vi-VN')}</p>
+      <p className="text-2xl font-medium text-ink tabular-nums">{total.toLocaleString('vi-VN')}</p>
       <div className="relative mt-3" onMouseLeave={() => setHover(null)}>
         <svg viewBox={`0 0 100 ${CHART_HEIGHT}`} preserveAspectRatio="none" className="h-32 w-full" role="img" aria-label={`${title}: ${total} trong 30 ngày`}>
           <line x1="0" x2="100" y1={CHART_HEIGHT - 0.5} y2={CHART_HEIGHT - 0.5} stroke="#e2e8f0" strokeWidth="1" vectorEffect="non-scaling-stroke" />
@@ -131,7 +131,7 @@ function DailyBars({ title, total, days }: { title: string; total: number; days:
             <span className="text-slate-300">{label(active.date)}</span> · <b>{active.value}</b>
           </div>
         )}
-        <div className="mt-1 flex justify-between text-xs text-slate-400">
+        <div className="mt-1 flex justify-between text-xs text-slate-500">
           <span>{days[0] && label(days[0].date)}</span>
           <span>{days.length > 0 && label(days[days.length - 1].date)}</span>
         </div>

@@ -11,35 +11,25 @@ const POINTS = [
 /** Split-screen card shared by the login, register, verify and password pages. */
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children: ReactNode }) {
   return (
-    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-xl shadow-slate-200/60 lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-[#11141b] p-10 text-white lg:block">
-        <div className="pointer-events-none absolute -left-16 -top-16 h-72 w-72 rounded-full bg-brand-500/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 right-0 h-72 w-72 rounded-full bg-fuchsia-500/30 blur-3xl" />
-        <div className="relative flex h-full flex-col">
-          <p className="text-sm font-medium text-brand-200">CampusFlow</p>
-          <h2 className="mt-3 text-3xl font-extrabold leading-tight">
-            Chợ đồ dùng
-            <br />
-            <span className="text-amber-300">của sinh viên, cho sinh viên.</span>
-          </h2>
-          <ul className="mt-10 space-y-4">
-            {POINTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-sm text-white/80">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-                  <Icon size={17} className="text-brand-200" />
-                </span>
-                {text}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-auto pt-10 text-xs text-white/55">Đồ cũ của bạn, kho báu của người khác.</p>
-        </div>
-      </div>
-      <div className="p-6 sm:p-10">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+    <div className="mx-auto grid my-2 max-w-5xl overflow-hidden rounded-lg border border-line bg-surface sm:my-6 lg:grid-cols-[1.1fr_1fr]">
+      <div className="mx-auto w-full max-w-lg self-center p-5 sm:p-10">
+        <h1 className="text-ink">{title}</h1>
         {subtitle && <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>}
         <div className="mt-7">{children}</div>
       </div>
+      <aside className="auth-poster hidden flex-col justify-end lg:flex">
+        <h2 className="display-title px-9 text-[2.65rem]">Chợ đồ cũ <br />của <span className="italic text-[#f1cfac]">sinh viên.</span></h2>
+        <ul className="mt-6 mb-9 space-y-3 px-9">
+          {POINTS.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-center gap-3 text-sm font-medium text-white">
+              <span className="shrink-0 text-[#f1cfac]" aria-hidden>
+                <Icon size={17} />
+              </span>
+              {text}
+            </li>
+          ))}
+        </ul>
+      </aside>
     </div>
   )
 }

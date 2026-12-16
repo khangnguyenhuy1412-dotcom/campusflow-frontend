@@ -18,10 +18,10 @@ export function SupportPage() {
   const tickets = useQuery({ queryKey: ['support', 'list', 'mine'], queryFn: () => supportApi.list(undefined) })
 
   return (
-    <div className="-mt-2 grid h-[calc(100dvh-9.5rem)] overflow-hidden rounded-3xl border border-slate-200/80 bg-surface shadow-sm lg:h-[calc(100dvh-8rem)] lg:grid-cols-[22rem_1fr]">
-      <aside className={cn('flex min-h-0 flex-col border-r border-slate-100', id !== null && 'hidden lg:flex')}>
+    <div className="conversation-frame -mt-2 grid grid-cols-[minmax(0,1fr)] overflow-hidden rounded-lg border border-line bg-surface lg:grid-cols-[20rem_minmax(0,1fr)]">
+      <aside className={cn('flex min-h-0 min-w-0 flex-col border-r border-line', id !== null && 'hidden lg:flex')}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h1 className="text-lg font-bold">Hỗ trợ</h1>
+          <h1 className="text-lg text-ink">Hỗ trợ</h1>
           <Button size="sm" onClick={() => setCreating(true)}>
             <Plus size={14} /> Yêu cầu mới
           </Button>

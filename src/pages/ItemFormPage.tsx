@@ -170,8 +170,8 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
       <Link to={item ? `/items/${item.id}` : '/'} className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
         <ArrowLeft size={16} /> Quay lại
       </Link>
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{item ? 'Sửa tin đăng' : 'Đăng tin mới'}</h1>
-      <p className="mt-1 text-sm text-slate-500">Ảnh rõ ràng và mô tả trung thực giúp món đồ tìm được chủ mới nhanh hơn.</p>
+      <h1 className="text-ink">{item ? 'Sửa tin đăng' : 'Đăng tin mới'}</h1>
+      <p className="mt-2 text-sm text-slate-600">Ảnh rõ ràng và mô tả trung thực giúp món đồ tìm được chủ mới nhanh hơn.</p>
 
       {locked && (
         <div className="mt-4">
@@ -179,7 +179,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-5" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="item-editor mt-7 space-y-6" noValidate>
         <Card>
           <h2 className="mb-1 font-semibold">Hình ảnh</h2>
           <p className="mb-4 text-sm text-slate-500">Tối đa 5 ảnh, chụp đủ sáng và rõ các vết trầy nếu có.</p>
@@ -201,21 +201,21 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
               control={control}
               name="itemType"
               render={({ field }) => (
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-3">
                   {TYPES.map(({ value, label, hint, icon: Icon, tone }) => (
                     <button
                       key={value}
                       type="button"
                       onClick={() => field.onChange(value)}
                       className={cn(
-                        'flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition sm:p-4',
+                        'flex flex-col items-center gap-2 rounded-2xl border-2 px-1 py-3 text-center transition sm:p-4',
                         field.value === value ? 'border-brand-600 bg-brand-50' : 'border-brand-100 hover:border-brand-400',
                       )}
                     >
                       <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl text-white', tone)}>
                         <Icon size={20} />
                       </span>
-                      <span className="text-sm font-semibold">{label}</span>
+                      <span className="text-sm font-semibold max-[359px]:text-xs">{label}</span>
                       <span className="hidden text-xs text-slate-500 sm:block">{hint}</span>
                     </button>
                   ))}
@@ -328,7 +328,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
 
         {error && <ErrorBox message={error} />}
 
-        <div className="sticky bottom-20 z-10 flex justify-end gap-3 rounded-2xl border border-line bg-surface p-3 shadow-lg lg:bottom-4">
+        <div className="flex flex-wrap justify-end gap-1 sm:sticky sm:bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:z-10 sm:mr-16 sm:gap-3 sm:rounded-2xl sm:border sm:border-line sm:bg-surface sm:p-3 sm:shadow-lg lg:bottom-4 lg:mr-0">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             Hủy
           </Button>
