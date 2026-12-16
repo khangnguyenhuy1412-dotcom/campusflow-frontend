@@ -1,0 +1,80 @@
+# Continuous deployment of the web app to the AWS EC2 server (served by Caddy, see the backend repo's deploy/):
+#   push to main -> lint + tests + build -> upload to web/releases/<commit> -> switch web/current atomically.
+# Files of the previous release are copied into the new one, so a tab opened before the deploy can still
+# load its lazy-loaded chunks. The last 5 releases are kept for a quick manual rollback.
+#
+# Setup: repository variables DEPLOY_ENABLED=true and PUBLIC_URL=https://<domain>;
+#        repository secrets EC2_HOST, EC2_SSH_KEY, EC2_KNOWN_HOSTS (same values as in the backend repo).
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy to EC2
+    needs: test
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: ${{ vars.PUBLIC_URL }}
+    env:
+      TARGET: deploy@${{ secrets.EC2_HOST }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: SSH key and pinned host key
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  StrictHostKeyChecking yes\n' > ~/.ssh/config
+
+      - name: Upload release
+        run: |
+          release="${GITHUB_SHA::12}"
+          echo "RELEASE=$release" >> "$GITHUB_ENV"
+          rsync -az --chmod=D755,F644 dist/ "$TARGET:/srv/campusflow/web/releases/$release/"
+
+      - name: Switch to the new release
+        run: |
+          # shellcheck disable=SC2029 # RELEASE is meant to expand here, on the runner
+          ssh "$TARGET" "RELEASE='$RELEASE' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd /srv/campusflow/web
+          if [ -d current/assets ]; then
+            cp -rn current/assets/. "releases/$RELEASE/assets/"
+          fi
+          ln -sfn "releases/$RELEASE" current.next
+          mv -T current.next current
+          ls -1t releases | tail -n +6 | while read -r old; do [ "$old" = "$RELEASE" ] || rm -rf "releases/$old"; done
+          echo "web/current -> releases/$RELEASE"
+          REMOTE
+
+      - name: Smoke test through Cloudflare
+        if: vars.PUBLIC_URL != ''
+        run: |
+          curl -fsS --retry 5 --retry-delay 3 --retry-all-errors "${{ vars.PUBLIC_URL }}/" | grep -q '<div id="root">'
+          echo "Smoke test passed"
