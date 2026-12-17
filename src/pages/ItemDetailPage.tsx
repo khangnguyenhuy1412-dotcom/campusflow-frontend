@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  Maximize2,
+  X,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -16,7 +18,7 @@ import {
   Star,
   Trash2,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
@@ -47,7 +49,7 @@ export function ItemDetailPage() {
 
   return (
     // keyed by item: moving to another listing (e.g. from "Tin tương tự") starts with fresh forms and panels
-    <div key={item.data.id} className="space-y-5 sm:space-y-7">
+    <div key={item.data.id} className="detail-page space-y-5 sm:space-y-7">
       <nav aria-label="Đường dẫn tin đăng" className="flex flex-wrap items-center gap-1.5 text-sm text-slate-600">
         <Link to="/" className="hover:text-slate-800">
           Trang chủ
@@ -59,15 +61,14 @@ export function ItemDetailPage() {
         </Link>
       </nav>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-10">
         <Gallery key={item.data.id} item={item.data} />
         <div className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:max-[76rem]:top-32">
           <ActionPanel item={item.data} />
-          <SellerCard item={item.data} />
         </div>
         <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
-          <Card className="rounded-3xl">
-            <h2 className="mb-3 text-lg font-semibold">Mô tả chi tiết</h2>
+          <Card className="item-description">
+            <h2 className="display-title mb-3 text-3xl">Mô tả chi tiết</h2>
             <p className="whitespace-pre-line text-[15px] leading-relaxed text-slate-700">{item.data.description}</p>
             <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm sm:grid-cols-3">
               <Spec label="Tình trạng" value={CONDITION_LABELS[item.data.condition]} />
@@ -105,17 +106,37 @@ function Gallery({ item }: { item: ItemDetail }) {
   const images = [...item.images].sort((a, b) => Number(b.primary) - Number(a.primary) || a.sortOrder - b.sortOrder)
   const [selected, setSelected] = useState(0)
   const current = images[selected]
+  const viewer = useRef<HTMLDialogElement>(null)
   const go = (step: number) => setSelected((index) => (index + step + images.length) % images.length)
 
   return (
     <div className="space-y-3">
       <div
-        className={cn('group relative overflow-hidden rounded-3xl border border-line shadow-panel', current ? 'aspect-[4/3] max-h-[30rem] bg-surface' : 'h-40 sm:h-60 lg:h-[21rem]')}
+        className={cn('group relative overflow-hidden rounded-md', current ? 'aspect-[4/3] max-h-[36rem] bg-mist' : 'h-40 sm:h-60 lg:h-[21rem]')}
       >
         {current ? (
           <>
             <img src={assetUrl(current.url) ?? undefined} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-2xl" />
-            <img src={assetUrl(current.url) ?? undefined} alt={item.title} className="relative h-full w-full object-contain" />
+            <button className="relative block size-full cursor-zoom-in" type="button" onClick={() => viewer.current?.showModal()} aria-label={`Phóng to ảnh của ${item.title}`}>
+              <img src={assetUrl(current.url) ?? undefined} alt={item.title} className="size-full object-contain" />
+              <span className="absolute right-3 top-3 rounded-full bg-surface/90 p-2.5 text-ink"><Maximize2 size={17} /></span>
+            </button>
+            <dialog ref={viewer} className="photo-viewer" aria-label={item.title}
+              onClick={(event) => { if (event.target === event.currentTarget) viewer.current?.close() }}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowLeft') go(-1)
+                if (event.key === 'ArrowRight') go(1)
+              }}
+            >
+              <img src={assetUrl(current.url) ?? undefined} alt={item.title} className="max-h-[82dvh] max-w-[94vw] object-contain" />
+              <button type="button" aria-label="Đóng ảnh" onClick={() => viewer.current?.close()}><X size={21} /></button>
+              {images.length > 1 && (
+                <>
+                  <button type="button" aria-label="Xem ảnh trước" onClick={() => go(-1)}><ChevronLeft /></button>
+                  <button type="button" aria-label="Xem ảnh tiếp theo" onClick={() => go(1)}><ChevronRight /></button>
+                </>
+              )}
+            </dialog>
           </>
         ) : (
           <MissingPhoto icon={item.category.iconUrl} />
@@ -151,7 +172,7 @@ function Gallery({ item }: { item: ItemDetail }) {
               aria-label={`Ảnh ${index + 1}`}
               aria-pressed={index === selected}
               className={cn(
-                'h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition',
+                'size-12 shrink-0 sm:size-20 overflow-hidden rounded-xl border-2 transition',
                 index === selected ? 'border-brand-500 shadow-md' : 'border-transparent opacity-70 hover:opacity-100',
               )}
             >
@@ -231,7 +252,7 @@ function ActionPanel({ item }: { item: ItemDetail }) {
   }
 
   return (
-    <Card className="space-y-4 rounded-lg p-4 sm:space-y-5 sm:p-6">
+    <Card className="item-summary space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={item.itemType === 'SALE' ? 'brand' : item.itemType === 'GIVEAWAY' ? 'emerald' : 'amber'}>{ITEM_TYPE_LABELS[item.itemType]}</Badge>
         <Badge>{CONDITION_LABELS[item.condition]}</Badge>
@@ -246,7 +267,7 @@ function ActionPanel({ item }: { item: ItemDetail }) {
           {priceLabel(item.itemType, item.price)}
         </p>
       </div>
-      <div className="space-y-2 border-y border-line py-4 text-sm text-slate-600">
+      <div className="item-meta flex flex-wrap gap-x-4 gap-y-2 text-sm text-slate-600">
         {item.location && (
           <p className="flex items-center gap-2">
             <MapPin size={16} className="text-slate-400" /> {item.location}
@@ -269,6 +290,8 @@ function ActionPanel({ item }: { item: ItemDetail }) {
           )}
         </p>
       </div>
+
+      <SellerCard item={item} />
 
       {admin ? (
         // Admin accounts only moderate; buying, chatting and saving are for students
@@ -308,12 +331,12 @@ function ActionPanel({ item }: { item: ItemDetail }) {
           </Link>
         </div>
       ) : available ? (
-        <div className="space-y-2">
+        <div className="purchase-actions">
           <Button size="lg" className="w-full" onClick={() => guard(() => setRequesting(true))}>
             {REQUEST_ACTION_LABELS[item.itemType]}
           </Button>
-          <div className="flex gap-2 max-sm:pr-7">
-            <Button size="lg" variant="secondary" className="flex-1 max-[374px]:px-2 max-[374px]:text-sm" loading={startChat.isPending} onClick={() => guard(() => startChat.mutate())}>
+          <div className="flex gap-2">
+            <Button size="lg" variant="secondary" aria-label="Nhắn tin" className="flex-1 max-[374px]:px-2 max-[374px]:text-sm" loading={startChat.isPending} onClick={() => guard(() => startChat.mutate())}>
               <MessageCircle size={18} /> Nhắn tin
             </Button>
             <FavoriteButton itemId={item.id} ownerId={item.owner.id} variant="button" className="h-12 max-[374px]:px-2" />
@@ -343,9 +366,9 @@ function ActionPanel({ item }: { item: ItemDetail }) {
 function SellerCard({ item }: { item: ItemDetail }) {
   const owner = item.owner
   return (
-    <Link to={`/users/${owner.id}`} className="block">
-      <Card className="flex items-center gap-4 transition hover:border-brand-200 hover:shadow-md">
-        <Avatar name={owner.fullName} url={owner.avatarUrl} size={56} />
+    <Link to={`/users/${owner.id}`} className="seller-strip block">
+      <Card className="flex items-center gap-3 transition">
+        <Avatar name={owner.fullName} url={owner.avatarUrl} size={46} />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 font-semibold text-slate-900">
             <span className="truncate">{owner.fullName}</span>
@@ -377,7 +400,7 @@ function SimilarItems({ item }: { item: ItemDetail }) {
   if (!others.length) return null
   return (
     <section>
-      <h2 className="mb-4 text-xl font-bold tracking-tight">Tin tương tự</h2>
+      <h2 className="display-title mb-4 text-3xl">Tin tương tự</h2>
       <ItemGrid>
         {others.map((other) => (
           <ItemCard key={other.id} item={other} />

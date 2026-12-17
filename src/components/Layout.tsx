@@ -84,7 +84,7 @@ export function Layout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="site-shell flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-header">
         <div className={cn('site-bar', heroSearch && !admin && 'site-cover', member && 'site-member')}>
           <Logo to={admin ? '/admin' : '/'} />
@@ -295,7 +295,7 @@ function MobileNav() {
   const { status, user } = useAuth()
   if (isAdmin(user?.roles)) {
     return (
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav className="mobile-navigation fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
         <NavLink to="/admin" end className={mobileTab}>
           <ShieldAlert size={22} /> Quản trị
         </NavLink>
@@ -312,14 +312,14 @@ function MobileNav() {
     )
   }
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="mobile-navigation fixed inset-x-0 bottom-0 z-20 flex items-center border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       <NavLink to="/" end className={mobileTab}>
         <Compass size={22} /> Khám phá
       </NavLink>
       <NavLink to="/wanted" className={mobileTab}>
         <Search size={22} /> Tìm đồ
       </NavLink>
-      <Link to={status === 'authenticated' ? '/items/new' : '/login'} className="-mt-5 flex flex-1 flex-col items-center gap-0.5 text-xs font-semibold text-brand-700">
+      <Link to={status === 'authenticated' ? '/items/new' : '/login'} className="post-tab -mt-5 flex flex-1 flex-col items-center gap-0.5 text-xs font-semibold text-brand-700">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-canvas ring-4 ring-surface">
           <Plus size={26} aria-hidden />
         </span>

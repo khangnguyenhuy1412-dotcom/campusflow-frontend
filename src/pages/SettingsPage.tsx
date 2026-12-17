@@ -20,13 +20,24 @@ export function SettingsPage() {
   const { user } = useAuth()
   if (!user) return null
   return (
-    <div className="account-settings mx-auto max-w-3xl space-y-6">
+    <div className="account-settings mx-auto max-w-6xl">
       <PageHeader title="Cài đặt tài khoản" subtitle={user.email} />
-      <ProfileSection user={user} />
-      <PasswordSection />
-      <NotificationSection user={user} />
-      <FollowingSection />
-      <BlockedSection />
+      <div className="settings-layout">
+        <nav aria-label="Mục cài đặt">
+          <a href="#ho-so">Hồ sơ</a>
+          <a href="#mat-khau">Đổi mật khẩu</a>
+          <a href="#email">Email thông báo</a>
+          <a href="#theo-doi">Đang theo dõi</a>
+          <a href="#da-chan">Người đã chặn</a>
+        </nav>
+        <div className="min-w-0 space-y-5">
+          <div id="ho-so"><ProfileSection user={user} /></div>
+          <div id="mat-khau"><PasswordSection /></div>
+          <div id="email"><NotificationSection user={user} /></div>
+          <div id="theo-doi"><FollowingSection /></div>
+          <div id="da-chan"><BlockedSection /></div>
+        </div>
+      </div>
     </div>
   )
 }

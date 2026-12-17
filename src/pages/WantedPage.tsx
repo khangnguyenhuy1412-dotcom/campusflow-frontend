@@ -49,7 +49,7 @@ export function WantedPage() {
 
   return (
     <div className="space-y-6">
-      <section className="wanted-banner px-5 py-7 sm:px-9 sm:py-10">
+      <section className="wanted-banner px-6 py-9 sm:px-12 sm:py-14">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-xl">
             <h1 className="text-paper">Chưa ai bán <span className="italic text-[#f1cfac]">món bạn cần?</span></h1>
@@ -173,7 +173,7 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
   const keywords = post.keywords.split(/[,;]/).map((word) => word.trim()).filter(Boolean)
 
   return (
-    <Card className={cn('flex flex-col gap-3 transition hover:shadow-md', showMatches && 'md:col-span-2 xl:col-span-3')}>
+    <Card className={cn('wanted-card flex flex-col gap-3 transition hover:border-brand-300', showMatches && 'md:col-span-2 xl:col-span-3')}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar name={post.user.fullName} url={post.user.avatarUrl} size={40} />

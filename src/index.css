@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./market.css";
+@import "./pages.css";
+@import "./transactions.css";
 
 @theme {
   --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
@@ -245,12 +247,6 @@ main tbody tr:hover { background: var(--color-slate-50); }
   &::-webkit-scrollbar { display: none; }
 }
 
-.auth-poster {
-  min-height: 32rem;
-  padding-top: 11rem;
-  color: white;
-  background: linear-gradient(0deg, #1c130efc 8%, #1c130ef2 48%, #1c130e30 88%), url('/study-desk-small.webp') 79% center / cover;
-}
 .wanted-banner {
   color: white;
   background: linear-gradient(90deg, #20150efc, #20150ecc 49%, #20150e38), url('/study-desk-small.webp') center 50% / cover;

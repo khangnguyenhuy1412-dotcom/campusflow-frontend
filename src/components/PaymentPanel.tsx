@@ -30,14 +30,14 @@ export function PaymentPanel({ request, isBuyer }: { request: ExchangeRequest; i
   if (payment.isPending || (!latest && !canPay)) return null
 
   return (
-    <Card className="space-y-3">
+    <Card className="payment-panel space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
           <CreditCard size={20} />
         </span>
         {/* basis-52: on phones the status badge wraps below instead of squeezing the text */}
         <div className="min-w-0 flex-1 basis-52">
-          <p className="font-semibold">Thanh toán trực tuyến</p>
+          <p className="display-title text-2xl">Thanh toán trực tuyến</p>
           <p className="text-sm text-slate-500">
             {formatPrice(latest?.amount ?? request.agreedPrice ?? request.item.price)} · tiền được giữ đến khi hai bạn xác nhận bàn giao
           </p>

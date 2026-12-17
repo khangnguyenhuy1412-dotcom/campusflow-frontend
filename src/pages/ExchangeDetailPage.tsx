@@ -62,12 +62,12 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
   })
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="exchange-page mx-auto max-w-5xl space-y-6">
       <Link to={`/exchanges${isOwner ? '' : '?tab=sent'}`} className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
         <ArrowLeft size={16} /> Tất cả giao dịch
       </Link>
 
-      <Card className="p-6">
+      <Card className="exchange-overview p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-slate-500">Giao dịch #{request.id}</p>
@@ -77,22 +77,13 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
         </div>
 
         {!closed && (
-          <ol className="mt-6 grid grid-cols-4 gap-2">
+          <ol className="exchange-progress mt-6 grid grid-cols-4 gap-2" aria-label="Tiến trình giao dịch">
             {STEPS.map((label, index) => {
               const done = index < stepOf(request)
               return (
-                <li key={label} className="flex flex-col items-center gap-2 text-center">
-                  <span className="flex w-full items-center">
-                    <span className={cn('h-0.5 flex-1', index === 0 ? 'bg-transparent' : done ? 'bg-brand-500' : 'bg-slate-200')} />
-                    <span
-                      className={cn(
-                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                        done ? 'bg-brand-gradient text-white' : 'bg-slate-100 text-slate-400',
-                      )}
-                    >
-                      {done ? <Check size={16} /> : index + 1}
-                    </span>
-                    <span className={cn('h-0.5 flex-1', index === STEPS.length - 1 ? 'bg-transparent' : index + 1 < stepOf(request) ? 'bg-brand-500' : 'bg-slate-200')} />
+                <li key={label} aria-current={index === stepOf(request) ? 'step' : undefined} className="flex flex-col gap-2">
+                  <span className={cn('flex h-5 items-center text-sm font-semibold tabular-nums', done && 'step-complete')}>
+                    {done ? <Check size={17} aria-label="Đã xong" /> : String(index + 1).padStart(2, '0')}
                   </span>
                   <span className={cn('text-xs font-medium', done ? 'text-slate-800' : 'text-slate-400')}>{label}</span>
                 </li>
@@ -111,7 +102,7 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
           ) : null}
         </div>
 
-        <div className="mt-6 flex items-start gap-3 rounded-2xl bg-slate-50 p-4">
+        <div className="mt-5 flex items-start gap-3 rounded-md bg-mist p-4">
           <Avatar name={request.requester.fullName} url={request.requester.avatarUrl} size={36} />
           <div className="min-w-0">
             <p className="text-sm">
@@ -176,7 +167,7 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
       {request.status === 'ACCEPTED' && (
         <div className="grid gap-6 md:grid-cols-2">
           <Card className="space-y-4">
-            <h2 className="font-semibold">Liên hệ để hẹn gặp</h2>
+            <h2 className="display-title text-2xl">Liên hệ để hẹn gặp</h2>
             {request.counterpartContact && (
               <div className="space-y-2 text-sm">
                 <p className="font-medium">{request.counterpartContact.fullName}</p>

@@ -51,7 +51,7 @@ function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean
       {open && (
         <section
           aria-label={label}
-          className="fixed bottom-36 right-3 z-30 flex h-[min(560px,calc(100dvh-11rem))] w-[min(390px,calc(100vw-1.5rem))] animate-pop-in flex-col overflow-hidden rounded-3xl border border-slate-200 bg-surface shadow-2xl lg:bottom-24 lg:right-6"
+          className="help-window fixed bottom-36 right-3 z-30 flex h-[min(560px,calc(100dvh-11rem))] w-[min(390px,calc(100vw-1.5rem))] animate-pop-in flex-col overflow-hidden rounded-3xl border border-slate-200 bg-surface shadow-2xl lg:bottom-24 lg:right-6"
         >
           {children}
         </section>
@@ -60,7 +60,7 @@ function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean
         onClick={onToggle}
         aria-label={open ? 'Đóng hỗ trợ' : label}
         aria-expanded={open}
-        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-2 z-30 flex size-11 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg ring-2 ring-surface transition hover:bg-brand-500 active:scale-95 lg:bottom-6 lg:right-6 lg:size-14"
+        className="help-trigger fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-2 z-30 flex size-11 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg ring-2 ring-surface transition hover:bg-brand-500 active:scale-95 lg:bottom-6 lg:right-6 lg:size-14"
       >
         {open ? <X size={24} /> : <MessageCircleQuestion size={26} />}
         {!open && badge ? (

@@ -51,7 +51,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthCard title="Đăng nhập" subtitle="Chào mừng bạn quay lại CampusFlow">
+    <AuthCard title="Đăng nhập" subtitle={state?.from ? 'Đăng nhập để tiếp tục việc bạn đang làm.' : 'Chào mừng bạn quay lại CampusFlow.'}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {state?.message && <SuccessBox>{state.message}</SuccessBox>}
         {error && <ErrorBox message={error} />}

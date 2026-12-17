@@ -48,7 +48,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 // Use a solid primary action with quieter secondary controls.
 const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-600 text-white hover:bg-brand-500 disabled:opacity-60',
+    'ui-primary bg-ink text-canvas hover:bg-brand-800 disabled:opacity-60',
   deal: 'bg-deal-700 text-white hover:bg-deal-800 disabled:opacity-60',
   secondary: 'border border-slate-300 bg-surface text-ink hover:border-ink disabled:opacity-60',
   soft: 'bg-mist text-ink hover:bg-line disabled:opacity-60',
@@ -72,7 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 disabled:cursor-not-allowed',
+        'ui-button inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 disabled:cursor-not-allowed',
         BUTTON_STYLES[variant],
         BUTTON_SIZES[size],
         className,
@@ -91,7 +91,7 @@ const CONTROL =
 
 function FieldShell({ label, error, hint, htmlFor, children }: { label?: string; error?: string; hint?: string; htmlFor?: string; children: ReactNode }) {
   return (
-    <div className="block">
+    <div className="ui-field block">
       {label && (
         <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold text-slate-800">
           {label}
@@ -207,12 +207,12 @@ export function Badge({ children, tone = 'slate', className = '' }: { children: 
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={cn('rounded-2xl border border-line bg-surface p-5', className)}>{children}</div>
+  return <div className={cn('ui-card rounded-2xl border border-line bg-surface p-5', className)}>{children}</div>
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+    <div className="page-heading mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
       <div className="min-w-0">
         <h1 className="text-ink">{title}</h1>
         {subtitle && <p className="mt-1.5 text-sm text-slate-600 [overflow-wrap:anywhere]">{subtitle}</p>}
@@ -224,7 +224,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function EmptyState({ icon, title, description, action }: { icon: ReactNode; title: string; description?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center border-y border-line bg-mist/40 px-5 py-10 text-center sm:py-14">
+    <div className="empty-panel flex flex-col items-center px-5 py-10 text-center sm:py-14">
       <div className="mb-3 flex size-12 items-center justify-center text-brand-700">{icon}</div>
       <p className="display-title text-2xl text-ink">{title}</p>
       {description && <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600">{description}</p>}
@@ -235,7 +235,7 @@ export function EmptyState({ icon, title, description, action }: { icon: ReactNo
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (value: T) => void; tabs: { value: T; label: ReactNode }[] }) {
   return (
-    <div className="scrollbar-none inline-flex max-w-full gap-5 overflow-x-auto border-b border-line" role="tablist">
+    <div className="section-tabs scrollbar-none inline-flex max-w-full gap-5 overflow-x-auto border-b border-line" role="tablist">
       {tabs.map((tab) => (
         <button
           key={tab.value}
@@ -293,7 +293,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative max-h-[90vh] w-full animate-pop-in overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-2xl sm:rounded-3xl',
+          'ui-modal relative max-h-[90dvh] w-full animate-pop-in overflow-y-auto rounded-t-3xl border border-line bg-surface p-6 shadow-2xl sm:rounded-3xl',
           size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md',
         )}
       >

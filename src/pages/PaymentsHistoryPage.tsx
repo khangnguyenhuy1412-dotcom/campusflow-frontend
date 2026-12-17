@@ -16,7 +16,7 @@ export function PaymentsHistoryPage() {
   const payments = useQuery({ queryKey: ['payments', 'history', page], queryFn: () => paymentsApi.history(page), placeholderData: keepPreviousData })
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-4xl">
       <PageHeader title="Lịch sử thanh toán" subtitle="Các khoản bạn đã trả hoặc nhận qua thanh toán trực tuyến (giả lập)." />
       {payments.isPending ? (
         <Skeleton className="h-40" />
@@ -26,15 +26,15 @@ export function PaymentsHistoryPage() {
         <EmptyState icon={<Wallet size={26} />} title="Chưa có thanh toán nào" description="Khi mua món đồ có giá, bạn có thể thanh toán trực tuyến sau khi người bán chấp nhận yêu cầu." />
       ) : (
         <>
-          <Card className="divide-y divide-slate-100 overflow-hidden p-0">
+          <Card className="payment-history divide-y divide-line">
             {payments.data.content.map((payment) => (
-              <Link key={payment.id} to={`/exchanges/${payment.exchangeRequestId}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-slate-50">
+              <Link key={payment.id} to={`/exchanges/${payment.exchangeRequestId}`} className="payment-row transition hover:bg-mist">
                 <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', payment.payer ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600')}>
                   {payment.payer ? <ArrowUpRight size={18} /> : <ArrowDownLeft size={18} />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">{payment.itemTitle}</p>
-                  <p className="truncate text-xs text-slate-500">
+                  <p className="line-clamp-2 font-medium">{payment.itemTitle}</p>
+                  <p className="mt-1 text-xs text-slate-600 [overflow-wrap:anywhere]">
                     {payment.payer ? `Trả cho ${payment.payeeName}` : `Nhận từ ${payment.payerName}`} · {timeAgo(payment.createdAt)} · {payment.txnRef}
                   </p>
                 </div>

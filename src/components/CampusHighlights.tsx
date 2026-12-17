@@ -1,24 +1,33 @@
+import type { MouseEvent } from 'react'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { CampusTopic } from './campusTopics'
 
+function focusListings(event: MouseEvent<HTMLAnchorElement>) {
+  // Category links change only the query, so the pathname-based scroll reset may not run.
+  if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
+    window.scrollTo(0, 0)
+    document.getElementById('tin-moi')?.focus({ preventScroll: true })
+  }
+}
+
 export function CampusTopics({ topics }: { topics: CampusTopic[] }) {
   return (
     <section id="theo-chu-de" className="campus-topics" aria-labelledby="topics-heading" tabIndex={-1}>
-      <h2 id="topics-heading" className="display-title">Một ngày <em>sinh viên</em></h2>
+      <div className="topic-heading flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <h2 id="topics-heading" className="display-title">Một ngày <em>sinh viên</em></h2>
+        <div className="flex flex-wrap gap-x-6 text-sm font-medium text-brand-700">
+          <Link to="/?type=GIVEAWAY" onClick={focusListings}>Góc 0 đồng <ArrowUpRight size={16} aria-hidden /></Link>
+          <Link to="/?maxPrice=100000" onClick={focusListings}>Đến 100.000 ₫ <ArrowUpRight size={16} aria-hidden /></Link>
+        </div>
+      </div>
       <div className="topic-gallery">
         {topics.map(({ category, title, image }) => (
           <Link
             key={category.id}
             to={'/?categoryId=' + category.id}
             className="campus-topic"
-            onClick={(event) => {
-              // Category links change only the query, so the pathname-based scroll reset may not run.
-              if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
-                window.scrollTo(0, 0)
-                document.getElementById('tin-moi')?.focus({ preventScroll: true })
-              }
-            }}
+            onClick={focusListings}
           >
             <span className="topic-image">
               <img src={image} loading="lazy" decoding="async" width="768" height="768" alt="" />

@@ -17,7 +17,7 @@ export function MissingPhoto({ icon }: { icon: string | null }) {
   )
 }
 
-export function ItemCard({ item, showStatus = false }: { item: ItemSummary; showStatus?: boolean }) {
+export function ItemCard({ item, showStatus = false, compact = false }: { item: ItemSummary; showStatus?: boolean; compact?: boolean }) {
   const thumbnail = assetUrl(item.thumbnailUrl)
   const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null)
 
@@ -35,13 +35,13 @@ export function ItemCard({ item, showStatus = false }: { item: ItemSummary; show
         ) : (
           <MissingPhoto icon={item.category.iconUrl} />
         )}
-        {showStatus && item.status !== 'AVAILABLE' && (
+        {showStatus && !compact && item.status !== 'AVAILABLE' && (
           <span className="absolute left-2 top-2 max-w-[calc(100%-3.5rem)] rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-ink">
             {STATUS_LABELS[item.status]}
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1 pt-2.5 sm:pt-3.5">
+      <div className="listing-copy flex flex-1 flex-col gap-1 pt-2.5 sm:pt-3.5">
         <h3 className="font-sans text-sm font-medium leading-snug tracking-[-0.02em] text-ink max-xl:min-h-[2.75em] sm:text-base">
           <Link to={`/items/${item.id}`} className="line-clamp-2 break-words text-pretty after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand-600 group-hover:text-brand-700">
             {item.title}
@@ -54,7 +54,7 @@ export function ItemCard({ item, showStatus = false }: { item: ItemSummary; show
           <span>{CONDITION_LABELS[item.condition]}</span>
           <span className="whitespace-nowrap">{timeAgo(item.createdAt)}</span>
         </p>
-        <div className="mt-auto flex min-w-0 flex-col gap-1 text-[11px] text-slate-600 sm:text-xs lg:flex-row lg:flex-wrap lg:justify-between lg:gap-x-2">
+        <div className="listing-byline mt-auto flex min-w-0 flex-col gap-1 text-[11px] text-slate-600 sm:text-xs lg:flex-row lg:flex-wrap lg:justify-between lg:gap-x-2">
           <span className="flex min-w-0 items-center gap-1.5">
             {item.owner.avatarUrl && <Avatar name={item.owner.fullName} url={item.owner.avatarUrl} size={18} className="ring-0" />}
             <span className="truncate">{item.owner.fullName}</span>
@@ -67,6 +67,11 @@ export function ItemCard({ item, showStatus = false }: { item: ItemSummary; show
           )}
         </div>
       </div>
+      {compact && (
+        <p className={`saved-status ${item.status === 'AVAILABLE' ? 'text-deal-700' : 'text-brand-700'}`}>
+          {item.status === 'AVAILABLE' ? 'Còn nhận yêu cầu' : STATUS_LABELS[item.status]}
+        </p>
+      )}
       <FavoriteButton itemId={item.id} ownerId={item.owner.id} className="absolute right-0 top-0 z-10 sm:right-1.5 sm:top-1.5" />
     </article>
   )

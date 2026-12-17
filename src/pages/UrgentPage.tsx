@@ -53,7 +53,7 @@ export function UrgentPage() {
   const myClosed = (mine.data ?? []).filter((request) => request.status !== 'OPEN' || request.expired)
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="urgent-page mx-auto max-w-4xl space-y-6">
       <PageHeader
         title="Cần gấp ở trường"
         subtitle="Cần mượn sạc, bút chì 2B, ô che mưa… ngay bây giờ? Đăng nhanh, sinh viên cùng trường đang online sẽ được báo ngay. Tin tự ẩn sau 30–120 phút."

@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Heart } from 'lucide-react'
+import { ArrowRight, Grid2X2, Heart, List } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { favoritesApi } from '../api/endpoints'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
@@ -9,6 +10,7 @@ import { errorMessage } from '../lib/errors'
 
 /** /me/favorites: listings the student saved, most recently saved first. */
 export function FavoritesPage() {
+  const [isList, setIsList] = useState(true)
   const [params, setParams] = useSearchParams()
   const page = Number(params.get('page')) || 0
   const favorites = useQuery({
@@ -18,18 +20,24 @@ export function FavoritesPage() {
   })
 
   return (
-    <div>
-      <div className="mb-7 flex items-center gap-4 border-b border-line pb-5">
-        <span className="shrink-0 text-brand-700" aria-hidden>
-          <Heart size={30} strokeWidth={1.4} />
-        </span>
+    <div className="saved-page">
+      <div className="page-heading mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-ink">Tin đã lưu</h1>
-          <p className="mt-1 text-sm text-slate-600">Xem lại những món bạn đã bấm tim.</p>
+          <h1>Tin đã lưu {favorites.data && <em className="text-brand-700">({favorites.data.totalElements})</em>}</h1>
+          <p className="mt-2 text-sm text-slate-600">Lưu tin để xem lại. Người khác vẫn có thể nhận món đồ trước bạn.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-brand-700 hover:underline">
+            Khám phá thêm <ArrowRight size={16} aria-hidden />
+          </Link>
+          <div className="saved-switch" role="group" aria-label="Cách hiển thị">
+            <button type="button" aria-label="Danh sách" aria-pressed={isList} onClick={() => setIsList(true)}><List size={18} /></button>
+            <button type="button" aria-label="Lưới" aria-pressed={!isList} onClick={() => setIsList(false)}><Grid2X2 size={17} /></button>
+          </div>
         </div>
       </div>
       {favorites.isPending ? (
-        <ItemGrid>
+        <ItemGrid className={isList ? 'saved-list' : ''}>
           {[0, 1, 2, 3].map((index) => (
             <ItemCardSkeleton key={index} />
           ))}
@@ -49,9 +57,9 @@ export function FavoritesPage() {
         />
       ) : (
         <>
-          <ItemGrid>
+          <ItemGrid className={isList ? 'saved-list' : ''}>
             {favorites.data.content.map((item) => (
-              <ItemCard key={item.id} item={item} showStatus />
+              <ItemCard key={item.id} item={item} showStatus compact={isList} />
             ))}
           </ItemGrid>
           <Pagination page={favorites.data.page} totalPages={favorites.data.totalPages} onChange={(next) => setParams(next ? { page: String(next) } : {})} />
