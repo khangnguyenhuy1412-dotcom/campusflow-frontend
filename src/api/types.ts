@@ -304,6 +304,11 @@ export interface PublicProfile {
   verified: boolean
   joinedAt: string
   followerCount: number
+  coverUrl: string | null
+  bio: string | null
+  verifiedDeals: number
+  giftsGiven: number
+  acceptsDirectChat: boolean
 }
 
 export type ExchangeStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED'
@@ -413,7 +418,7 @@ export interface WantedPostInput {
 
 export interface Conversation {
   id: number
-  item: { id: number; title: string; thumbnailUrl: string | null; status: ItemStatus }
+  item: { id: number; title: string; thumbnailUrl: string | null; status: ItemStatus } | null
   counterpart: UserSummary
   /** True when the viewer started the chat (is interested in the item). */
   buyer: boolean

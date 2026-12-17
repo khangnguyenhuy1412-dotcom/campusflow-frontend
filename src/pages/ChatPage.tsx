@@ -1,16 +1,16 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Loader2, MessageCircle, SendHorizontal } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { ArrowLeft, Loader2, MessageCircle, Package, SendHorizontal } from 'lucide-react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
-import { chatApi } from '../api/endpoints'
+import { chatApi, usersApi } from '../api/endpoints'
 import type { ChatMessage, Conversation, Page } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { BlockButton } from '../components/BlockButton'
 import { CounterpartSafetyBanner, MessageWarning } from '../components/ChatSafety'
 import { AttachButton, AttachmentView, PendingAttachment } from '../components/MessageAttachment'
-import { Avatar, EmptyState, ErrorBox, Skeleton, Spinner } from '../components/ui'
+import { Avatar, Button, EmptyState, ErrorBox, Modal, Skeleton, Spinner } from '../components/ui'
 import { onChatMessage } from '../realtime/events'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
@@ -67,7 +67,7 @@ function ConversationRow({ conversation, active }: { conversation: Conversation;
     >
       <div className="relative">
         <Avatar name={conversation.counterpart.fullName} url={conversation.counterpart.avatarUrl} size={46} />
-        {conversation.item.thumbnailUrl && (
+        {conversation.item?.thumbnailUrl && (
           <img src={assetUrl(conversation.item.thumbnailUrl) ?? undefined} alt="" className="absolute -bottom-1 -right-1 h-6 w-6 rounded-md object-cover ring-2 ring-white" />
         )}
       </div>
@@ -76,7 +76,7 @@ function ConversationRow({ conversation, active }: { conversation: Conversation;
           <p className={cn('truncate text-sm', conversation.unreadCount ? 'font-bold text-slate-900' : 'font-medium text-slate-800')}>{conversation.counterpart.fullName}</p>
           {conversation.lastMessageAt && <span className="shrink-0 text-xs text-slate-400">{timeAgo(conversation.lastMessageAt)}</span>}
         </div>
-        <p className="truncate text-xs text-slate-400">{conversation.item.title}</p>
+        <p className="truncate text-xs text-slate-400">{conversation.item?.title ?? 'Tin nhắn trực tiếp'}</p>
         <div className="flex items-center justify-between gap-2">
           <p className={cn('truncate text-sm', conversation.unreadCount ? 'font-medium text-slate-800' : 'text-slate-500')}>
             {conversation.lastMessagePreview ?? 'Bắt đầu trò chuyện'}
@@ -188,17 +188,19 @@ function Thread({ conversationId }: { conversationId: number }) {
             </Link>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{info.counterpart.fullName}</p>
-              <p className="truncate text-xs text-slate-500">{info.buyer ? 'Bạn đang hỏi về món của họ' : 'Đang hỏi về món của bạn'}</p>
+              <p className="truncate text-xs text-slate-500">{!info.item ? 'Tin nhắn trực tiếp' : info.buyer ? 'Bạn đang hỏi về món của họ' : 'Đang hỏi về món của bạn'}</p>
             </div>
-            <Link to={`/items/${info.item.id}`} className="chat-item flex items-center gap-2 rounded-md bg-mist p-1.5 pr-3 transition hover:bg-brand-100">
-              <span className="size-9 shrink-0 overflow-hidden rounded-md bg-slate-100 empty:hidden">
-                {info.item.thumbnailUrl && <img src={assetUrl(info.item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
-              </span>
-              <span className="min-w-0 sm:max-w-40">
-                <span className="block truncate text-xs font-medium">{info.item.title}</span>
-                <span className="block text-xs text-slate-400">{STATUS_LABELS[info.item.status]}</span>
-              </span>
-            </Link>
+            {info.item && (
+              <Link to={`/items/${info.item.id}`} className="chat-item flex items-center gap-2 rounded-md bg-mist p-1.5 pr-3 transition hover:bg-brand-100">
+                <span className="size-9 shrink-0 overflow-hidden rounded-md bg-slate-100 empty:hidden">
+                  {info.item.thumbnailUrl && <img src={assetUrl(info.item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
+                </span>
+                <span className="min-w-0 sm:max-w-40">
+                  <span className="block truncate text-xs font-medium">{info.item.title}</span>
+                  <span className="block text-xs text-slate-400">{STATUS_LABELS[info.item.status]}</span>
+                </span>
+              </Link>
+            )}
             <BlockButton userId={info.counterpart.id} userName={info.counterpart.fullName} variant="icon" />
           </>
         ) : (
@@ -244,7 +246,7 @@ function Thread({ conversationId }: { conversationId: number }) {
                   title={new Date(message.createdAt).toLocaleString('vi-VN')}
                 >
                   {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} onLoad={followBottom} />}
-                  {message.attachmentUrl ? message.content && <span className="block px-2 pt-1.5">{message.content}</span> : message.content}
+                  {message.attachmentUrl ? message.content && <span className="block px-2 pt-1.5">{message.content}</span> : info && !info.item ? <MessageBody content={message.content} /> : message.content}
                   <span className={cn('ml-2 inline-block translate-y-0.5 text-[10px]', mine ? 'text-canvas/80' : 'text-slate-600')}>{formatTime(message.createdAt)}</span>
                 </div>
                 {/* Only the reader is warned; the sender knows what they wrote */}
@@ -257,16 +259,19 @@ function Thread({ conversationId }: { conversationId: number }) {
 
       {file && <PendingAttachment file={file} onRemove={() => setFile(null)} />}
       <form onSubmit={submit} className="flex items-end gap-2 border-t border-slate-100 p-3">
+        {info && !info.item && user && (
+          <ShareListing me={user.id} other={info.counterpart.id} onPick={(text) => setDraft((draft) => draft ? draft + '\n' + text : text)} disabled={send.isPending || !!file || draft.length > 1700} />
+        )}
         <AttachButton onPick={setFile} disabled={send.isPending} />
         <textarea
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={onKeyDown}
-          rows={1}
+          rows={info && !info.item && draft.includes('\n') ? 3 : 1}
           maxLength={2000}
           placeholder={file ? 'Chú thích (tùy chọn)' : 'Nhập tin nhắn...'}
           aria-label="Tin nhắn"
-          className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
+          className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
         />
         <button
           type="submit"
@@ -277,6 +282,60 @@ function Thread({ conversationId }: { conversationId: number }) {
           {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}
         </button>
       </form>
+    </>
+  )
+}
+
+/** Only an internal item path on its own line becomes a link. */
+function MessageBody({ content }: { content: string }) {
+  if (!content.includes('/items/')) return content
+  return content.split('\n').map((line, index) => (
+    <Fragment key={index}>
+      {index > 0 && '\n'}
+      {/^\/items\/[1-9]\d{0,18}$/.test(line) ? (
+        <Link to={line} className="inline-flex items-center gap-1 underline underline-offset-4">
+          <Package size={15} /> Xem tin đăng
+        </Link>
+      ) : line}
+    </Fragment>
+  ))
+}
+
+function ShareListing({ me, other, onPick, disabled }: { me: number; other: number; onPick: (text: string) => void; disabled: boolean }) {
+  const [owner, setOwner] = useState<number | null>(null)
+  const items = useInfiniteQuery({
+    queryKey: ['user-items', owner],
+    queryFn: ({ pageParam }) => usersApi.items(owner!, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (last) => last.last ? undefined : last.page + 1,
+    enabled: owner !== null,
+  })
+  return (
+    <>
+      <button type="button" aria-label="Chia sẻ tin đăng" title="Chia sẻ tin đăng" disabled={disabled}
+        className="grid h-11 w-9 shrink-0 place-items-center text-slate-600 disabled:opacity-40" onClick={() => setOwner(other)}>
+        <Package size={19} />
+      </button>
+      <Modal open={owner !== null} onClose={() => setOwner(null)} title="Chia sẻ tin đăng">
+        <div className="mb-4 flex gap-2">
+          <Button type="button" variant={owner === other ? 'primary' : 'secondary'} onClick={() => setOwner(other)}>Tin của họ</Button>
+          <Button type="button" variant={owner === me ? 'primary' : 'secondary'} onClick={() => setOwner(me)}>Tin của tôi</Button>
+        </div>
+        <p className="mb-3 text-sm text-slate-600">Chọn tin để thêm vào lời nhắn. Bạn có thể chỉnh sửa trước khi gửi.</p>
+        {items.isPending ? <Spinner /> : items.isError ? <ErrorBox message={errorMessage(items.error)} /> :
+          items.data.pages[0].totalElements === 0 ? <p>Chưa có tin đang mở.</p> :
+          items.data.pages.flatMap((page) => page.content).map((item) => (
+            <button type="button" key={item.id} className="flex w-full items-center gap-3 border-t border-line py-3 text-left text-sm hover:text-brand-700"
+              onClick={() => { onPick(item.title + '\n/items/' + item.id); setOwner(null) }}>
+              <span className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-md bg-mist text-slate-500">
+                <Package size={19} />
+                {item.thumbnailUrl && <img src={assetUrl(item.thumbnailUrl) ?? undefined} alt="" className="absolute inset-0 size-full object-cover" onError={(e) => { e.currentTarget.hidden = true }} />}
+              </span>
+              {item.title}
+            </button>
+          ))}
+        {items.hasNextPage && <Button type="button" variant="secondary" loading={items.isFetchingNextPage} onClick={() => items.fetchNextPage()}>Xem thêm</Button>}
+      </Modal>
     </>
   )
 }
