@@ -253,6 +253,8 @@ export const commentsApi = {
 export const usersApi = {
   stats: () => api<UserStats>('/api/users/me/stats'),
   profile: (id: number) => api<PublicProfile>(`/api/users/${id}`, { auth: false }),
+  myBadges: () => api<Badge[]>('/api/users/me/badges'),
+  saveBadgePins: (codes: string[]) => api<Badge[]>('/api/users/me/badges/pins', { method: 'PUT', body: { codes } }),
   badges: (id: number) => api<Badge[]>(`/api/users/${id}/badges`, { auth: false }),
   items: (id: number, page = 0) =>
     api<Page<ItemSummary>>(`/api/users/${id}/items`, { auth: false, query: { page, size: 12 } }),
