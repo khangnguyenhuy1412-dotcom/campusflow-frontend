@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, GraduationCap, Package, Settings, ShieldCheck, Star, Users } from 'lucide-react'
+import { Package, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -8,12 +8,11 @@ import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
 import { BadgeList } from '../components/BadgeList'
-import { BlockButton } from '../components/BlockButton'
-import { FollowButton } from '../components/FollowButton'
+import { ProfileHeader } from '../components/ProfileHeader'
 import { ReportButton } from '../components/ReportButton'
 import { Avatar, Button, Card, EmptyState, ErrorBox, Skeleton, Stars, Tabs, TextArea } from '../components/ui'
 import { errorMessage } from '../lib/errors'
-import { formatDate, timeAgo } from '../lib/format'
+import { timeAgo } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
 type Tab = 'items' | 'reviews'
@@ -31,56 +30,11 @@ export function ProfilePage() {
 
   return (
     <div className="member-profile space-y-6">
-      <div className="profile-intro relative overflow-hidden rounded-md bg-surface">
-        <div className="profile-cover h-24 sm:h-32" />
-        <div className="relative z-10 px-4 pb-6 sm:px-6">
-          {profile.isPending ? (
-            <Skeleton className="-mt-12 h-24 w-24 rounded-full" />
-          ) : (
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="-mt-12 flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-end sm:gap-5">
-                <Avatar name={profile.data.fullName} url={profile.data.avatarUrl} size={104} className="ring-4" />
-                <div className="min-w-0 max-w-full pb-1 sm:pt-14">
-                  <h1 className="flex items-center gap-2 text-ink">
-                    {profile.data.fullName}
-                    {profile.data.verified && <ShieldCheck className="shrink-0 text-deal-700" size={22} aria-label="Đã xác thực" />}
-                  </h1>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
-                    {profile.data.university && (
-                      <span className="flex items-center gap-1">
-                        <GraduationCap size={16} /> {profile.data.university}
-                      </span>
-                    )}
-                    <span className="flex items-center gap-1">
-                      <CalendarDays size={16} /> Tham gia {formatDate(profile.data.joinedAt)}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Users size={16} /> {profile.data.followerCount} người theo dõi
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="whitespace-nowrap rounded-md bg-mist px-4 py-2 text-center">
-                  <p className="flex items-center justify-center gap-1 text-xl font-bold text-amber-600">
-                    <Star size={18} className="fill-amber-400 text-amber-400" />
-                    {profile.data.reviewCount > 0 && profile.data.reputationScore !== null ? profile.data.reputationScore.toFixed(1) : '—'}
-                  </p>
-                  <p className="text-xs text-amber-700">{profile.data.reviewCount} đánh giá</p>
-                </div>
-                {!isMe && <FollowButton userId={profile.data.id} />}
-                {!isMe && <BlockButton userId={profile.data.id} userName={profile.data.fullName} />}
-                {!isMe && <ReportButton targetType="USER" targetId={profile.data.id} variant="icon" />}
-                {isMe && (
-                  <Link to="/settings" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 px-4 text-sm font-medium hover:bg-slate-50">
-                    <Settings size={16} /> Chỉnh sửa
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
+      {profile.data ? (
+        <ProfileHeader key={id} profile={profile.data} isMe={isMe} />
+      ) : (
+        <Skeleton className="h-80" />
+      )}
 
       {profile.data && <BadgeList userId={profile.data.id} isMe={isMe} />}
 

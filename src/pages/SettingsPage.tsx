@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Camera, Loader2 } from 'lucide-react'
-import { useRef } from 'react'
+import { Ban } from 'lucide-react'
+import { ProfileAvatar } from '../components/ProfilePhoto'
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -13,7 +13,6 @@ import { useBlockedUsers } from '../hooks/useBlockedUsers'
 import { useFollowing } from '../hooks/useFollowing'
 import { Avatar, Button, Card, Field, PageHeader, Spinner } from '../components/ui'
 import { errorMessage } from '../lib/errors'
-import { IMAGE_ACCEPT, prepareImage } from '../lib/images'
 import { passwordSchema } from '../lib/schemas'
 
 export function SettingsPage() {
@@ -51,7 +50,7 @@ type ProfileValues = z.infer<typeof profileSchema>
 
 function ProfileSection({ user }: { user: CurrentUser }) {
   const { reloadUser } = useAuth()
-  const fileRef = useRef<HTMLInputElement>(null)
+  const queryClient = useQueryClient()
   const {
     register,
     handleSubmit,
@@ -62,19 +61,11 @@ function ProfileSection({ user }: { user: CurrentUser }) {
     defaultValues: { fullName: user.fullName, studentId: user.studentId ?? '', phoneNumber: user.phoneNumber ?? '' },
   })
 
-  const avatar = useMutation({
-    mutationFn: async (file: File) => usersApi.uploadAvatar(await prepareImage(file)),
-    onSuccess: async () => {
-      await reloadUser()
-      toast.success('Đã cập nhật ảnh đại diện')
-    },
-    onError: (error) => toast.error(error instanceof Error && !('status' in error) ? error.message : errorMessage(error)),
-  })
-
   async function onSubmit(values: ProfileValues) {
     try {
       await usersApi.updateMe({ fullName: values.fullName, studentId: values.studentId || null, phoneNumber: values.phoneNumber || null })
       await reloadUser()
+      await queryClient.invalidateQueries({ queryKey: ['profile', user.id] })
       reset(values)
       toast.success('Đã lưu thông tin')
     } catch (error) {
@@ -86,32 +77,7 @@ function ProfileSection({ user }: { user: CurrentUser }) {
     <Card className="p-6">
       <h2 className="mb-5 font-semibold">Hồ sơ</h2>
       <div className="mb-6 flex items-center gap-5">
-        <div className="relative">
-          <Avatar name={user.fullName} url={user.avatarUrl} size={88} />
-          {avatar.isPending && (
-            <span className="absolute inset-0 flex items-center justify-center rounded-full bg-surface/70">
-              <Loader2 className="animate-spin text-brand-600" />
-            </span>
-          )}
-          <button
-            onClick={() => fileRef.current?.click()}
-            className="absolute -bottom-1 -right-1 rounded-full bg-brand-gradient p-2 text-white shadow-md ring-4 ring-white"
-            aria-label="Đổi ảnh đại diện"
-          >
-            <Camera size={16} />
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept={IMAGE_ACCEPT}
-            hidden
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              if (file) avatar.mutate(file)
-              event.target.value = ''
-            }}
-          />
-        </div>
+        <ProfileAvatar name={user.fullName} url={user.avatarUrl} size={88} editable />
         <div className="text-sm text-slate-500">
           <p className="font-medium text-slate-800">{user.university ?? 'Chưa nhận diện được trường'}</p>
           <p>Ảnh vuông, rõ mặt giúp bạn được tin tưởng hơn.</p>

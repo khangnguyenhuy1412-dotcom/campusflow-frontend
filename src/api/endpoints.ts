@@ -262,6 +262,13 @@ export const usersApi = {
     api<Page<ItemSummary>>('/api/users/me/items', { query: { status, page, size: 12 } }),
   updateMe: (data: { fullName: string; studentId: string | null; phoneNumber: string | null }) =>
     api<CurrentUser>('/api/users/me', { method: 'PUT', body: data }),
+  updateBio: (bio: string) => api<void>('/api/users/me/bio', { method: 'PUT', body: { bio } }),
+  uploadCover: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return api<void>('/api/users/me/cover', { method: 'POST', formData: form })
+  },
+  resetCover: () => api<void>('/api/users/me/cover', { method: 'DELETE' }),
   uploadAvatar: (file: File) => {
     const form = new FormData()
     form.append('file', file)
@@ -327,6 +334,7 @@ function attachmentForm(file: File, caption: string): FormData {
 }
 
 export const chatApi = {
+  direct: (userId: number) => api<Conversation>(`/api/conversations/direct/${userId}`, { method: 'POST' }),
   start: (itemId: number) => api<Conversation>('/api/conversations', { method: 'POST', body: { itemId } }),
   list: (page = 0) => api<Page<Conversation>>('/api/conversations', { query: { page, size: 30 } }),
   unreadCount: () => api<{ unread: number }>('/api/conversations/unread-count'),
