@@ -11,6 +11,7 @@ import { ExchangeStatusBadge } from '../components/ExchangeStatusBadge'
 import { DisputePanel, EvidencePanel } from '../components/DisputePanels'
 import { MeetupPanel } from '../components/MeetupPanel'
 import { NegotiationPanel } from '../components/NegotiationPanel'
+import { useExchangePayment } from '../hooks/useExchangePayment'
 import { PaymentPanel } from '../components/PaymentPanel'
 import { Avatar, Button, Card, ErrorBox, Field, Modal, Spinner, Stars, TextArea } from '../components/ui'
 import { cn } from '../lib/cn'
@@ -49,6 +50,15 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
     queryClient.setQueryData(['exchanges', 'detail', request.id], updated)
     void queryClient.invalidateQueries({ queryKey: ['exchanges'] })
     void queryClient.invalidateQueries({ queryKey: ['item', request.item.id] })
+    void queryClient.invalidateQueries({ queryKey: ['payment', request.id] })
+    if (updated.status === 'COMPLETED') {
+      for (const participant of [request.owner, request.requester]) {
+        for (const key of ['badges', 'profile', 'user-items']) {
+          void queryClient.invalidateQueries({ queryKey: [key, participant.id] })
+        }
+      }
+      void queryClient.invalidateQueries({ queryKey: ['me', 'stats'] })
+    }
   }
   const action = useMutation({
     mutationFn: (run: () => Promise<ExchangeRequest>) => run(),
@@ -251,6 +261,10 @@ function ItemTile({ item, caption }: { item: ItemSummary; caption: string }) {
 /** The giver shows a QR / short code at the meetup; the receiver enters it to confirm. */
 function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: (updated: ExchangeRequest) => void }) {
   const [code, setCode] = useState<HandoverCode | null>(null)
+  const payment = useExchangePayment(request)
+  const queryClient = useQueryClient()
+  const needsCheck = request.item.itemType === 'SALE' && (request.item.price ?? 0) > 0
+  const manualAllowed = !needsCheck || (payment.isSuccess && !payment.isFetching && payment.data?.status !== 'PAID')
   const issue = useMutation({ mutationFn: () => exchangesApi.handoverCode(request.id), onSuccess: setCode, onError: (error) => toast.error(errorMessage(error)) })
   const complete = useMutation({
     mutationFn: () => exchangesApi.complete(request.id),
@@ -258,7 +272,10 @@ function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: 
       toast.success('Đã đánh dấu hoàn tất')
       onDone(updated)
     },
-    onError: (error) => toast.error(errorMessage(error)),
+    onError: (error) => {
+      void queryClient.invalidateQueries({ queryKey: ['payment', request.id] })
+      toast.error(errorMessage(error))
+    },
   })
 
   return (
@@ -270,9 +287,14 @@ function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: 
       <Button className="w-full" loading={issue.isPending} onClick={() => issue.mutate()}>
         <KeyRound size={16} /> {code ? 'Tạo mã mới' : 'Tạo mã bàn giao'}
       </Button>
-      <button onClick={() => window.confirm('Xác nhận đã giao đồ mà không dùng mã?') && complete.mutate()} className="w-full text-center text-sm text-slate-500 hover:text-slate-800">
-        Đã giao xong? Đánh dấu hoàn tất không cần mã
-      </button>
+      {manualAllowed && (
+        <button disabled={complete.isPending} onClick={() => window.confirm('Xác nhận đã giao đồ mà không dùng mã? Lần này sẽ không tính vào huy hiệu.') && complete.mutate()} className="w-full text-center text-sm text-slate-500 hover:text-slate-800">
+          Đã giao xong? Đánh dấu hoàn tất không cần mã
+        </button>
+      )}
+      {needsCheck && payment.isError && (
+        <button className="text-sm text-brand-700 underline" onClick={() => void payment.refetch()}>Kiểm tra lại trạng thái thanh toán</button>
+      )}
       <Modal open={code !== null} onClose={() => setCode(null)} title="Mã bàn giao">
         {code && (
           <div className="space-y-4 text-center">
@@ -327,6 +349,9 @@ function ReceiverHandover({ request, onDone }: { request: ExchangeRequest; onDon
 }
 
 function ReviewForm({ request, counterpartName }: { request: ExchangeRequest; counterpartName: string }) {
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
+  const revieweeId = user?.id === request.owner.id ? request.requester.id : request.owner.id
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const [done, setDone] = useState(false)
@@ -334,6 +359,9 @@ function ReviewForm({ request, counterpartName }: { request: ExchangeRequest; co
     mutationFn: () => exchangesApi.review(request.id, rating, comment.trim() || null),
     onSuccess: () => {
       setDone(true)
+      for (const key of ['badges', 'profile', 'user-reviews']) {
+        void queryClient.invalidateQueries({ queryKey: [key, revieweeId] })
+      }
       toast.success('Cảm ơn bạn đã đánh giá!')
     },
     onError: (error) => {
