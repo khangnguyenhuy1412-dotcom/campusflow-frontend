@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Gift, Repeat2, Tag } from 'lucide-react'
+import { ArrowLeft, Gift, Image as ImageIcon, MapPin, Repeat2, Tag } from 'lucide-react'
 import { useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { ApiError } from '../api/client'
+import { ApiError, assetUrl } from '../api/client'
 import { catalogApi, itemsApi } from '../api/endpoints'
 import type { ItemCondition, ItemDetail, ItemImage, ItemInput, ItemType } from '../api/types'
 import { useAuth } from '../auth/useAuth'
@@ -16,7 +16,7 @@ import { AiSuggestButton } from '../components/AiSuggestButton'
 import { PriceSuggestion } from '../components/PriceSuggestion'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
-import { CONDITION_LABELS } from '../lib/format'
+import { CONDITION_LABELS, ITEM_TYPE_LABELS, priceLabel } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
 const TYPES: { value: ItemType; label: string; hint: string; icon: typeof Tag; tone: string }[] = [
@@ -116,6 +116,10 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
   const categoryValue = useWatch({ control, name: 'categoryId' })
   const conditionValue = useWatch({ control, name: 'condition' })
   const titleValue = useWatch({ control, name: 'title' })
+  // Read-only preview. It shares the picker’s image URLs and never uploads anything.
+  const [previewPrice, previewLocation] = useWatch({ control, name: ['price', 'location'] })
+  const cover = images.find((image) => image.primary) ?? images[0]
+  const previewUrl = cover ? assetUrl(cover.thumbnailUrl ?? cover.url) : pending[0]?.preview
   const locked = item !== null && item.status !== 'AVAILABLE' && item.status !== 'HIDDEN'
 
   async function onSubmit(values: FormValues) {
@@ -166,7 +170,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
   })
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="editor-page mx-auto max-w-6xl">
       <Link to={item ? `/items/${item.id}` : '/'} className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
         <ArrowLeft size={16} /> Quay lại
       </Link>
@@ -179,7 +183,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="item-editor mt-7 space-y-6" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="item-editor mt-7" noValidate>
         <Card>
           <h2 className="mb-1 font-semibold">Hình ảnh</h2>
           <p className="mb-4 text-sm text-slate-500">Tối đa 5 ảnh, chụp đủ sáng và rõ các vết trầy nếu có.</p>
@@ -195,6 +199,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
         </Card>
 
         <Card className="space-y-5">
+          <h2>Thông tin món đồ</h2>
           <div>
             <p className="mb-2 text-sm font-medium text-slate-700">Hình thức</p>
             <Controller
@@ -205,6 +210,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                   {TYPES.map(({ value, label, hint, icon: Icon, tone }) => (
                     <button
                       key={value}
+                      aria-pressed={field.value === value}
                       type="button"
                       onClick={() => field.onChange(value)}
                       className={cn(
@@ -294,6 +300,7 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
                   {(Object.entries(CONDITION_LABELS) as [ItemCondition, string][]).map(([value, label]) => (
                     <button
                       key={value}
+                      aria-pressed={field.value === value}
                       type="button"
                       onClick={() => field.onChange(value)}
                       className={cn(
@@ -326,9 +333,32 @@ function ItemForm({ item }: { item: ItemDetail | null }) {
           />
         </Card>
 
+        <aside className="listing-preview" aria-label="Xem trước tin đăng">
+          <p className="section-label">Xem trước · {ITEM_TYPE_LABELS[itemType]}</p>
+          <div className="preview-image">
+            {previewUrl ? (
+              <img src={previewUrl} alt="Ảnh bìa tin đăng" className="size-full object-contain" />
+            ) : (
+              <span className="flex flex-col items-center gap-2 text-sm text-slate-500">
+                <ImageIcon size={35} strokeWidth={1.2} aria-hidden /> Ảnh bìa
+              </span>
+            )}
+          </div>
+          <div>
+            <h2 className="line-clamp-3">{titleValue?.trim() || 'Tên món đồ'}</h2>
+            <p className="mt-2 text-xl font-semibold text-brand-700">
+              {itemType === 'SALE' && !(Number(previewPrice) > 0) ? 'Chưa nhập giá' : priceLabel(itemType, Number(previewPrice))}
+            </p>
+            <p className="mt-2 text-sm text-slate-600">{CONDITION_LABELS[conditionValue]}</p>
+            {previewLocation?.trim() && <p className="mt-2 flex items-center gap-1 text-sm text-slate-600">
+              <MapPin size={15} aria-hidden className="shrink-0" /> <span className="line-clamp-2">{previewLocation}</span>
+            </p>}
+          </div>
+        </aside>
+
         {error && <ErrorBox message={error} />}
 
-        <div className="flex flex-wrap justify-end gap-1 sm:sticky sm:bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:z-10 sm:mr-16 sm:gap-3 sm:rounded-2xl sm:border sm:border-line sm:bg-surface sm:p-3 sm:shadow-lg lg:bottom-4 lg:mr-0">
+        <div className="editor-actions flex flex-wrap justify-end gap-3">
           <Button variant="ghost" onClick={() => navigate(-1)}>
             Hủy
           </Button>

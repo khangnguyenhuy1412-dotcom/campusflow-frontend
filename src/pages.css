@@ -1,0 +1,144 @@
+/* Page furniture shared by member and management screens. */
+.section-label {
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .145em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--color-brand-700);
+}
+.ui-button {
+  height: auto;
+  min-height: 44px;
+  padding-block: .65rem;
+  line-height: 1.35;
+  white-space: normal;
+  max-width: 100%;
+  & svg { flex-shrink: 0; }
+  &.h-9 { min-height: 36px; padding-block: .45rem; }
+  &.h-12 { min-height: 48px; }
+}
+.ui-primary { letter-spacing: -.01em; }
+.ui-card { min-width: 0; }
+.ui-field {
+  min-width: 0;
+  & label { color: var(--color-ink); font-weight: 500; }
+  & :is(input, select, textarea) { border-radius: .25rem; }
+  & :is(input, select, textarea):hover:not([aria-invalid=true],:focus) { border-color: var(--color-slate-400); }
+}
+.page-heading {
+  padding-top: clamp(.25rem, 1.6vw, 1.5rem);
+  & h1 { text-wrap: balance; }
+  & p { max-width: 68ch; line-height: 1.6; }
+}
+.empty-panel {
+  background: var(--color-brand-50);
+  border-radius: var(--radius-md);
+  & > div:first-child { border-radius: 50%; background: var(--color-surface); }
+  & svg { stroke-width: 1.45; }
+}
+.section-tabs { width: 100%; gap: clamp(.875rem, 3vw, 2.25rem); }
+.ui-modal { overscroll-behavior: contain; }
+@media (max-width: 39.999rem) {
+  .ui-modal { padding: 1.125rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
+  .ui-card:where(.p-6, .p-5:not(.p-0)) { padding: 1rem; }
+  .ui-button { flex-shrink: 1; }
+  .page-heading { margin-bottom: 1.125rem; padding-bottom: .875rem; }
+}
+
+/* Account access keeps the logo, theme and any signed-in controls. */
+.site-shell:has(.auth-layout) {
+  & > main { max-width: 70rem; display: grid; align-content: center; padding-block: clamp(1.25rem, 5vw, 4rem); }
+  & > footer, & > .mobile-navigation, & .site-search, & .site-actions > a:is([href="/login"], [href="/register"]) { display: none; }
+  & .site-bar { max-width: 70rem; padding-block: 0; }
+  & .site-bar:not(.site-member) > nav { display: none; }
+}
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5%;
+  align-items: center;
+  & .auth-form { width: 100%; max-width: 26rem; margin: auto; }
+  & .auth-form h1 { font-size: clamp(2.125rem, 4vw, 3.125rem); }
+  & .auth-form .ui-button { min-height: 48px; }
+  & .auth-form input { min-height: 48px; }
+  & .auth-form input[autocomplete="one-time-code"] {
+    font: 500 1.35rem/1.5 var(--font-sans);
+    letter-spacing: .55em;
+    padding-inline: 1.5em 1em;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  & a { text-underline-offset: 4px; }
+  @media (min-width: 58rem) { grid-template-columns: 1fr 1fr; }
+}
+.auth-poster {
+  display: none;
+  align-self: stretch;
+  color: var(--color-ink);
+  & img { border-radius: var(--radius-md); width: 100%; min-height: 18rem; max-height: 32rem; flex: 1; object-fit: cover; }
+  & .display-title { margin: 1.3rem 0 .375rem; font-size: 2.4rem; }
+  & em { color: var(--color-brand-700); }
+  & p:last-child { font-size: .875rem; color: var(--color-slate-600); }
+  @media (min-width: 58rem) { display: flex; flex-direction: column; }
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0,1fr);
+  gap: 2.5rem;
+  & nav { position: sticky; top: 9rem; align-self: start; display: grid; border-left: 1px solid var(--color-line); }
+  & nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 1rem; color: var(--color-slate-600); font-size: .875rem; }
+  & nav a:hover, & nav a:focus-visible { background: var(--color-mist); color: var(--color-ink); }
+  & [id] { scroll-margin-top: 10rem; }
+  & :target > .ui-card { border-color: var(--color-brand-400); }
+  @media (max-width: 63.999rem) {
+    grid-template-columns: minmax(0,1fr); gap: 1rem;
+    & nav { position: static; display: flex; flex-wrap: wrap; border: 0; gap: .25rem; }
+    & nav a { padding-inline: .65rem; font-size: .8rem; background: var(--color-mist); border-radius: .25rem; }
+  }
+}
+.profile-intro { border-bottom: 1px solid var(--color-line); }
+.member-profile .profile-cover { background-position: 50% 56%; }
+.urgent-page h2, .member-stats h2 { font: 400 clamp(1.375rem,2.2vw,1.875rem)/1.2 var(--font-display); letter-spacing: -.025em; }
+.wanted-card { border-top: 2px solid var(--color-brand-300); }
+.wanted-card h3 { font: 400 1.5rem/1.2 var(--font-display); }
+.member-stats .stat-overview .ui-card, .admin-metrics .ui-card {
+  background: var(--color-mist);
+  border: 0;
+  border-radius: var(--radius-md);
+  font-variant-numeric: tabular-nums;
+}
+.admin-shell {
+  & .admin-links { gap: .25rem; }
+  & .admin-links a { border-radius: 0 .25rem .25rem 0; }
+  & .admin-links a[aria-current=page] { background: var(--color-mist); color: var(--color-ink); }
+  & table th { color: var(--color-slate-600); font-size: .6875rem; font-weight: 600; letter-spacing: .08em; padding-block: .875rem; }
+  & table td { border-bottom: 1px solid var(--color-line); padding-block: .875rem; }
+  & table tr:last-child td { border-bottom: none; }
+  & .ui-card { border-radius: var(--radius-lg); }
+  @media (min-width: 64rem) {
+    & .admin-links { border: 0; padding-inline: 0; }
+    & aside { border-right: 1px solid var(--color-line); padding-right: 1rem; }
+    & .page-heading { padding-top: .25rem; }
+  }
+}
+
+/* Give the support button its own spot so it never covers a form or a listing. */
+@media (max-width: 63.999rem) {
+  .site-shell:has(.help-trigger):not(:has(.auth-layout)) {
+    & > .mobile-navigation { padding-right: 3.5rem; }
+    & .help-trigger { bottom: calc(.5rem + env(safe-area-inset-bottom)); right: .375rem; box-shadow: none; }
+    & .help-window {
+      bottom: calc(4.5rem + env(safe-area-inset-bottom));
+      max-height: calc(100dvh - 5.5rem - env(safe-area-inset-bottom));
+    }
+    @media (max-width: 24rem) {
+      & > .mobile-navigation > a { margin-inline: 0; font-size: .625rem; }
+    }
+  }
+  .site-shell:has(.conversation-frame, .purchase-actions, .help-trigger) .mobile-navigation .post-tab {
+    margin-top: 0;
+    & span { width: 2rem; height: 2rem; }
+  }
+}

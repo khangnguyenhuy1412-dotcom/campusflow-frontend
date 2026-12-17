@@ -24,7 +24,7 @@ export function StatsPage() {
     <div>
       <PageHeader title="Thống kê của tôi" subtitle="Tin của bạn được xem và lưu bao nhiêu lần, đã trao tay được bao nhiêu món." />
       {stats.isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="stat-overview grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {[0, 1, 2, 3].map((index) => (
             <Skeleton key={index} className="h-28" />
           ))}
@@ -41,8 +41,8 @@ export function StatsPage() {
 function StatsView({ stats }: { stats: UserStats }) {
   const totalListings = STATUS_ROWS.reduce((sum, row) => sum + stats.listingsByStatus[row.key], 0)
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="member-stats space-y-6">
+      <div className="stat-overview grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <Tile icon={<Eye size={20} />} tone="bg-brand-50 text-brand-600" label="Lượt xem tin" value={stats.totalViews} />
         <Tile icon={<Heart size={20} />} tone="bg-rose-50 text-rose-600" label="Lượt lưu tin" value={stats.totalFavorites} />
         <Tile icon={<ArrowUpFromLine size={20} />} tone="bg-emerald-50 text-emerald-600" label="Món đã trao / bán" value={stats.exchangesAsOwner} />

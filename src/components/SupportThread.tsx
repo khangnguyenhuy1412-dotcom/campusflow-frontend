@@ -154,7 +154,7 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
         )}
       </header>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-slate-50/60 px-4 py-4">
+      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-surface px-4 py-4">
         {history.isPending ? (
           <Spinner />
         ) : (
@@ -167,9 +167,9 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
                 </span>
                 <div
                   className={cn(
-                    'max-w-[80%] whitespace-pre-line break-words rounded-2xl text-sm shadow-sm',
+                    'chat-message max-w-[80%] whitespace-pre-line break-words text-sm',
                     message.attachmentUrl ? 'p-1.5' : 'px-3.5 py-2',
-                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-surface text-slate-800 ring-1 ring-slate-100',
+                    mine ? 'chat-mine bg-ink text-canvas' : 'bg-mist text-ink',
                   )}
                 >
                   {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} onLoad={scrollToBottom} />}
@@ -204,9 +204,9 @@ export function SupportThread({ ticketId, api, staffView, backTo, onBack, sugges
               }}
               rows={1}
               maxLength={2000}
-              placeholder={file ? 'Thêm chú thích (không bắt buộc)...' : staffView ? 'Trả lời sinh viên...' : 'Nhập nội dung, có thể gửi kèm ảnh/video...'}
+              placeholder={file ? 'Chú thích (tùy chọn)' : staffView ? 'Trả lời sinh viên...' : 'Nhập tin nhắn...'}
               aria-label="Tin nhắn"
-              className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
+              className="max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
             />
             <button
               type="submit"

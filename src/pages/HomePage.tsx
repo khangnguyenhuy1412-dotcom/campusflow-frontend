@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { catalogApi, itemsApi } from '../api/endpoints'
 import type { ItemCondition, ItemSearchParams, ItemSort, ItemType } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { FilterPanel } from '../components/FilterPanel'
 import { CategoryMenu } from '../components/CategoryMenu'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { CampusStory, CampusTopics } from '../components/CampusHighlights'
@@ -14,7 +15,7 @@ import { Pagination } from '../components/Pagination'
 import { EmptyState, ErrorBox } from '../components/ui'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
-import { CONDITION_LABELS, ITEM_TYPE_LABELS } from '../lib/format'
+import { CONDITION_LABELS, formatPrice, ITEM_TYPE_LABELS } from '../lib/format'
 
 const PAGE_SIZE = 24
 
@@ -95,6 +96,13 @@ export function HomePage() {
   const activeCategory = categories.data?.find((category) => category.id === filters.categoryId)
   const showCover = !hasFilters && !filters.page
   const topics = getCampusTopics(categories.data)
+  const activeLabels = [
+    { key: 'categoryId', label: activeCategory?.name },
+    { key: 'condition', label: filters.condition && CONDITION_LABELS[filters.condition] },
+    { key: 'minPrice', label: filters.minPrice !== undefined && 'Từ ' + formatPrice(filters.minPrice) },
+    { key: 'maxPrice', label: filters.maxPrice !== undefined && 'Đến ' + formatPrice(filters.maxPrice) },
+    { key: 'sameUniversity', label: filters.sameUniversity && 'Cùng trường' },
+  ].filter(({ label }) => label)
 
   return (
     <div className="market">
@@ -124,7 +132,7 @@ export function HomePage() {
                   Kết quả cho <span className="text-gradient">“{filters.keyword}”</span>
                 </>
               ) : (
-                (activeCategory?.name ?? 'Tin mới đăng')
+                (activeCategory?.name ?? (hasFilters || filters.sort ? 'Tin đăng' : 'Tin mới đăng'))
               )}
             </h2>
             {items.data && <p>({items.data.totalElements}<span className="sr-only"> tin đăng</span>)</p>}
@@ -173,8 +181,18 @@ export function HomePage() {
           </div>
         </div>
 
+        {activeLabels.length > 0 && (
+          <div className="filter-chips" aria-label="Bộ lọc đang dùng">
+            {activeLabels.map(({ key, label }) => (
+              <button type="button" key={key} onClick={() => update(key, undefined)} aria-label={`Bỏ lọc ${label}`}>
+                {label} <X size={14} aria-hidden />
+              </button>
+            ))}
+          </div>
+        )}
+
         {showFilters && (
-          <div className="grid animate-fade-in gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <FilterPanel onDismiss={() => setShowFilters(false)}>
             <label className="text-sm">
               <span className="mb-1.5 block text-xs font-medium text-slate-500">Tình trạng</span>
               <select
@@ -208,7 +226,7 @@ export function HomePage() {
                 <p className="flex h-10 items-center text-xs text-slate-600">Đăng nhập bằng email trường để lọc theo trường</p>
               )}
             </div>
-          </div>
+          </FilterPanel>
         )}
 
         {items.isPending ? (

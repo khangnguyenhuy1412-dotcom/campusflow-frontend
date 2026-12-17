@@ -22,7 +22,7 @@ export function AdminDashboardPage() {
     <div className="space-y-6">
       <PageHeader title="Tổng quan" subtitle="Tình hình CampusFlow trong 30 ngày gần nhất." />
       {stats.isPending ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+        <div className="admin-metrics grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {[0, 1, 2, 3, 4].map((index) => (
             <Skeleton key={index} className="h-28" />
           ))}
@@ -39,7 +39,7 @@ function Dashboard({ stats }: { stats: AdminStats }) {
   const sum = (key: 'newUsers' | 'newItems' | 'completedExchanges') => last30Days.reduce((total, day) => total + day[key], 0)
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="admin-metrics grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <StatTile icon={<Users size={18} />} label="Người dùng" value={totals.users} />
         <StatTile icon={<ShieldCheck size={18} />} label="Đã xác thực" value={totals.verifiedUsers} note={`${Math.round((totals.verifiedUsers / Math.max(totals.users, 1)) * 100)}% tổng số`} />
         <StatTile icon={<ArrowLeftRight size={18} />} label="Giao dịch xong (7 ngày)" value={totals.completedExchangesLast7Days} />

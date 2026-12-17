@@ -30,8 +30,8 @@ export function ProfilePage() {
   if (profile.isError) return <ErrorBox message={errorMessage(profile.error)} />
 
   return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl border border-line bg-surface">
+    <div className="member-profile space-y-6">
+      <div className="profile-intro relative overflow-hidden rounded-md bg-surface">
         <div className="profile-cover h-24 sm:h-32" />
         <div className="relative z-10 px-4 pb-6 sm:px-6">
           {profile.isPending ? (
@@ -61,7 +61,7 @@ export function ProfilePage() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <div className="whitespace-nowrap rounded-2xl bg-amber-50 px-4 py-2 text-center ring-1 ring-amber-100">
+                <div className="whitespace-nowrap rounded-md bg-mist px-4 py-2 text-center">
                   <p className="flex items-center justify-center gap-1 text-xl font-bold text-amber-600">
                     <Star size={18} className="fill-amber-400 text-amber-400" />
                     {profile.data.reviewCount > 0 && profile.data.reputationScore !== null ? profile.data.reputationScore.toFixed(1) : '—'}

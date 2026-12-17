@@ -34,7 +34,7 @@ export function ExchangesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-5xl">
       <PageHeader title="Giao dịch" subtitle="Theo dõi các yêu cầu mua, xin nhận và trao đổi của bạn." />
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Tabs<Direction>
@@ -100,13 +100,13 @@ function RequestRow({ request }: { request: ExchangeRequest }) {
   return (
     <Link
       to={`/exchanges/${request.id}`}
-      className="flex gap-3 border-b border-line px-1 py-5 transition-colors hover:bg-brand-50 sm:gap-5 sm:px-4"
+      className="trade-row flex gap-3 border-b border-line px-1 py-5 transition-colors hover:bg-mist sm:gap-5 sm:px-4"
     >
       <div className="size-16 shrink-0 overflow-hidden rounded-md bg-mist sm:size-20">
         {request.item.thumbnailUrl && <img src={assetUrl(request.item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
           <p className="line-clamp-1 font-semibold text-slate-900">{request.item.title}</p>
           <ExchangeStatusBadge status={request.status} />
         </div>

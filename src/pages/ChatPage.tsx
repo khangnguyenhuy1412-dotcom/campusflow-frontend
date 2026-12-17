@@ -177,7 +177,7 @@ function Thread({ conversationId }: { conversationId: number }) {
 
   return (
     <>
-      <header className="flex items-center gap-3 border-b border-slate-100 px-4 py-3">
+      <header className="chat-header flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3">
         <Link to="/chat" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Quay lại">
           <ArrowLeft size={20} />
         </Link>
@@ -190,11 +190,11 @@ function Thread({ conversationId }: { conversationId: number }) {
               <p className="truncate font-semibold">{info.counterpart.fullName}</p>
               <p className="truncate text-xs text-slate-500">{info.buyer ? 'Bạn đang hỏi về món của họ' : 'Đang hỏi về món của bạn'}</p>
             </div>
-            <Link to={`/items/${info.item.id}`} className="hidden items-center gap-2 rounded-xl border border-slate-200 p-1.5 pr-3 transition hover:border-brand-200 sm:flex">
-              <span className="h-9 w-9 overflow-hidden rounded-lg bg-slate-100">
+            <Link to={`/items/${info.item.id}`} className="chat-item flex items-center gap-2 rounded-md bg-mist p-1.5 pr-3 transition hover:bg-brand-100">
+              <span className="size-9 shrink-0 overflow-hidden rounded-md bg-slate-100 empty:hidden">
                 {info.item.thumbnailUrl && <img src={assetUrl(info.item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
               </span>
-              <span className="max-w-40">
+              <span className="min-w-0 sm:max-w-40">
                 <span className="block truncate text-xs font-medium">{info.item.title}</span>
                 <span className="block text-xs text-slate-400">{STATUS_LABELS[info.item.status]}</span>
               </span>
@@ -213,7 +213,7 @@ function Thread({ conversationId }: { conversationId: number }) {
           const box = event.currentTarget
           stickToBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 80
         }}
-        className="min-h-0 flex-1 space-y-1.5 overflow-y-auto bg-slate-50/60 px-4 py-4"
+        className="min-h-0 flex-1 space-y-1.5 overflow-y-auto bg-surface px-4 py-4"
       >
         {history.hasNextPage && (
           <div className="mb-2 text-center">
@@ -237,15 +237,15 @@ function Thread({ conversationId }: { conversationId: number }) {
               <div key={message.id} className={cn('flex flex-col', mine ? 'items-end' : 'items-start', !grouped && 'pt-2')}>
                 <div
                   className={cn(
-                    'group max-w-[78%] whitespace-pre-line break-words rounded-2xl text-sm shadow-sm',
+                    'chat-message group max-w-[82%] whitespace-pre-line break-words text-sm',
                     message.attachmentUrl ? 'p-1.5' : 'px-3.5 py-2',
-                    mine ? 'rounded-br-md bg-brand-gradient text-white' : 'rounded-bl-md bg-surface text-slate-800 ring-1 ring-slate-100',
+                    mine ? 'chat-mine bg-ink text-canvas' : 'bg-mist text-ink',
                   )}
                   title={new Date(message.createdAt).toLocaleString('vi-VN')}
                 >
                   {message.attachmentUrl && message.attachmentType && <AttachmentView url={message.attachmentUrl} type={message.attachmentType} onLoad={followBottom} />}
                   {message.attachmentUrl ? message.content && <span className="block px-2 pt-1.5">{message.content}</span> : message.content}
-                  <span className={cn('ml-2 inline-block translate-y-0.5 text-[10px]', mine ? 'text-white/70' : 'text-slate-400')}>{formatTime(message.createdAt)}</span>
+                  <span className={cn('ml-2 inline-block translate-y-0.5 text-[10px]', mine ? 'text-canvas/80' : 'text-slate-600')}>{formatTime(message.createdAt)}</span>
                 </div>
                 {/* Only the reader is warned; the sender knows what they wrote */}
                 {!mine && <MessageWarning warnings={message.warnings ?? []} />}
@@ -264,7 +264,7 @@ function Thread({ conversationId }: { conversationId: number }) {
           onKeyDown={onKeyDown}
           rows={1}
           maxLength={2000}
-          placeholder={file ? 'Thêm chú thích (không bắt buộc)...' : 'Nhập tin nhắn...'}
+          placeholder={file ? 'Chú thích (tùy chọn)' : 'Nhập tin nhắn...'}
           aria-label="Tin nhắn"
           className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-brand-300 focus:bg-surface focus:ring-4 focus:ring-brand-500/10"
         />
