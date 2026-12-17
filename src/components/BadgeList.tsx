@@ -20,7 +20,7 @@ export function BadgeList({ userId, isMe }: { userId: number; isMe: boolean }) {
   if (shown.length === 0) return null
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="profile-badges flex flex-wrap gap-2">
       {shown.map((badge) => {
         const style = STYLES[badge.code] ?? { icon: Award, tone: 'bg-slate-500' }
         const Icon = style.icon
@@ -44,12 +44,23 @@ export function BadgeList({ userId, isMe }: { userId: number; isMe: boolean }) {
             <span className={cn('font-medium', badge.earned ? 'text-slate-800' : 'text-slate-500')}>{badge.name}</span>
             {!badge.earned && (
               <span className="text-xs tabular-nums">
-                {badge.progress}/{badge.target}
+                {badge.progress === badge.target ? 'Còn điều kiện' : badge.progress + '/' + badge.target}
               </span>
             )}
           </div>
         )
       })}
+      {isMe && shown.some((badge) => !badge.earned) && (
+        <details className="basis-full text-sm text-slate-600">
+          <summary className="w-fit cursor-pointer py-2 text-brand-700">Điều kiện nhận huy hiệu</summary>
+          <p>Chỉ tính giao dịch đã xác nhận bằng mã bàn giao hoặc QR.</p>
+          <ul className="mt-2 space-y-1">
+            {shown.filter((badge) => !badge.earned).map((badge) => (
+              <li key={badge.code}><strong>{badge.name}</strong> · {badge.description}</li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   )
 }

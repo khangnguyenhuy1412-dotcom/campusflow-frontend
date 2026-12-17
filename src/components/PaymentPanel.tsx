@@ -1,4 +1,5 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useExchangePayment } from '../hooks/useExchangePayment'
+import { useMutation } from '@tanstack/react-query'
 import { CreditCard, Info, Lock, ShieldCheck } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -15,10 +16,7 @@ import { Badge, Button, Card } from './ui'
  */
 export function PaymentPanel({ request, isBuyer }: { request: ExchangeRequest; isBuyer: boolean }) {
   const navigate = useNavigate()
-  const payment = useQuery({
-    queryKey: ['payment', request.id],
-    queryFn: async () => (await paymentsApi.latest(request.id)) ?? null,
-  })
+  const payment = useExchangePayment(request)
   const start = useMutation({
     mutationFn: () => paymentsApi.start(request.id),
     onSuccess: (started) => started.checkoutUrl && navigate(started.checkoutUrl),
