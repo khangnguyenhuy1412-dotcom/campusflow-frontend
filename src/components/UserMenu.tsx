@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BarChart3, ChevronDown, Headset, Heart, LogOut, Package, Search, Settings, ShieldAlert, UserRound, Wallet, Zap } from 'lucide-react'
+import { ArrowLeftRight, BarChart3, ChevronDown, Headset, Heart, LogOut, Package, Search, Settings, ShieldAlert, Trophy, UserRound, Wallet, Zap } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { CurrentUser } from '../api/types'
@@ -24,6 +24,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
     { to: `/users/${user.id}`, icon: UserRound, label: 'Trang cá nhân' },
     { to: '/me/items', icon: Package, label: 'Tin đăng của tôi' },
     { to: '/me/favorites', icon: Heart, label: 'Tin đã lưu' },
+    { to: '/leaderboard', icon: Trophy, label: 'Bảng xếp hạng' },
     { to: '/me/stats', icon: BarChart3, label: 'Thống kê của tôi' },
     { to: '/exchanges', icon: ArrowLeftRight, label: 'Giao dịch' },
     { to: '/urgent', icon: Zap, label: 'Cần gấp ở trường' },
@@ -46,7 +47,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
         <ChevronDown size={16} className="hidden text-slate-500 sm:block" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-64 animate-pop-in overflow-hidden rounded-2xl border border-slate-200 bg-surface p-1.5 shadow-xl">
+        <div className="absolute right-0 top-full z-30 mt-2 w-64 max-h-[calc(100dvh-6rem)] animate-pop-in overflow-y-auto rounded-2xl border border-slate-200 bg-surface p-1.5 shadow-xl">
           <div className="flex items-center gap-3 px-3 py-3">
             <Avatar name={user.fullName} url={user.avatarUrl} size={40} />
             <div className="min-w-0">
