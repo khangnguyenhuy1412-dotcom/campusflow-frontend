@@ -220,6 +220,7 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; to: string }[] }[
       { label: 'Đồ trao đổi', to: '/?type=EXCHANGE' },
       { label: 'Tin tìm đồ', to: '/wanted' },
       { label: 'Cần gấp ở trường', to: '/urgent' },
+      { label: 'Bảng xếp hạng', to: '/leaderboard' },
     ],
   },
   {

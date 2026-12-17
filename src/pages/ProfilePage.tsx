@@ -8,6 +8,7 @@ import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
 import { BadgeList, PinnedBadges } from '../components/BadgeList'
+import { WeeklyTitles } from '../components/WeeklyHighlights'
 import { ProfileHeader } from '../components/ProfileHeader'
 import { ReportButton } from '../components/ReportButton'
 import { Avatar, Button, Card, EmptyState, ErrorBox, Skeleton, Stars, Tabs, TextArea } from '../components/ui'
@@ -42,6 +43,7 @@ export function ProfilePage() {
         <Skeleton className="h-80" />
       )}
 
+      {profile.data && <WeeklyTitles userId={id} />}
       {badges.data && <PinnedBadges badges={badges.data} open={() => setTab('badges')} />}
 
       <Tabs<Tab>

@@ -9,6 +9,7 @@ import { FilterPanel } from '../components/FilterPanel'
 import { CategoryMenu } from '../components/CategoryMenu'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { CampusStory, CampusTopics } from '../components/CampusHighlights'
+import { WeeklyHighlights } from '../components/WeeklyHighlights'
 import { getCampusTopics } from '../components/campusTopics'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
 import { Pagination } from '../components/Pagination'
@@ -270,6 +271,7 @@ export function HomePage() {
       {showCover && (
         <>
           {topics.length > 0 && <CampusTopics topics={topics} />}
+          <WeeklyHighlights />
           <CampusStory />
         </>
       )}

@@ -35,6 +35,7 @@ const AdminCatalogPage = lazy(() => import('./pages/admin/AdminCatalogPage').the
 const AdminKeywordsPage = lazy(() => import('./pages/admin/AdminKeywordsPage').then((module) => ({ default: module.AdminKeywordsPage })))
 const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage').then((module) => ({ default: module.AdminDisputesPage })))
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
+const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage').then((module) => ({ default: module.LeaderboardPage })))
 const WantedPage = lazy(() => import('./pages/WantedPage').then((module) => ({ default: module.WantedPage })))
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="items/:id" element={<ItemDetailPage />} />
         <Route path="users/:id" element={<ProfilePage />} />
+        <Route path="leaderboard" element={<LeaderboardPage />} />
         <Route path="wanted" element={<WantedPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
