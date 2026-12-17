@@ -7,7 +7,7 @@ import { exchangesApi, usersApi } from '../api/endpoints'
 import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
-import { BadgeList } from '../components/BadgeList'
+import { BadgeList, PinnedBadges } from '../components/BadgeList'
 import { ProfileHeader } from '../components/ProfileHeader'
 import { ReportButton } from '../components/ReportButton'
 import { Avatar, Button, Card, EmptyState, ErrorBox, Skeleton, Stars, Tabs, TextArea } from '../components/ui'
@@ -15,7 +15,7 @@ import { errorMessage } from '../lib/errors'
 import { timeAgo } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
-type Tab = 'items' | 'reviews'
+type Tab = 'items' | 'reviews' | 'badges'
 
 export function ProfilePage() {
   const id = Number(useParams().id)
@@ -24,6 +24,12 @@ export function ProfilePage() {
   const [tab, setTab] = useState<Tab>('items')
   const profile = useQuery({ queryKey: ['profile', id], queryFn: () => usersApi.profile(id), enabled: valid })
   const isMe = user?.id === id
+  const badges = useQuery({
+    queryKey: ['badges', id, isMe ? 'owner' : 'public'],
+    queryFn: () => isMe ? usersApi.myBadges() : usersApi.badges(id),
+    enabled: valid && !!profile.data,
+    staleTime: 0,
+  })
 
   if (!valid) return <NotFoundPage />
   if (profile.isError) return <ErrorBox message={errorMessage(profile.error)} />
@@ -36,7 +42,7 @@ export function ProfilePage() {
         <Skeleton className="h-80" />
       )}
 
-      {profile.data && <BadgeList userId={profile.data.id} isMe={isMe} />}
+      {badges.data && <PinnedBadges badges={badges.data} open={() => setTab('badges')} />}
 
       <Tabs<Tab>
         value={tab}
@@ -44,9 +50,16 @@ export function ProfilePage() {
         tabs={[
           { value: 'items', label: 'Tin đang đăng' },
           { value: 'reviews', label: 'Đánh giá' },
+          { value: 'badges', label: 'Thành tích' },
         ]}
       />
-      {tab === 'items' ? <UserItems userId={id} /> : <UserReviews userId={id} isMe={isMe} />}
+      {tab === 'items' && <UserItems userId={id} />}
+      {tab === 'reviews' && <UserReviews userId={id} isMe={isMe} />}
+      {tab === 'badges' && (
+        badges.isPending ? <Skeleton className="h-64" /> :
+        badges.isError ? <ErrorBox message={errorMessage(badges.error)} /> :
+        <BadgeList key={id} userId={id} badges={badges.data} isMe={isMe} />
+      )}
     </div>
   )
 }

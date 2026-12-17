@@ -226,7 +226,9 @@ export interface AiSuggestion {
 }
 
 export interface Badge {
-  code: 'FIRST_DEAL' | 'GENEROUS_GIVER' | 'TRUSTED_TRADER' | 'ECO_HERO' | string
+  code: string
+  pinOrder: number | null
+  conditions: { label: string; value: number; target: number }[]
   name: string
   description: string
   earned: boolean
