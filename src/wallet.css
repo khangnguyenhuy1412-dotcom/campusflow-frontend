@@ -1,0 +1,34 @@
+.wf, .wf-form { min-width: 0; color: var(--color-ink); overflow-wrap: anywhere; font-size: .9rem; }
+.wf-member { max-width: 66rem; margin: 1.5rem auto 5rem; }
+.wf-head, .wf-row, .wf-bottom, .wf-tools { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.wf-head, .wf-row, .wf-bottom { justify-content: space-between; }
+.wf-head { margin-bottom: 1.6rem; }
+.wf-head span { font-size: .68rem; text-transform: uppercase; letter-spacing: .17em; }
+.wf h1, .wf h2, .wf-value { font-family: var(--font-display); font-weight: 400; line-height: 1.12; }
+.wf h1 { font-size: clamp(2.4rem,5vw,4rem); letter-spacing: -.045em; }
+.wf h2 { font-size: 1.9rem; }
+.wf-hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+.wf-card, .wf-side { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .85rem; padding: clamp(1.2rem,3vw,2.4rem); }
+.wf-card { color: #fff8e9; background: radial-gradient(ellipse at 98% 115%, transparent 0 35%, #e0c6a240 35.2% 35.35%, transparent 35.5% 46%, #e0c6a235 46.2% 46.35%, transparent 46.5%), linear-gradient(117deg,#1b2522,#344d42); }
+.wf-side, .wf-tag, .wf-note { background: var(--color-mist); }
+.wf-value { font-size: clamp(2.45rem,5vw,4.25rem); letter-spacing: -.035em; padding-bottom: .75rem; }
+.wf-bottom { width: 100%; border-top: 1px solid #ffffff42; padding-top: 1.2rem; }
+.wf-bottom button { display: inline-flex; align-items: center; gap: .8rem; background: #fff8e9; color: #1b2522; padding: .75rem 1rem; }
+.wf button:disabled { opacity: .48; cursor: not-allowed; }
+.wf-side p, .wf-row p, .wf-note p, .wf-form p { font-size: .83rem; line-height: 1.65; opacity: .86; }
+.wf-row { border-bottom: 1px solid var(--color-line); padding: 1.3rem 0; line-height: 1.9; }
+.wf-row > div { min-width: 0; max-width: 100%; }
+.wf-row small { display: block; opacity: .78; }
+.wf-tools { padding: .85rem 0; font-size: .83rem; }
+.wf-tools .wf-tools, .wf-row .wf-tools { padding: 0; }
+.wf-tools button:not(.ui-button), .wf-head button, .wf-side > button:not(.ui-button) { text-decoration: underline; text-underline-offset: 4px; }
+.wf-tag { display: inline-block; font-size: .72rem; padding: .12rem .6rem; border-radius: 1rem; }
+.wf-empty { text-align: center; padding: 3rem 0; opacity: .75; }
+.wf-form, .wf-form label { display: grid; gap: 1.15rem; }
+.wf-form label { gap: .5rem; min-width: 0; }
+.wf-form :is(input,select), .wf-tools :is(input,select) { min-width: 0; max-width: 100%; border: 1px solid var(--color-line); background: var(--color-surface); padding: .75rem; font-size: 1rem; color: inherit; }
+.wf-tools input { width: 10rem; }
+.wf-note { padding: 1.2rem; line-height: 1.8; margin-bottom: 1rem; }
+@media (max-width: 850px) {
+  .wf-hero { grid-template-columns: minmax(0,1fr); }
+}

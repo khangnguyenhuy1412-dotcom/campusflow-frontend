@@ -29,6 +29,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
     { to: '/me/stats', icon: BarChart3, label: 'Thống kê của tôi' },
     { to: '/exchanges', icon: ArrowLeftRight, label: 'Giao dịch' },
     { to: '/urgent', icon: Zap, label: 'Cần gấp ở trường' },
+    { to: '/me/wallet', icon: Wallet, label: 'Ví của tôi' },
     { to: '/me/payments', icon: Wallet, label: 'Lịch sử thanh toán' },
     { to: '/wanted?mine=1', icon: Search, label: 'Tin tìm đồ của tôi' },
     { to: '/support', icon: Headset, label: 'Hỗ trợ' },
