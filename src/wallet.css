@@ -29,6 +29,11 @@
 .wf-form :is(input,select), .wf-tools :is(input,select) { min-width: 0; max-width: 100%; border: 1px solid var(--color-line); background: var(--color-surface); padding: .75rem; font-size: 1rem; color: inherit; }
 .wf-tools input { width: 10rem; }
 .wf-note { padding: 1.2rem; line-height: 1.8; margin-bottom: 1rem; }
+.wf-stats { background: #20372f; color: #fff8e9; display: grid; grid-template-columns: repeat(4,1fr); }
+.wf-stats div { padding: 1.2rem; font-size: .78rem; }
+.wf-stats strong { display: block; font-size: clamp(1rem,1.5vw,1.4rem); margin-top: .5rem; }
 @media (max-width: 850px) {
   .wf-hero { grid-template-columns: minmax(0,1fr); }
+  .wf-stats { grid-template-columns: repeat(2,1fr); }
+  .wf-stats div { padding: .85rem; }
 }

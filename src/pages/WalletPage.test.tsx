@@ -2,10 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { FinancePage } from './FinancePage'
 import { WalletPage } from './WalletPage'
 
 const mock = vi.hoisted(() => ({
-  member: vi.fn(), withdraw: vi.fn(), save: vi.fn(),
+  member: vi.fn(), dashboard: vi.fn(), withdraw: vi.fn(), process: vi.fn(), save: vi.fn(),
 }))
 const user = vi.hoisted(() => ({ id: 7, roles: ['ROLE_STUDENT'] }))
 vi.mock('../api/wallet', async original => ({ ...await original<typeof import('../api/wallet')>(), walletApi: mock }))
@@ -14,10 +15,11 @@ vi.mock('../auth/useAuth', () => ({ useAuth: () => ({ user }) }))
 const bank = { id: 3, number: 'SIM-1234', preferred: true, holder: 'Minh An', bank: 'Campus Bank' }
 const order = { id: 9, userId: 8, destination: 'Campus Bank · SIM-1234 · Minh An', amount: 20000, status: 'PROCESSING', operatorId: 7, created: '2026-12-18T10:00:00Z' }
 const data = { balance: { available: 100000, held: 20000, funded: true }, banks: [bank], withdrawals: [order], events: [] }
+const dashboard = { summary: { funded: 120000, available: 100000, held: 20000, paid: 0, pending: 0, discrepancies: 0 }, wallets: [], withdrawals: [order], events: [] }
 
-function show() {
+function show(admin = false) {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <MemoryRouter><WalletPage /></MemoryRouter>
+    <MemoryRouter>{admin ? <FinancePage /> : <WalletPage />}</MemoryRouter>
   </QueryClientProvider>)
 }
 
@@ -26,7 +28,9 @@ describe('Ví thử nghiệm', () => {
     vi.clearAllMocks()
     user.roles = ['ROLE_STUDENT']
     mock.member.mockResolvedValue(data)
+    mock.dashboard.mockResolvedValue(dashboard)
     mock.withdraw.mockResolvedValue(undefined)
+    mock.process.mockResolvedValue(undefined)
   })
 
   it('kiểm tra hạn mức và xác nhận trước khi rút toàn bộ', async () => {
@@ -49,5 +53,29 @@ describe('Ví thử nghiệm', () => {
     fireEvent.click(screen.getByText('Ngân hàng'))
     fireEvent.click(screen.getByText('Sửa'))
     expect(screen.getByDisplayValue('1234')).toBeInTheDocument()
+  })
+
+  it('không tải tài chính cho kiểm duyệt viên', () => {
+    user.roles = ['ROLE_MODERATOR']
+    show(true)
+    expect(mock.dashboard).not.toHaveBeenCalled()
+  })
+
+  it('admin khác không thể xác nhận chi', async () => {
+    user.roles = ['ROLE_ADMIN']
+    mock.dashboard.mockResolvedValueOnce({ ...dashboard, withdrawals: [{ ...order, operatorId: 12 }] })
+    show(true)
+    expect(await screen.findByText('Đang xử lý', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.queryByText('Xác nhận đã chi')).toBeNull()
+  })
+
+  it('ghi nhận mã chi sau xác nhận của người phụ trách', async () => {
+    user.roles = ['ROLE_ADMIN']
+    show(true)
+    fireEvent.click(await screen.findByText('Xác nhận đã chi'))
+    expect(mock.process).not.toHaveBeenCalled()
+    fireEvent.change(screen.getByLabelText('Mã chi mô phỏng'), { target: { value: 'SIM-0009' } })
+    fireEvent.click(screen.getByText(/Xác nhận đã chi ·/))
+    await waitFor(() => expect(mock.process).toHaveBeenCalledWith(9, 'COMPLETED', '', 'SIM-0009'))
   })
 })

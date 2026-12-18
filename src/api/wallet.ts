@@ -17,12 +17,16 @@ export type Entry = {
   heldDelta: number; availableAfter: number; heldAfter: number; detail: string; created: string
 }
 type History = { withdrawals: Withdrawal[]; events: Entry[] }
+type Summary = { funded: number; paid: number; available: number; held: number; pending: number; discrepancies: number }
 
 const mine = '/api/users/me/wallet'
+const admin = '/api/admin/finance'
 const post = (path: string, body?: unknown) => api<void>(path, { method: 'POST', body })
 
 export const walletApi = {
   member: (page: number) => api<History & { balance: Balance; banks: Bank[] }>(mine, { query: { page } }),
+  dashboard: (page: number, state?: string, userId?: string) =>
+    api<History & { wallets: Balance[]; summary: Summary }>(admin, { query: { page, state, userId } }),
   demo: () => post(mine + '/demo'),
   save: (body: BankInput, id?: number) => id
     ? api<void>(mine + '/banks/' + id, { method: 'PUT', body }) : post(mine + '/banks', body),
@@ -30,4 +34,6 @@ export const walletApi = {
   prefer: (id: number) => post(mine + '/banks/' + id + '/default'),
   withdraw: (bankId: number, amount: string, key: string) => post(mine + '/withdrawals', { bankId, amount, key }),
   cancel: (id: number) => post(mine + '/withdrawals/' + id + '/cancel'),
+  process: (id: number, status: State, note: string, reference: string) =>
+    post(admin + '/withdrawals/' + id, { status, note, reference }),
 }
