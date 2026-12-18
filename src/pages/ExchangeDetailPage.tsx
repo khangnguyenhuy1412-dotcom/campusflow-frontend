@@ -262,9 +262,7 @@ function ItemTile({ item, caption }: { item: ItemSummary; caption: string }) {
 function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: (updated: ExchangeRequest) => void }) {
   const [code, setCode] = useState<HandoverCode | null>(null)
   const payment = useExchangePayment(request)
-  const queryClient = useQueryClient()
   const needsCheck = request.item.itemType === 'SALE' && (request.item.price ?? 0) > 0
-  const manualAllowed = !needsCheck || (payment.isSuccess && !payment.isFetching && payment.data?.status !== 'PAID')
   const issue = useMutation({ mutationFn: () => exchangesApi.handoverCode(request.id), onSuccess: setCode, onError: (error) => toast.error(errorMessage(error)) })
   const complete = useMutation({
     mutationFn: () => exchangesApi.complete(request.id),
@@ -272,10 +270,7 @@ function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: 
       toast.success('Đã đánh dấu hoàn tất')
       onDone(updated)
     },
-    onError: (error) => {
-      void queryClient.invalidateQueries({ queryKey: ['payment', request.id] })
-      toast.error(errorMessage(error))
-    },
+    onError: (error) => toast.error(errorMessage(error)),
   })
 
   return (
@@ -287,11 +282,9 @@ function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: 
       <Button className="w-full" loading={issue.isPending} onClick={() => issue.mutate()}>
         <KeyRound size={16} /> {code ? 'Tạo mã mới' : 'Tạo mã bàn giao'}
       </Button>
-      {manualAllowed && (
-        <button disabled={complete.isPending} onClick={() => window.confirm('Xác nhận đã giao đồ mà không dùng mã? Lần này sẽ không tính vào huy hiệu.') && complete.mutate()} className="w-full text-center text-sm text-slate-500 hover:text-slate-800">
-          Đã giao xong? Đánh dấu hoàn tất không cần mã
-        </button>
-      )}
+      <button disabled={complete.isPending} onClick={() => window.confirm('Xác nhận đã giao đồ mà không dùng mã? Lần này sẽ không tính vào huy hiệu.') && complete.mutate()} className="w-full text-center text-sm text-slate-500 hover:text-slate-800">
+        Đã giao xong? Đánh dấu hoàn tất không cần mã
+      </button>
       {needsCheck && payment.isError && (
         <button className="text-sm text-brand-700 underline" onClick={() => void payment.refetch()}>Kiểm tra lại trạng thái thanh toán</button>
       )}

@@ -8,6 +8,5 @@ export function useExchangePayment(request: ExchangeRequest) {
     queryKey: ['payment', request.id],
     queryFn: async () => (await paymentsApi.latest(request.id)) ?? null,
     enabled: payable && request.status !== 'PENDING' && request.status !== 'REJECTED',
-    refetchOnMount: 'always',
   })
 }
