@@ -21,7 +21,7 @@ function complaintDeadline(request: ExchangeRequest): Date | null {
  * Photos/videos both sides keep as evidence: the seller films the packing or the hand-over, the
  * buyer films the unboxing. Available while the deal is active and during the complaint window.
  */
-export function EvidencePanel({ request, isOwner }: { request: ExchangeRequest; isOwner: boolean }) {
+export function EvidencePanel({ request, isOwner, returning }: { request: ExchangeRequest; isOwner: boolean; returning?: boolean }) {
   const queryClient = useQueryClient()
   // Shares the cache with DisputePanel: while a complaint is open, evidence can still be added
   const dispute = useQuery({ queryKey: ['dispute', request.id], queryFn: async () => (await disputesApi.get(request.id)) ?? null, enabled: request.status === 'COMPLETED' })
@@ -32,7 +32,7 @@ export function EvidencePanel({ request, isOwner }: { request: ExchangeRequest; 
   const deadline = complaintDeadline(request)
   // Time when the page opened; the server enforces the real deadline
   const [openedAt] = useState(() => Date.now())
-  const canUpload = request.status === 'ACCEPTED' || disputeOpen || (request.status === 'COMPLETED' && deadline !== null && deadline.getTime() > openedAt)
+  const canUpload = returning || request.status === 'ACCEPTED' || disputeOpen || (request.status === 'COMPLETED' && deadline !== null && deadline.getTime() > openedAt)
 
   const upload = useMutation({
     mutationFn: () => disputesApi.addEvidence(request.id, file!, caption.trim()),
@@ -40,6 +40,7 @@ export function EvidencePanel({ request, isOwner }: { request: ExchangeRequest; 
       toast.success('Đã lưu bằng chứng kèm thời gian và mã băm')
       setFile(null)
       setCaption('')
+      void queryClient.invalidateQueries({ queryKey: ['escrow-case'] })
       void queryClient.invalidateQueries({ queryKey: ['evidence', request.id] })
       void queryClient.invalidateQueries({ queryKey: ['dispute', request.id] })
     },
@@ -84,7 +85,7 @@ export function EvidencePanel({ request, isOwner }: { request: ExchangeRequest; 
               Tải lên
             </Button>
           </div>
-          {deadline && request.status === 'COMPLETED' && !disputeOpen && (
+          {deadline && request.status === 'COMPLETED' && !disputeOpen && !returning && (
             <p className="border-t border-slate-100 px-3 py-2 text-xs text-slate-500">Có thể thêm bằng chứng đến {deadline.toLocaleString('vi-VN')}.</p>
           )}
         </div>
@@ -106,6 +107,7 @@ export function DisputePanel({ request, isOwner }: { request: ExchangeRequest; i
   const windowOpen = deadline !== null && deadline.getTime() > openedAt
 
   const refresh = (message: string) => {
+    void queryClient.invalidateQueries({ queryKey: ['escrow-case'] })
     void queryClient.invalidateQueries({ queryKey: ['dispute', request.id] })
     void queryClient.invalidateQueries({ queryKey: ['payment', request.id] })
     void queryClient.invalidateQueries({ queryKey: ['sim-wallet'] })

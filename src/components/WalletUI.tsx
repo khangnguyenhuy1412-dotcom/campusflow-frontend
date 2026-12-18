@@ -4,6 +4,7 @@ import '../wallet.css'
 
 const date = (value: string) => new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 const actions: Record<string, string> = {
+  CASE_SALE: 'Giải ngân sau phân xử', CASE_REFUND: 'Hoàn tiền sau phân xử',
   ESCROW_REFUND: 'Hoàn tiền giao dịch', ESCROW_SALE: 'Giải ngân bán hàng',
   ...states, DEMO: 'Nhận tiền mẫu', ADD_BANK: 'Thêm ngân hàng', EDIT_BANK: 'Sửa ngân hàng',
   DELETE_BANK: 'Xóa ngân hàng', DEFAULT_BANK: 'Chọn mặc định', PENDING: 'Giữ tiền rút',

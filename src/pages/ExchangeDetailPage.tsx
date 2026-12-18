@@ -1,3 +1,4 @@
+import { useEscrowCase } from '../hooks/useEscrowCase'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Check, CheckCircle2, KeyRound, Mail, MessageCircle, Phone, QrCode, Repeat2, ShieldCheck, X } from 'lucide-react'
 import { useState } from 'react'
@@ -8,6 +9,7 @@ import { chatApi, exchangesApi } from '../api/endpoints'
 import type { ExchangeRequest, HandoverCode, ItemSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ExchangeStatusBadge } from '../components/ExchangeStatusBadge'
+import { PartyCase } from '../components/EscrowCase'
 import { DisputePanel, EvidencePanel } from '../components/DisputePanels'
 import { MeetupPanel } from '../components/MeetupPanel'
 import { NegotiationPanel } from '../components/NegotiationPanel'
@@ -44,6 +46,9 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
   const queryClient = useQueryClient()
   const isOwner = request.owner.id === user?.id
   const escrow = useExchangePayment(request).data?.escrow
+  const caseQuery = useEscrowCase(request.id, false, !!escrow && ['FROZEN', 'REVIEW', 'REFUNDED', 'RELEASED'].includes(escrow.state))
+  const currentCase = caseQuery.data
+  const processing = currentCase && currentCase.row.stage !== 'NEW'
   const afterDelivery = !isOwner && (escrow?.state === 'DELIVERED' || escrow?.state === 'REVIEW')
   const counterpart = isOwner ? request.requester : request.owner
   const closed = request.status === 'REJECTED' || request.status === 'CANCELLED'
@@ -172,13 +177,15 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
         </Card>
       )}
 
-      {request.status === 'ACCEPTED' && <MeetupPanel request={request} />}
+      {request.status === 'ACCEPTED' && !processing && <MeetupPanel request={request} />}
 
-      {(request.status === 'ACCEPTED' || request.status === 'COMPLETED') && <EvidencePanel request={request} isOwner={isOwner} />}
+      {caseQuery.isError && <ErrorBox message={errorMessage(caseQuery.error)} />}
+      {currentCase && <PartyCase key={request.id} data={currentCase} seller={isOwner} />}
+      {(request.status === 'ACCEPTED' || request.status === 'COMPLETED') && <EvidencePanel request={request} isOwner={isOwner} returning={!!currentCase && ['RETURN', 'REFUSED'].includes(currentCase.row.stage)} />}
 
-      {request.status === 'COMPLETED' && <DisputePanel request={request} isOwner={isOwner} />}
+      {request.status === 'COMPLETED' && currentCase?.row.origin !== 'REVIEW' && !(escrow?.state === 'RELEASED' && !request.handoverVerified) && <DisputePanel request={request} isOwner={isOwner} />}
 
-      {request.status === 'ACCEPTED' && (
+      {request.status === 'ACCEPTED' && !processing && (
         <div className="grid gap-6 md:grid-cols-2">
           <Card className="space-y-4">
             <h2 className="display-title text-2xl">Liên hệ để hẹn gặp</h2>
@@ -220,7 +227,7 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
             <div>
               <p className="font-semibold">Giao dịch hoàn tất</p>
               <p className="text-sm text-slate-500">
-                {request.handoverVerified ? 'Đã xác nhận bằng mã bàn giao tại buổi gặp.' : 'Người đăng đã xác nhận hoàn tất.'}
+                {request.handoverVerified ? 'Đã xác nhận bằng mã bàn giao tại buổi gặp.' : currentCase?.row.origin === 'REVIEW' ? 'Admin đã xác minh bàn giao qua hồ sơ.' : 'Người đăng đã xác nhận hoàn tất.'}
               </p>
             </div>
             {request.handoverVerified && (
