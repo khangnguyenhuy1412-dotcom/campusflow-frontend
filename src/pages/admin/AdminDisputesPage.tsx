@@ -1,3 +1,4 @@
+import { useEscrowCase } from '../../hooks/useEscrowCase'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Eye, FileWarning, MessageCircle, Scale, Sparkles } from 'lucide-react'
 import { useState } from 'react'
@@ -7,6 +8,7 @@ import { assetUrl } from '../../api/client'
 import { assistantApi, disputesApi, staffSupportApi } from '../../api/endpoints'
 import type { Dispute, DisputeStatus, UserSummary } from '../../api/types'
 import { useAuth } from '../../auth/useAuth'
+import { CaseQueue, TeamCase } from '../../components/EscrowCase'
 import { EvidenceList } from '../../components/EvidenceList'
 import { AttachmentView } from '../../components/MessageAttachment'
 import { Pagination } from '../../components/Pagination'
@@ -34,6 +36,7 @@ export function AdminDisputesPage() {
   return (
     <div>
       <PageHeader title="Khiếu nại giao dịch" subtitle="Hàng giả, không đúng mô tả, hư hỏng… So sánh bằng chứng có dấu thời gian của hai bên rồi ra quyết định." />
+      <CaseQueue initial={Number(params.get('case')) || null} openDispute={setOpenId} />
       <div className="mb-5">
         <Tabs<Filter>
           value={filter}
@@ -98,6 +101,7 @@ function DisputeDetail({ id, onClose }: { id: number; onClose: () => void }) {
     onError: (error) => toast.error(errorMessage(error)),
   })
   const data = dispute.data
+  const escrowCase = useEscrowCase(data?.exchangeRequestId ?? 0, true, data?.item.itemType === 'SALE')
   // Nobody decides their own case (the backend refuses it too)
   const involved = Boolean(data && user && (data.buyer.id === user.id || data.seller.id === user.id))
 
@@ -140,7 +144,9 @@ function DisputeDetail({ id, onClose }: { id: number; onClose: () => void }) {
           <AiSummary disputeId={id} />
           <ContactSides dispute={data} />
           <DealChat disputeId={id} />
-          {data.status === 'OPEN' ? (
+          {data.item.itemType === 'SALE' && escrowCase.isPending ? <Skeleton className="h-20" /> :
+            escrowCase.isError ? <ErrorBox message={errorMessage(escrowCase.error)} /> :
+            escrowCase.data ? <TeamCase data={escrowCase.data} /> : data.status === 'OPEN' ? (
             involved ? (
               <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
                 Khiếu nại này liên quan đến chính bạn, nên bạn không thể phân xử. Hãy để quản trị viên khác xử lý.

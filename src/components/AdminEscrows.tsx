@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
@@ -56,7 +57,7 @@ export function AdminEscrows() {
           <button onClick={() => open({ row, received: true })}>Đã nhận đủ</button>
           <button onClick={() => open({ row, received: false })}>Chưa nhận tiền</button>
         </div>}
-        {row.state === 'REVIEW' && <p>Chưa xác nhận bàn giao. Đợi hai bên xác minh hoặc đồng ý hủy, không chi tiền.</p>}
+        {['FROZEN', 'REVIEW'].includes(row.state) && <Link className="font-medium text-brand-700 underline" to={'/admin/disputes?case=' + row.exchangeId}>Xem hồ sơ phân xử</Link>}
         {row.state === 'FROZEN' && <p>Đang khóa giải ngân do khiếu nại.</p>}
       </article>)}
       <Pager page={page} count={query.data.length} change={setPage} />
