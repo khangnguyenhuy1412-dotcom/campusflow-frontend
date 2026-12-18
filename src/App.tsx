@@ -36,6 +36,7 @@ const AdminKeywordsPage = lazy(() => import('./pages/admin/AdminKeywordsPage').t
 const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage').then((module) => ({ default: module.AdminDisputesPage })))
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
 const WalletPage = lazy(() => import('./pages/WalletPage').then((module) => ({ default: module.WalletPage })))
+const FinancePage = lazy(() => import('./pages/FinancePage').then((module) => ({ default: module.FinancePage })))
 const RewardsPage = lazy(() => import('./pages/RewardsPage').then((module) => ({ default: module.RewardsPage })))
 const AdminRewardsPage = lazy(() => import('./pages/AdminRewardsPage').then((module) => ({ default: module.AdminRewardsPage })))
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage').then((module) => ({ default: module.LeaderboardPage })))
@@ -84,6 +85,7 @@ export default function App() {
             <Route path="keywords" element={<AdminKeywordsPage />} />
             <Route path="support" element={<AdminSupportPage />} />
             <Route path="support/:id" element={<AdminSupportPage />} />
+            <Route path="finance" element={<FinancePage />} />
             <Route path="rewards" element={<AdminRewardsPage />} />
             <Route path="audit" element={<AdminAuditPage />} />
           </Route>
