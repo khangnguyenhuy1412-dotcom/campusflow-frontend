@@ -19,7 +19,7 @@ function WithdrawalForm({ banks, available, busy, submit }: {
   const [key, setKey] = useState(() => crypto.randomUUID())
   const [confirm, setConfirm] = useState(false)
   const bank = banks.find(b => b.id === id)
-  const valid = bank && /^[1-9][0-9]{0,5}$/.test(amount) && Number(amount) <= available
+  const valid = bank && /^[1-9][0-9]{0,15}$/.test(amount) && Number(amount) <= available
   function change(value: string) {
     setAmount(value)
     setKey(crypto.randomUUID())
@@ -36,7 +36,7 @@ function WithdrawalForm({ banks, available, busy, submit }: {
       </select>
     </label>
     <label>Số tiền rút (VNĐ)
-      <input required inputMode="numeric" maxLength={6} disabled={confirm || busy} value={amount}
+      <input required inputMode="numeric" maxLength={16} disabled={confirm || busy} value={amount}
         onChange={e => change(e.target.value)} placeholder="Nhập số tiền nguyên" />
     </label>
     {!confirm && <div className="wf-tools">Có thể rút {money(available)}
@@ -93,6 +93,12 @@ export function WalletPage() {
       </aside>
     </div>
     {query.isError && <ErrorBox message={errorMessage(query.error)} />}
+    <div className="wf-note grid gap-4 sm:grid-cols-3">
+      <div>Tiền mua đang giữ<strong className="block">{format(query.data.buying ?? 0)}</strong></div>
+      <div>Bán hàng chờ giải ngân<strong className="block">{format(query.data.selling ?? 0)}</strong></div>
+      <div>Đang tra soát, khiếu nại<strong className="block">{format(query.data.frozen ?? 0)}</strong></div>
+      <p className="sm:col-span-3">Các khoản đang giữ chưa thể rút. Tiền bán được giải ngân sau 72 giờ từ lúc xác nhận mã nếu không có khiếu nại.</p>
+    </div>
     <Tabs<Tab> value={tab} onChange={v => { setTab(v); setPage(0) }} tabs={[
       { value: 'orders', label: 'Yêu cầu rút' }, { value: 'history', label: 'Biến động' }, { value: 'banks', label: 'Ngân hàng' },
     ]} />

@@ -43,6 +43,8 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const isOwner = request.owner.id === user?.id
+  const escrow = useExchangePayment(request).data?.escrow
+  const afterDelivery = !isOwner && (escrow?.state === 'DELIVERED' || escrow?.state === 'REVIEW')
   const counterpart = isOwner ? request.requester : request.owner
   const closed = request.status === 'REJECTED' || request.status === 'CANCELLED'
 
@@ -51,6 +53,8 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
     void queryClient.invalidateQueries({ queryKey: ['exchanges'] })
     void queryClient.invalidateQueries({ queryKey: ['item', request.item.id] })
     void queryClient.invalidateQueries({ queryKey: ['payment', request.id] })
+    void queryClient.invalidateQueries({ queryKey: ['payments'] })
+    void queryClient.invalidateQueries({ queryKey: ['sim-wallet'] })
     if (updated.status === 'COMPLETED') {
       for (const participant of [request.owner, request.requester]) {
         for (const key of ['badges', 'profile', 'user-items']) {
@@ -197,13 +201,13 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
               </Button>
             )}
             <button
-              onClick={() => window.confirm('Hủy giao dịch đã chấp nhận? Món đồ sẽ mở lại cho người khác.') && action.mutate(() => exchangesApi.cancel(request.id))}
+              onClick={() => window.confirm(afterDelivery ? 'Chuyển yêu cầu hủy cho admin kiểm tra? Tiền vẫn được giữ.' : 'Hủy giao dịch đã chấp nhận? Món đồ sẽ mở lại cho người khác.') && action.mutate(() => exchangesApi.cancel(request.id))}
               className="text-sm text-slate-500 hover:text-rose-600"
             >
-              Hủy giao dịch
+              {afterDelivery ? 'Yêu cầu kiểm tra để hủy' : 'Hủy giao dịch'}
             </button>
           </Card>
-          {isOwner ? <GiverHandover request={request} onDone={update} /> : <ReceiverHandover request={request} onDone={update} />}
+          {escrow?.state === 'REPORTED' ? <p>Đang chờ xác nhận tiền vào trước khi bàn giao.</p> : isOwner ? <GiverHandover request={request} onDone={update} /> : <ReceiverHandover request={request} onDone={update} />}
         </div>
       )}
 
@@ -267,7 +271,7 @@ function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: 
   const complete = useMutation({
     mutationFn: () => exchangesApi.complete(request.id),
     onSuccess: (updated) => {
-      toast.success('Đã đánh dấu hoàn tất')
+      toast.success(updated.status === 'COMPLETED' ? 'Đã đánh dấu hoàn tất' : 'Đã báo giao. Chờ người mua xác nhận mã.')
       onDone(updated)
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -282,9 +286,14 @@ function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: 
       <Button className="w-full" loading={issue.isPending} onClick={() => issue.mutate()}>
         <KeyRound size={16} /> {code ? 'Tạo mã mới' : 'Tạo mã bàn giao'}
       </Button>
-      <button disabled={complete.isPending} onClick={() => window.confirm('Xác nhận đã giao đồ mà không dùng mã? Lần này sẽ không tính vào huy hiệu.') && complete.mutate()} className="w-full text-center text-sm text-slate-500 hover:text-slate-800">
+      {payment.data?.escrow && ['HELD','DELIVERED','REVIEW'].includes(payment.data.escrow.state)
+        ? payment.data.escrow.state === 'HELD' && <Button variant="secondary" loading={complete.isPending}
+          onClick={() => window.confirm('Báo đã giao hàng? Tiền vẫn được giữ đến khi người mua xác nhận mã và hết hạn khiếu nại.') && complete.mutate()}>
+          Báo đã giao hàng
+        </Button>
+        : <button disabled={complete.isPending || (needsCheck && (payment.isPending || payment.isError))} onClick={() => window.confirm('Xác nhận đã giao đồ mà không dùng mã? Lần này sẽ không tính vào huy hiệu.') && complete.mutate()} className="w-full text-center text-sm text-slate-500 hover:text-slate-800">
         Đã giao xong? Đánh dấu hoàn tất không cần mã
-      </button>
+      </button>}
       {needsCheck && payment.isError && (
         <button className="text-sm text-brand-700 underline" onClick={() => void payment.refetch()}>Kiểm tra lại trạng thái thanh toán</button>
       )}

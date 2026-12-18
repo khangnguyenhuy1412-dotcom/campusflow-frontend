@@ -1,0 +1,13 @@
+.esc-checkout { margin: 2rem auto 5rem; max-width: 49rem; font-size: .9rem; color: var(--color-ink); }
+.esc-paper { margin-top: 1.5rem; border: 1px solid var(--color-line); background: var(--color-surface); overflow-wrap: anywhere; }
+.esc-paper header { background: #20372f; color: #fff8e9; padding: clamp(1.3rem,4vw,2.7rem); }
+.esc-paper header span { font-size: .68rem; letter-spacing: .16em; }
+.esc-paper h1 { font-family: var(--font-display); font-size: clamp(2.1rem,5vw,3.7rem); font-weight: 400; line-height: 1.08; margin: 1.2rem 0 .6rem; }
+.esc-paper header strong { display: block; margin-top: 1.4rem; font-size: 1.45rem; }
+.esc-qr { padding: clamp(1.1rem,4vw,2.6rem); display: grid; grid-template-columns: 13rem minmax(0,1fr); gap: 2rem; }
+.esc-qr > div:first-child { text-align: center; font-variant-numeric: tabular-nums; font-size: .8rem; margin-inline: auto; }
+.esc-qr img { border: 1px solid var(--color-line); margin-bottom: .7rem; }
+.esc-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; border-bottom: 1px solid var(--color-line); padding-bottom: .8rem; }
+.esc-line button { font-size: .82rem; font-weight: 600; }
+.esc-paper footer { padding: 1.25rem; display: flex; gap: .8rem; font-size: .82rem; background: var(--color-mist); }
+@media (max-width: 720px) { .esc-qr { grid-template-columns: minmax(0,1fr); gap: 1.2rem; } }

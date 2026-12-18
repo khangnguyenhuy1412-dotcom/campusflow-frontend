@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { states, walletApi, type Withdrawal } from '../api/wallet'
+import { AdminEscrows } from '../components/AdminEscrows'
 import { useAuth } from '../auth/useAuth'
 import { Button, ErrorBox, Modal, Skeleton, Tabs } from '../components/ui'
 import { Events, OrderInfo, Pager } from '../components/WalletUI'
@@ -8,7 +9,7 @@ import { money, useWalletAction } from '../hooks/useWalletAction'
 import { errorMessage } from '../lib/errors'
 import { isAdmin } from '../lib/moderation'
 
-type Tab = 'withdrawals' | 'wallets' | 'events'
+type Tab = 'escrows' | 'withdrawals' | 'wallets' | 'events'
 const labels = {
   PROCESSING: 'Duyệt và tiếp nhận', REJECTED: 'Từ chối', REVIEW_REQUIRED: 'Giữ để tra soát',
   COMPLETED: 'Xác nhận đã chi', FAILED: 'Xác nhận chưa chi',
@@ -24,6 +25,7 @@ function choices(o: Withdrawal, actor?: number): Decision[] {
 
 export function FinancePage() {
   const { user } = useAuth()
+  const client = useQueryClient()
   const permitted = isAdmin(user?.roles)
   const [page, setPage] = useState(0)
   const [tab, setTab] = useState<Tab>('withdrawals')
@@ -46,16 +48,18 @@ export function FinancePage() {
   ] as const
   return <section className="wf">
     <header className="wf-head"><div><span>Toàn hệ thống / Mô phỏng</span><h1>Tài chính</h1></div>
-      <button onClick={() => query.refetch()}>Làm mới ↻</button></header>
+      <button onClick={() => { void query.refetch(); void client.invalidateQueries({ queryKey: ['sim-wallet','escrows'] }) }}>Làm mới ↻</button></header>
     <div className="wf-stats">{stats.map(([label, value]) => <div key={label}>{label}<strong>{money(value)}</strong></div>)}</div>
     <div className="wf-note">
       <strong>{s.discrepancies ? s.discrepancies + ' ví lệch số dư' : 'Sổ ví khớp số dư'} · {s.pending} lệnh chờ duyệt</strong>
-      <p>Đã cấp = khả dụng + chờ rút + đã chi. Chỉ ghi nhận mô phỏng, không chuyển tiền thật.</p>
+      <p>Đã ghi có từ giao dịch {money(s.distributed ?? 0)} · Còn giữ trung gian {money(s.escrowHeld ?? 0)}</p>
+      <p>Tiền mẫu đã cấp + tiền đã ghi có = khả dụng + chờ rút + đã chi. Chỉ mô phỏng.</p>
     </div>
     {query.isError && <ErrorBox message={errorMessage(query.error)} />}
     <Tabs<Tab> value={tab} onChange={v => { setTab(v); setPage(0) }} tabs={[
-      { value: 'withdrawals', label: 'Lệnh rút' }, { value: 'wallets', label: 'Ví người dùng' }, { value: 'events', label: 'Nhật ký' },
+      { value: 'withdrawals', label: 'Lệnh rút' }, { value: 'escrows', label: 'Trung gian' }, { value: 'wallets', label: 'Ví người dùng' }, { value: 'events', label: 'Nhật ký' },
     ]} />
+    {tab === 'escrows' ? <AdminEscrows /> : <>
     <div className="wf-tools">
       {tab === 'withdrawals' && <select aria-label="Trạng thái" value={filter} onChange={e => { setFilter(e.target.value); setPage(0) }}>
         <option value="">Mọi trạng thái</option>
@@ -82,6 +86,7 @@ export function FinancePage() {
         onClick={() => open({ order: o, status })}>{labels[status]}</button>)}</div>
     </article>)}
     <Pager page={page} change={setPage} count={query.data[tab].length} />
+    </>}
     {dialog && <Modal open title={labels[dialog.status]} onClose={() => !action.isPending && open(null)}>
       <form className="wf-form" onSubmit={e => {
         e.preventDefault()
