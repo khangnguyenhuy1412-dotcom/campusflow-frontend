@@ -35,6 +35,8 @@ const AdminCatalogPage = lazy(() => import('./pages/admin/AdminCatalogPage').the
 const AdminKeywordsPage = lazy(() => import('./pages/admin/AdminKeywordsPage').then((module) => ({ default: module.AdminKeywordsPage })))
 const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage').then((module) => ({ default: module.AdminDisputesPage })))
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
+const RewardsPage = lazy(() => import('./pages/RewardsPage').then((module) => ({ default: module.RewardsPage })))
+const AdminRewardsPage = lazy(() => import('./pages/AdminRewardsPage').then((module) => ({ default: module.AdminRewardsPage })))
 const LeaderboardPage = lazy(() => import('./pages/LeaderboardPage').then((module) => ({ default: module.LeaderboardPage })))
 const WantedPage = lazy(() => import('./pages/WantedPage').then((module) => ({ default: module.WantedPage })))
 
@@ -59,6 +61,7 @@ export default function App() {
           <Route element={<MembersOnly />}>
             <Route path="me/items" element={<MyItemsPage />} />
             <Route path="me/favorites" element={<FavoritesPage />} />
+            <Route path="me/rewards" element={<RewardsPage />} />
             <Route path="me/stats" element={<StatsPage />} />
             <Route path="urgent" element={<UrgentPage />} />
             <Route path="me/payments" element={<PaymentsHistoryPage />} />
@@ -79,6 +82,7 @@ export default function App() {
             <Route path="keywords" element={<AdminKeywordsPage />} />
             <Route path="support" element={<AdminSupportPage />} />
             <Route path="support/:id" element={<AdminSupportPage />} />
+            <Route path="rewards" element={<AdminRewardsPage />} />
             <Route path="audit" element={<AdminAuditPage />} />
           </Route>
         </Route>

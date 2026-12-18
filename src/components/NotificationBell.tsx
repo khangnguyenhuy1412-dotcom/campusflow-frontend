@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, CheckCheck } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { rewardsApi } from '../api/rewards'
+import { useAuth } from '../auth/useAuth'
 import { notificationsApi } from '../api/endpoints'
 import type { AppNotification } from '../api/types'
 import { useClickOutside } from '../hooks/useClickOutside'
@@ -25,6 +27,12 @@ export function NotificationBell() {
   const queryClient = useQueryClient()
 
   // A slow poll is the fallback when the WebSocket is down; pushes refresh it immediately
+  const { user } = useAuth()
+  const wallet = useQuery({
+    queryKey: ['rewards', 'wallet', user?.id], queryFn: rewardsApi.wallet,
+    enabled: !!user && !user.roles.includes('ROLE_ADMIN'), retry: false, refetchInterval: 120_000,
+  })
+  const waiting = wallet.data?.grants.filter((g) => g.state === 'READY').length ?? 0
   const unread = useQuery({ queryKey: ['notifications-unread'], queryFn: notificationsApi.unreadCount, refetchInterval: 60_000 })
   const list = useQuery({ queryKey: ['notifications'], queryFn: () => notificationsApi.list(), enabled: open })
 
@@ -44,7 +52,7 @@ export function NotificationBell() {
     if (target) navigate(target)
   }
 
-  const count = unread.data?.unread ?? 0
+  const count = (unread.data?.unread ?? 0) + waiting
 
   return (
     <div ref={ref} className="relative">
@@ -65,17 +73,20 @@ export function NotificationBell() {
         <div className="absolute -right-12 top-full z-30 mt-2 w-[22rem] sm:right-0 max-w-[calc(100vw-2rem)] animate-pop-in overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-xl">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <p className="font-semibold">Thông báo</p>
-            {count > 0 && (
+            {!!unread.data?.unread && (
               <button onClick={() => markAll.mutate()} className="flex items-center gap-1 text-xs font-medium text-brand-600 hover:text-brand-800">
                 <CheckCheck size={14} /> Đánh dấu đã đọc
               </button>
             )}
           </div>
           <div className="max-h-96 overflow-y-auto">
+            {waiting > 0 && <button className="w-full bg-mist p-4 text-left text-sm text-brand-700" onClick={() => { close(); navigate('/me/rewards') }}>
+              Bạn có {waiting} phần thưởng đang chờ nhận →
+            </button>}
             {list.isPending ? (
               <Spinner />
             ) : !list.data?.content.length ? (
-              <p className="px-4 py-10 text-center text-sm text-slate-500">Bạn chưa có thông báo nào.</p>
+              waiting ? null : <p className="px-4 py-10 text-center text-sm text-slate-500">Bạn chưa có thông báo nào.</p>
             ) : (
               list.data.content.map((notification) => (
                 <button
