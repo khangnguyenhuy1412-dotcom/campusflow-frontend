@@ -9,6 +9,7 @@ import { FilterPanel } from '../components/FilterPanel'
 import { CategoryMenu } from '../components/CategoryMenu'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { CampusStory, CampusTopics } from '../components/CampusHighlights'
+import { RewardShowcase } from '../components/RewardShowcase'
 import { WeeklyHighlights } from '../components/WeeklyHighlights'
 import { getCampusTopics } from '../components/campusTopics'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
@@ -109,6 +110,7 @@ export function HomePage() {
     <div className="market">
       {showCover && <Hero hasTopics={topics.length > 0} />}
 
+      {showCover && <RewardShowcase />}
       <CategoryMenu>
         <div className="market-categories">
           <CategoryTile active={!filters.categoryId} onClick={() => update('categoryId', undefined)} label="Tất cả" icon={null} />

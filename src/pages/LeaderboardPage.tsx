@@ -198,6 +198,7 @@ export function LeaderboardPage() {
           </div>
         </>
       )}
+      {user && !user.roles?.includes('ROLE_ADMIN') && <Link className="mt-4 inline-flex text-brand-700 underline" to="/me/rewards">Phần thưởng của tôi</Link>}
       <Rules />
     </div>
   )

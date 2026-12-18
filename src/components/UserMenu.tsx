@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BarChart3, ChevronDown, Headset, Heart, LogOut, Package, Search, Settings, ShieldAlert, Trophy, UserRound, Wallet, Zap } from 'lucide-react'
+import { ArrowLeftRight, BarChart3, ChevronDown, Gift, Headset, Heart, LogOut, Package, Search, Settings, ShieldAlert, Trophy, UserRound, Wallet, Zap } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { CurrentUser } from '../api/types'
@@ -24,6 +24,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
     { to: `/users/${user.id}`, icon: UserRound, label: 'Trang cá nhân' },
     { to: '/me/items', icon: Package, label: 'Tin đăng của tôi' },
     { to: '/me/favorites', icon: Heart, label: 'Tin đã lưu' },
+    { to: '/me/rewards', icon: Gift, label: 'Phần thưởng của tôi' },
     { to: '/leaderboard', icon: Trophy, label: 'Bảng xếp hạng' },
     { to: '/me/stats', icon: BarChart3, label: 'Thống kê của tôi' },
     { to: '/exchanges', icon: ArrowLeftRight, label: 'Giao dịch' },

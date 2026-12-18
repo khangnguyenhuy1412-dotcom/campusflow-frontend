@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Ban, FileWarning, Flag, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users } from 'lucide-react'
+import { ArrowLeft, Ban, FileWarning, Flag, Gift, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { staffSupportApi } from '../../api/endpoints'
 import { useAuth } from '../../auth/useAuth'
@@ -33,6 +33,7 @@ export function AdminLayout() {
           { to: '/admin/users', end: false, icon: Users, label: 'Người dùng' },
           { to: '/admin/catalog', end: false, icon: Shapes, label: 'Danh mục & trường' },
           { to: '/admin/keywords', end: false, icon: Ban, label: 'Từ khóa cấm' },
+          { to: '/admin/rewards', end: false, icon: Gift, label: 'Phần thưởng' },
           { to: '/admin/audit', end: false, icon: ScrollText, label: 'Nhật ký' },
         ]
       : []),

@@ -7,6 +7,7 @@ import { exchangesApi, usersApi } from '../api/endpoints'
 import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
+import { rewardsApi } from '../api/rewards'
 import { BadgeList, PinnedBadges } from '../components/BadgeList'
 import { WeeklyTitles } from '../components/WeeklyHighlights'
 import { ProfileHeader } from '../components/ProfileHeader'
@@ -25,6 +26,10 @@ export function ProfilePage() {
   const [tab, setTab] = useState<Tab>('items')
   const profile = useQuery({ queryKey: ['profile', id], queryFn: () => usersApi.profile(id), enabled: valid })
   const isMe = user?.id === id
+  const decor = useQuery({
+    queryKey: ['rewards', 'profile', id], queryFn: () => rewardsApi.profile(id),
+    enabled: valid && !!profile.data, retry: false, refetchInterval: 60_000,
+  })
   const badges = useQuery({
     queryKey: ['badges', id, isMe ? 'owner' : 'public'],
     queryFn: () => isMe ? usersApi.myBadges() : usersApi.badges(id),
@@ -36,13 +41,15 @@ export function ProfilePage() {
   if (profile.isError) return <ErrorBox message={errorMessage(profile.error)} />
 
   return (
-    <div className="member-profile space-y-6">
+    <div className="member-profile space-y-6" data-rewards={decor.data?.join(' ')}>
       {profile.data ? (
         <ProfileHeader key={id} profile={profile.data} isMe={isMe} />
       ) : (
         <Skeleton className="h-80" />
       )}
 
+      {decor.data?.includes('LEAF') && <p className="reward-title">✦ Người trao xanh</p>}
+      {decor.data?.includes('STAR') && <p className="reward-title">✦ Phong độ ấn tượng</p>}
       {profile.data && <WeeklyTitles userId={id} />}
       {badges.data && <PinnedBadges badges={badges.data} open={() => setTab('badges')} />}
 
