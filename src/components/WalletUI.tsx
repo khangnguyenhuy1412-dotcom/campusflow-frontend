@@ -1,10 +1,11 @@
 import { money } from '../hooks/useWalletAction'
-import type { Entry } from '../api/wallet'
+import { states, type Entry, type Withdrawal } from '../api/wallet'
 import '../wallet.css'
 
 const date = (value: string) => new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 const actions: Record<string, string> = {
-  DEMO: 'Nhận tiền mẫu',
+  ...states, DEMO: 'Nhận tiền mẫu', ADD_BANK: 'Thêm ngân hàng', EDIT_BANK: 'Sửa ngân hàng',
+  DELETE_BANK: 'Xóa ngân hàng', DEFAULT_BANK: 'Chọn mặc định', PENDING: 'Giữ tiền rút',
 }
 
 export function Pager({ page, count, change }: { page: number; count: number; change: (n: number) => void }) {
@@ -31,4 +32,13 @@ export function Events({ rows, admin = false }: { rows: Entry[]; admin?: boolean
       <small>Sau cập nhật · {money(e.availableAfter)} khả dụng · {money(e.heldAfter)} chờ rút</small>
     </div>
   </article>)
+}
+
+export function OrderInfo({ order: o }: { order: Withdrawal }) {
+  return <div>
+    <strong>WD{o.id} · {money(o.amount)}</strong> <span className="wf-tag">{states[o.status]}</span>
+    <p>{o.destination}</p>
+    <small>{date(o.created)} {o.operatorId && ' · Admin #' + o.operatorId}</small>
+    {o.note && <p>{o.note} {o.reference}</p>}
+  </div>
 }

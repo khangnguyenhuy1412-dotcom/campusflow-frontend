@@ -1,15 +1,33 @@
 import { api } from './client'
 
+export const states = {
+  PENDING: 'Chờ duyệt', PROCESSING: 'Đang xử lý', REVIEW_REQUIRED: 'Cần tra soát',
+  REJECTED: 'Đã từ chối', CANCELLED: 'Đã hủy', COMPLETED: 'Đã chi', FAILED: 'Chi thất bại',
+}
+export type State = keyof typeof states
+export type BankInput = { bank: string; number: string; holder: string }
+export type Bank = BankInput & { id: number; preferred: boolean }
 export type Balance = { userId: number; name: string; available: number; held: number; funded: boolean }
+export type Withdrawal = {
+  id: number; userId: number; name: string; destination: string; amount: number; status: State
+  operatorId: number | null; reference: string | null; note: string | null; created: string
+}
 export type Entry = {
   id: number; userId: number; actorId: number; withdrawalId: number | null; action: string; availableDelta: number
   heldDelta: number; availableAfter: number; heldAfter: number; detail: string; created: string
 }
+type History = { withdrawals: Withdrawal[]; events: Entry[] }
 
 const mine = '/api/users/me/wallet'
 const post = (path: string, body?: unknown) => api<void>(path, { method: 'POST', body })
 
 export const walletApi = {
-  member: (page: number) => api<{ balance: Balance; events: Entry[] }>(mine, { query: { page } }),
+  member: (page: number) => api<History & { balance: Balance; banks: Bank[] }>(mine, { query: { page } }),
   demo: () => post(mine + '/demo'),
+  save: (body: BankInput, id?: number) => id
+    ? api<void>(mine + '/banks/' + id, { method: 'PUT', body }) : post(mine + '/banks', body),
+  remove: (id: number) => api<void>(mine + '/banks/' + id, { method: 'DELETE' }),
+  prefer: (id: number) => post(mine + '/banks/' + id + '/default'),
+  withdraw: (bankId: number, amount: string, key: string) => post(mine + '/withdrawals', { bankId, amount, key }),
+  cancel: (id: number) => post(mine + '/withdrawals/' + id + '/cancel'),
 }
