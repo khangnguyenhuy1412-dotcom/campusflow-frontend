@@ -4,6 +4,7 @@ import '../wallet.css'
 
 const date = (value: string) => new Date(value).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 const actions: Record<string, string> = {
+  ESCROW_REFUND: 'Hoàn tiền giao dịch', ESCROW_SALE: 'Giải ngân bán hàng',
   ...states, DEMO: 'Nhận tiền mẫu', ADD_BANK: 'Thêm ngân hàng', EDIT_BANK: 'Sửa ngân hàng',
   DELETE_BANK: 'Xóa ngân hàng', DEFAULT_BANK: 'Chọn mặc định', PENDING: 'Giữ tiền rút',
 }
@@ -24,7 +25,7 @@ export function Events({ rows, admin = false }: { rows: Entry[]; admin?: boolean
     <div>
       <strong>{actions[e.action] ?? e.action} {e.withdrawalId && ' · WD' + e.withdrawalId}</strong>
       <p>{e.detail}</p>
-      <small>{date(e.created)} {admin && ' · Ví #' + e.userId + ' · Thao tác bởi #' + e.actorId}</small>
+      <small>{date(e.created)} {admin && ' · Ví #' + e.userId + (e.actorId ? ' · Thao tác bởi #' + e.actorId : ' · Hệ thống')}</small>
     </div>
     <div className="sm:text-right">
       {!!e.availableDelta && <strong>{e.availableDelta > 0 ? '+' : ''}{money(e.availableDelta)} khả dụng</strong>}

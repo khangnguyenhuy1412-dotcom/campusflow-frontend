@@ -107,6 +107,8 @@ export function DisputePanel({ request, isOwner }: { request: ExchangeRequest; i
 
   const refresh = (message: string) => {
     void queryClient.invalidateQueries({ queryKey: ['dispute', request.id] })
+    void queryClient.invalidateQueries({ queryKey: ['payment', request.id] })
+    void queryClient.invalidateQueries({ queryKey: ['sim-wallet'] })
     void queryClient.invalidateQueries({ queryKey: ['evidence', request.id] })
     toast.success(message)
   }

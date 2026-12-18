@@ -7,6 +7,7 @@ import { Badge, Card, EmptyState, ErrorBox, PageHeader, Skeleton } from '../comp
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { formatPrice, timeAgo } from '../lib/format'
+import { escrowLabels } from '../api/escrow'
 import { PAYMENT_STATUS_LABELS, PAYMENT_STATUS_TONES } from '../lib/payments'
 
 /** /me/payments: online payments as buyer or seller. */
@@ -43,7 +44,7 @@ export function PaymentsHistoryPage() {
                     {payment.payer ? '−' : '+'}
                     {formatPrice(payment.amount)}
                   </p>
-                  <Badge tone={PAYMENT_STATUS_TONES[payment.status]}>{PAYMENT_STATUS_LABELS[payment.status]}</Badge>
+                  <Badge tone={PAYMENT_STATUS_TONES[payment.status]}>{payment.escrow && payment.status !== 'EXPIRED' ? escrowLabels[payment.escrow.state] : PAYMENT_STATUS_LABELS[payment.status]}</Badge>
                 </div>
               </Link>
             ))}

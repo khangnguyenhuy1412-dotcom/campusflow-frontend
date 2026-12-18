@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, Landmark, XCircle } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
+import { EscrowCheckout } from '../components/EscrowCheckout'
 import { paymentsApi } from '../api/endpoints'
 import { Button, ErrorBox, Spinner } from '../components/ui'
 import { errorMessage } from '../lib/errors'
@@ -15,7 +16,7 @@ import { PAYMENT_STATUS_LABELS } from '../lib/payments'
 export function PaymentPage() {
   const ref = useParams().ref ?? ''
   const queryClient = useQueryClient()
-  const payment = useQuery({ queryKey: ['payments', ref], queryFn: () => paymentsApi.get(ref) })
+  const payment = useQuery({ queryKey: ['payments', ref], queryFn: () => paymentsApi.get(ref), refetchInterval: q => q.state.data?.escrow && ['PENDING', 'PAID'].includes(q.state.data.status) ? 15000 : false })
   const result = useMutation({
     mutationFn: (success: boolean) => paymentsApi.mockResult(ref, success),
     onSuccess: (updated) => {
@@ -28,6 +29,7 @@ export function PaymentPage() {
   if (payment.isPending) return <Spinner />
   if (payment.isError) return <ErrorBox message={errorMessage(payment.error)} />
   const data = payment.data
+  if (data.escrow) return <EscrowCheckout key={data.txnRef} payment={data} info={data.escrow} seconds={secondsLeft} />
   const pending = data.status === 'PENDING' && data.payer
 
   return (

@@ -17,14 +17,14 @@ export type Entry = {
   heldDelta: number; availableAfter: number; heldAfter: number; detail: string; created: string
 }
 type History = { withdrawals: Withdrawal[]; events: Entry[] }
-type Summary = { funded: number; paid: number; available: number; held: number; pending: number; discrepancies: number }
+type Summary = { distributed: number; escrowHeld: number; funded: number; paid: number; available: number; held: number; pending: number; discrepancies: number }
 
 const mine = '/api/users/me/wallet'
 const admin = '/api/admin/finance'
 const post = (path: string, body?: unknown) => api<void>(path, { method: 'POST', body })
 
 export const walletApi = {
-  member: (page: number) => api<History & { balance: Balance; banks: Bank[] }>(mine, { query: { page } }),
+  member: (page: number) => api<History & { buying: number; selling: number; frozen: number; balance: Balance; banks: Bank[] }>(mine, { query: { page } }),
   dashboard: (page: number, state?: string, userId?: string) =>
     api<History & { wallets: Balance[]; summary: Summary }>(admin, { query: { page, state, userId } }),
   demo: () => post(mine + '/demo'),

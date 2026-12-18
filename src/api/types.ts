@@ -345,7 +345,17 @@ export interface PriceOffer {
 
 export type PaymentStatus = 'PENDING' | 'PAID' | 'SETTLED' | 'REFUNDED' | 'FAILED' | 'EXPIRED'
 
+export type EscrowState = 'CREATED' | 'REPORTED' | 'CANCEL_REVIEW' | 'DECLINED' | 'HELD' | 'DELIVERED' | 'REVIEW' | 'WAITING' | 'FROZEN' | 'RELEASED' | 'REFUNDED' | 'EXPIRED'
+export interface EscrowInfo {
+  state: EscrowState
+  reportedAt: string | null
+  deliveredAt: string | null
+  releaseAt: string | null
+  note: string | null
+}
+
 export interface Payment {
+  escrow?: EscrowInfo | null
   id: number
   exchangeRequestId: number
   itemId: number
