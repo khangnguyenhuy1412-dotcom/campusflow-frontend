@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { ApiError } from '../api/client'
 import { states, walletApi, type Withdrawal } from '../api/wallet'
+import { FinanceAudit } from '../components/FinanceAudit'
 import { AdminEscrows } from '../components/AdminEscrows'
 import { useAuth } from '../auth/useAuth'
 import { Button, ErrorBox, Modal, Skeleton, Tabs } from '../components/ui'
@@ -9,7 +11,7 @@ import { money, useWalletAction } from '../hooks/useWalletAction'
 import { errorMessage } from '../lib/errors'
 import { isAdmin } from '../lib/moderation'
 
-type Tab = 'escrows' | 'withdrawals' | 'wallets' | 'events'
+type Tab = 'audit' | 'escrows' | 'withdrawals' | 'wallets' | 'events'
 const labels = {
   PROCESSING: 'Duyệt và tiếp nhận', REJECTED: 'Từ chối', REVIEW_REQUIRED: 'Giữ để tra soát',
   COMPLETED: 'Xác nhận đã chi', FAILED: 'Xác nhận chưa chi',
@@ -29,6 +31,12 @@ export function FinancePage() {
   const permitted = isAdmin(user?.roles)
   const [page, setPage] = useState(0)
   const [tab, setTab] = useState<Tab>('withdrawals')
+  const [auditRef, setAuditRef] = useState('')
+  const inspect = (ref: string) => {
+    setAuditRef(ref)
+    setTab('audit')
+    setPage(0)
+  }
   const [filter, setFilter] = useState('')
   const [owner, setOwner] = useState('')
   const [dialog, open] = useState<{ order: Withdrawal; status: Decision } | null>(null)
@@ -40,7 +48,7 @@ export function FinancePage() {
   })
   const action = useWalletAction(() => { open(null); setPage(0) })
   if (!permitted) return <ErrorBox message="Chỉ quản trị viên được xem tài chính." />
-  if (query.isError && !query.data) return <ErrorBox message={errorMessage(query.error)} />
+  if (query.isError && (!query.data || (query.error instanceof ApiError && [401, 403].includes(query.error.status)))) return <ErrorBox message={errorMessage(query.error)} />
   if (!query.data) return <Skeleton className="h-72" />
   const { summary: s, withdrawals, wallets, events } = query.data
   const stats = [
@@ -48,7 +56,7 @@ export function FinancePage() {
   ] as const
   return <section className="wf">
     <header className="wf-head"><div><span>Toàn hệ thống / Mô phỏng</span><h1>Tài chính</h1></div>
-      <button onClick={() => { void query.refetch(); void client.invalidateQueries({ queryKey: ['sim-wallet','escrows'] }) }}>Làm mới ↻</button></header>
+      <button onClick={() => { void query.refetch(); void client.invalidateQueries({ queryKey: ['sim-wallet','escrows'] }); void client.invalidateQueries({ queryKey: ['sim-wallet','audit'] }) }}>Làm mới ↻</button></header>
     <div className="wf-stats">{stats.map(([label, value]) => <div key={label}>{label}<strong>{money(value)}</strong></div>)}</div>
     <div className="wf-note">
       <strong>{s.discrepancies ? s.discrepancies + ' ví lệch số dư' : 'Sổ ví khớp số dư'} · {s.pending} lệnh chờ duyệt</strong>
@@ -56,10 +64,10 @@ export function FinancePage() {
       <p>Tiền mẫu đã cấp + tiền đã ghi có = khả dụng + chờ rút + đã chi. Chỉ mô phỏng.</p>
     </div>
     {query.isError && <ErrorBox message={errorMessage(query.error)} />}
-    <Tabs<Tab> value={tab} onChange={v => { setTab(v); setPage(0) }} tabs={[
-      { value: 'withdrawals', label: 'Lệnh rút' }, { value: 'escrows', label: 'Trung gian' }, { value: 'wallets', label: 'Ví người dùng' }, { value: 'events', label: 'Nhật ký' },
+    <Tabs<Tab> value={tab} onChange={v => { setTab(v); setAuditRef(''); setPage(0) }} tabs={[
+      { value: 'withdrawals', label: 'Lệnh rút' }, { value: 'escrows', label: 'Trung gian' }, { value: 'audit', label: 'Đối soát' }, { value: 'wallets', label: 'Ví người dùng' }, { value: 'events', label: 'Nhật ký' },
     ]} />
-    {tab === 'escrows' ? <AdminEscrows /> : <>
+    {tab === 'audit' ? <FinanceAudit initialSearch={auditRef} /> : tab === 'escrows' ? <AdminEscrows inspect={inspect} /> : <>
     <div className="wf-tools">
       {tab === 'withdrawals' && <select aria-label="Trạng thái" value={filter} onChange={e => { setFilter(e.target.value); setPage(0) }}>
         <option value="">Mọi trạng thái</option>
@@ -78,11 +86,11 @@ export function FinancePage() {
     {tab === 'events' && <Events rows={events} admin />}
     {tab === 'wallets' && wallets.slice(0, 20).map(w => <article key={w.userId} className="wf-row">
       <div><strong>#{w.userId} · {w.name}</strong><p>{money(w.available)} khả dụng · {money(w.held)} chờ rút</p></div>
-      <div className="wf-tools"><button onClick={() => { setOwner(String(w.userId)); setPage(0); setTab('events') }}>Xem nhật ký →</button></div>
+      <div className="wf-tools"><button onClick={() => inspect('U-' + w.userId)}>Đối soát ví</button><button onClick={() => { setOwner(String(w.userId)); setPage(0); setTab('events') }}>Xem nhật ký →</button></div>
     </article>)}
     {tab === 'withdrawals' && withdrawals.slice(0, 20).map(o => <article key={o.id} className="wf-row">
       <div><small>#{o.userId} · {o.name}</small><OrderInfo order={o} /></div>
-      <div className="wf-tools">{choices(o, user?.id).map(status => <button key={status} disabled={action.isPending}
+      <div className="wf-tools"><button onClick={() => inspect('WD' + o.id)}>Đối soát lệnh</button>{choices(o, user?.id).map(status => <button key={status} disabled={action.isPending}
         onClick={() => open({ order: o, status })}>{labels[status]}</button>)}</div>
     </article>)}
     <Pager page={page} change={setPage} count={query.data[tab].length} />
