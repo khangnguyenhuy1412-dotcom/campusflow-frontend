@@ -33,9 +33,16 @@ describe('Hồ sơ trung gian', () => {
   })
   it('giữ hướng phán quyết cũ và chỉ cho xác minh sau khi báo từ chối', () => {
     expect(choices({ ...row, verdict: 'RESOLVED_FOR_BUYER' }, true)).not.toContain('PAY_SELLER')
+    expect(choices({ ...row, stage: 'RETURN', verdict: 'RESOLVED_FOR_BUYER' }, true)).not.toContain('PAY_SELLER')
     expect(choices({ ...row, verdict: 'RESOLVED_FOR_SELLER' }, true)).not.toContain('REQUIRE_RETURN')
+    expect(choices(returning.row, true)).toContain('PAY_SELLER')
     expect(choices(returning.row, true)).not.toContain('VERIFY_RETURN')
+    expect(choices({ ...row, stage: 'REFUSED' }, true)).toContain('PAY_SELLER')
     expect(choices({ ...row, stage: 'REFUSED' }, true)).toContain('VERIFY_RETURN')
+  })
+  it('hiển thị nhãn hủy trả hàng khi giải ngân cho người bán lúc đang RETURN', () => {
+    show(<TeamCase data={returning} />)
+    expect(screen.getByRole('option', { name: 'Hủy yêu cầu trả hàng và giải ngân cho người bán' })).toBeInTheDocument()
   })
   it('yêu cầu xác nhận tên người nhận và số tiền trước khi gửi quyết định', async () => {
     const send = vi.spyOn(casesApi, 'review').mockResolvedValue(undefined)

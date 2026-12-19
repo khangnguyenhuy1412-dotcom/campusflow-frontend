@@ -150,16 +150,22 @@ function StaffControls({ row }: { row: CaseRow }) {
   if (row.stage === 'DONE') return null
   if (!user || [row.buyerId, row.sellerId].includes(user.id)) return <p>Hãy để nhân viên khác xử lý giao dịch của bạn.</p>
   if (row.stage === 'NEW') return <Button loading={update.isPending} onClick={() => update.mutate('TAKE')}>Tiếp nhận hồ sơ</Button>
+  const returning = ['RETURN', 'REFUSED'].includes(row.stage)
   const options = choices(row, isAdmin(user.roles))
   const action = options.includes(selected) ? selected : options[0]
+  const label = (value: Choice) => returning && value === 'PAY_SELLER'
+    ? 'Hủy yêu cầu trả hàng và giải ngân cho người bán'
+    : actions[value]
   const decision = !action.startsWith('ASK_') && !action.startsWith('PROPOSE_')
   const recipient = action === 'PAY_SELLER' ? row.seller : row.buyer
-  const summary = actions[action] + ' · ' + formatPrice(row.amount) + ' · ' + recipient
-  const effect = action === 'REQUIRE_RETURN' ? 'Tiền tiếp tục được giữ đến khi xác nhận trả hàng.' : 'Số tiền sẽ được cộng ngay vào ví mô phỏng. Không thể duyệt lần hai.'
+  const summary = label(action) + ' · ' + formatPrice(row.amount) + ' · ' + recipient
+  const effect = action === 'REQUIRE_RETURN' ? 'Tiền tiếp tục được giữ đến khi xác nhận trả hàng.'
+    : returning && action === 'PAY_SELLER' ? 'Mã trả hàng (nếu có) sẽ bị vô hiệu và tiền được cộng ngay vào ví mô phỏng người bán. Không thể duyệt lần hai.'
+    : 'Số tiền sẽ được cộng ngay vào ví mô phỏng. Không thể duyệt lần hai.'
   return (
     <section className="space-y-3 border-t border-slate-200 pt-4 text-sm">
       <Select id="case-action" label="Hướng xử lý" value={action} onChange={e => setSelected(e.target.value as Choice)}>
-        {options.map(value => <option key={value} value={value}>{actions[value]}</option>)}
+        {options.map(value => <option key={value} value={value}>{label(value)}</option>)}
       </Select>
       <TextArea id="case-note" label={action.startsWith('PROPOSE_') ? 'Đề xuất nội bộ (5–240 ký tự)' : 'Lý do gửi hai bên (5–240 ký tự)'} rows={3} maxLength={240} value={note} onChange={e => setNote(e.target.value)} />
       {decision && <div className="rounded-lg bg-amber-50 p-3"><strong>{summary}</strong><p>{effect}</p></div>}

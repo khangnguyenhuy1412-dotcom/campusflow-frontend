@@ -50,7 +50,7 @@ export function choices(row: CaseRow, admin: boolean): Choice[] {
   const result: Choice[] = ['ASK_BUYER', 'ASK_SELLER', 'ASK_BOTH']
   if (!returning) result.push('PROPOSE_BUYER', 'PROPOSE_SELLER')
   if (!admin) return result
-  if (!returning && row.verdict !== 'RESOLVED_FOR_BUYER') result.push('PAY_SELLER')
+  if (row.verdict !== 'RESOLVED_FOR_BUYER') result.push('PAY_SELLER')
   if (row.verdict !== 'RESOLVED_FOR_SELLER') {
     if (!returning) {
       if (row.origin === 'REVIEW') result.push('NOT_DELIVERED')

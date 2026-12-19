@@ -69,6 +69,21 @@ describe('Ví thử nghiệm', () => {
     expect(screen.queryByText('Xác nhận đã chi')).toBeNull()
   })
 
+  it('cho phép bấm Thêm ngân hàng ngay cả khi số dư bằng 0 nhưng khóa Rút tiền khi số dư bằng 0', async () => {
+    mock.member.mockResolvedValueOnce({ balance: { available: 0, held: 0, funded: false }, banks: [], withdrawals: [], events: [] })
+    show()
+    const addBtn = await screen.findByRole('button', { name: /Thêm ngân hàng/ })
+    expect(addBtn).toBeEnabled()
+    fireEvent.click(addBtn)
+    expect(await screen.findByText('Thêm tài khoản mẫu')).toBeInTheDocument()
+  })
+
+  it('khóa nút Rút tiền khi đã có ngân hàng nhưng số dư bằng 0', async () => {
+    mock.member.mockResolvedValueOnce({ balance: { available: 0, held: 0, funded: true }, banks: [bank], withdrawals: [], events: [] })
+    show()
+    expect(await screen.findByRole('button', { name: /Rút tiền/ })).toBeDisabled()
+  })
+
   it('ghi nhận mã chi sau xác nhận của người phụ trách', async () => {
     user.roles = ['ROLE_ADMIN']
     show(true)
