@@ -81,7 +81,7 @@ export function WalletPage() {
         </button>
         <div className="wf-value">{format(balance.available)}</div>
         <div className="wf-bottom"><span>Chờ rút · {format(balance.held)}</span>
-          <button disabled={busy || !balance.available} onClick={() => open(banks.length ? 'withdraw' : 'add')}>
+          <button disabled={busy || (banks.length > 0 && !balance.available)} onClick={() => open(banks.length ? 'withdraw' : 'add')}>
             {banks.length ? 'Rút tiền' : 'Thêm ngân hàng'} <ArrowUpRight size={17} /></button></div>
       </div>
       <aside className="wf-side"><Landmark size={26} strokeWidth={1.4} />
