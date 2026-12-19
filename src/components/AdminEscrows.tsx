@@ -25,7 +25,7 @@ function Details({ row }: { row: EscrowRow }) {
   </div>
 }
 
-export function AdminEscrows() {
+export function AdminEscrows({ inspect }: { inspect: (ref: string) => void }) {
   const { user } = useAuth()
   const client = useQueryClient()
   const [page, setPage] = useState(0)
@@ -53,6 +53,7 @@ export function AdminEscrows() {
     {query.isError ? <ErrorBox message={errorMessage(query.error)} /> : !query.data ? <Skeleton className="h-52" /> : <>
       {query.data.slice(0,20).map(row => <article key={row.paymentId} className="wf-row">
         <Details row={row} />
+        <button className="text-sm underline underline-offset-4" onClick={() => inspect(row.ref)}>Đối soát giao dịch</button>
         {['REPORTED','CANCEL_REVIEW'].includes(row.state) && <div className="wf-tools">
           <button onClick={() => open({ row, received: true })}>Đã nhận đủ</button>
           <button onClick={() => open({ row, received: false })}>Chưa nhận tiền</button>

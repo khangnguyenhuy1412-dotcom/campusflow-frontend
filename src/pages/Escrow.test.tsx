@@ -18,9 +18,10 @@ const payment: Payment = {
   provider: 'MOCK', status: 'PENDING', txnRef: 'CFTEST', payer: true, payerName: 'An', payeeName: 'Bình',
   checkoutUrl: null, createdAt: '', expiresAt: '', paidAt: null, closedAt: null,
 }
+const inspect = vi.fn()
 function show(state: EscrowInfo['state'] | 'ADMIN', seconds = 300, payer = true) {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <MemoryRouter>{state === 'ADMIN' ? <AdminEscrows /> :
+    <MemoryRouter>{state === 'ADMIN' ? <AdminEscrows inspect={inspect} /> :
       <EscrowCheckout payment={{ ...payment, payer }} info={{ ...info, state }} seconds={seconds} />}
     </MemoryRouter>
   </QueryClientProvider>)
@@ -33,6 +34,13 @@ describe('Trung gian mô phỏng', () => {
     api.report.mockResolvedValue(undefined)
     api.check.mockResolvedValue(undefined)
     api.list.mockResolvedValue([{ ...info, paymentId: 1, exchangeId: 2, ref: 'CFTEST', state: 'REPORTED', amount: 120000 }])
+  })
+
+  it('mở đối soát theo mã giao dịch mà không duyệt tiền', async () => {
+    show('ADMIN')
+    fireEvent.click(await screen.findByRole('button', { name: 'Đối soát giao dịch' }))
+    expect(inspect).toHaveBeenCalledWith('CFTEST')
+    expect(api.check).not.toHaveBeenCalled()
   })
 
   it('chỉ gửi báo chuyển khoản, không tự ghi nhận tiền', async () => {
