@@ -212,9 +212,9 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
           ),
         )}
         {ask.isPending && (
-          <p className="flex items-center gap-2 text-xs text-slate-400">
+          <div className="flex items-center gap-2 text-xs text-slate-400">
             <Spinner className="py-0" /> Trợ lý đang tìm…
-          </p>
+          </div>
         )}
       </div>
       <form onSubmit={submit} className="space-y-1.5 border-t border-slate-100 p-2.5">

@@ -130,7 +130,7 @@ function Rules() {
         </ul>
         <div>
           <p>Điểm được cộng dồn theo ngày xác nhận bàn giao bằng mã hoặc QR. Mỗi cặp chỉ tính 3 giao dịch hợp lệ đầu tiên mỗi tuần, kể cả khi đổi vai mua và bán.</p>
-          <p>Không tính giao dịch đã hủy, hoàn tiền, đang tranh chấp hoặc có kết luận bất lợi cho bên bán. Tin bị xử lý vì lừa đảo hoặc hàng giả cũng bị loại. Điểm được tính lại khi dữ liệu thay đổi và độc lập với điểm uy tín.</p>
+          <p>Không tính giao dịch đã hủy, hoàn tiền, đang tranh chấp hoặc có kết luận bất lợi cho bên bán. Tin bị xử lý vì lừa đảo hoặc hàng giả cũng bị loại. Điểm xếp hạng được tính lại khi dữ liệu thay đổi, độc lập với điểm uy tín và Campus Points đổi thưởng.</p>
           <p>Tuần bắt đầu lúc 0 giờ thứ Hai theo giờ Việt Nam. Khi bằng thành tích, ưu tiên người đạt trước.</p>
           <p>Danh hiệu trên hồ sơ dựa vào tuần trước trên toàn hệ thống. Hạng nhất và Top 10 nhận Ngôi sao tuần và Thành viên nổi bật. Ba tuần liên tiếp trong Top 10 đạt Phong độ ấn tượng.</p>
           <p>Hai người dẫn đầu bảng tặng đồ và giao dịch lần lượt nhận Đại sứ cộng đồng và Nhà giao dịch xuất sắc.</p>

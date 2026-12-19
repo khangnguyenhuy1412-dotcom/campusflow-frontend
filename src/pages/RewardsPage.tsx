@@ -95,7 +95,7 @@ export function RewardsPage() {
         </div>
       </header>
       <details><summary>Cách tích điểm và nhận thưởng</summary>
-        <p>Mỗi giao dịch đủ điều kiện xếp hạng cộng 10 điểm. Tặng đồ thêm 15, tặng giáo trình thêm 20, thanh toán đã giải ngân thêm 20. Điểm khả dụng sau 72 giờ và có thể được tính lại khi giao dịch bị loại.</p>
+        <p>Campus Points (tách riêng với điểm xếp hạng): mỗi giao dịch đủ điều kiện cộng 10 điểm; tặng đồ thêm 15, tặng giáo trình thêm 20, thanh toán đã giải ngân thêm 20. Điểm khả dụng sau 72 giờ và có thể được tính lại khi giao dịch bị loại.</p>
         <p>Thưởng tuần cần được quản trị viên duyệt. Nhận trong 7 ngày kể từ khi cấp. Thời hạn sử dụng bắt đầu từ lúc nhận. Điểm chỉ dùng trong CampusFlow.</p>
       </details>
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
