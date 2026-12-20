@@ -317,7 +317,7 @@ function WantedFormModal({ open, onClose }: { open: boolean; onClose: () => void
         <Field
           label="Từ khóa"
           placeholder="VD: kinh tế vi mô, giáo trình, NEU"
-          hint="Phân cách bằng dấu phẩy. Hệ thống so khớp từ khóa với tiêu đề các tin mới."
+          hint="Phân cách bằng dấu phẩy. Hệ thống tìm món có đủ các từ khóa trong tiêu đề hoặc mô tả, cả tin đã có trên sàn lẫn tin đăng sau, ở mọi danh mục."
           error={errors.keywords?.message}
           {...register('keywords')}
         />
