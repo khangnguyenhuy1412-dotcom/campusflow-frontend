@@ -154,7 +154,13 @@ export function ProfileHeader({ profile, isMe, decor }: { profile: PublicProfile
         </div>
       )}
       <dl className="profile-numbers">
-        <div><dt>{rated ? profile.reviewCount + ' đánh giá' : 'Chưa có đánh giá'}</dt>
+        <div title={rated && profile.reviewBreakdown ? 'Đánh giá từ giao dịch thanh toán qua CampusFlow được tính đủ điểm; giao dịch trực tiếp tính một nửa; chưa xác nhận nhận đồ tính ít nhất.' : undefined}>
+          <dt>{rated ? profile.reviewCount + ' đánh giá' : 'Chưa có đánh giá'}{rated && profile.reviewBreakdown && (
+            <span className="block text-[11px] font-normal">
+              {profile.reviewBreakdown.viaCampusflow} qua CampusFlow · {profile.reviewBreakdown.inPerson} trực tiếp
+              {profile.reviewBreakdown.unconfirmed > 0 && ` · ${profile.reviewBreakdown.unconfirmed} chưa xác nhận`}
+            </span>
+          )}</dt>
           <dd>{rated ? <>{profile.reputationScore?.toFixed(1)} <Star className="inline fill-amber-500 text-amber-500" size={17} /></> : '—'}</dd>
         </div>
         <div><dt>Giao dịch xác minh</dt><dd>{profile.verifiedDeals ?? '—'}</dd></div>

@@ -93,7 +93,7 @@ function CategoriesSection() {
                 {category.description && <p className="mt-1 line-clamp-2 text-sm text-slate-500">{category.description}</p>}
               </div>
               <div className="flex shrink-0 gap-1">
-                <button onClick={() => setEditing(category)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={`Sửa ${category.name}`}>
+                <button onClick={() => setEditing(category)} className="rounded-lg p-2 text-slate-400 hover:bg-mist hover:text-slate-700" aria-label={`Sửa ${category.name}`}>
                   <Pencil size={16} />
                 </button>
                 <button
@@ -162,7 +162,7 @@ function CategoryForm({ category, onClose }: { category: Category | null; onClos
                 onClick={() => form.setValue('iconUrl', name)}
                 className={cn(
                   'flex h-10 w-10 items-center justify-center rounded-xl border-2 transition',
-                  icon === name ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-slate-200 text-slate-500 hover:border-slate-300',
+                  icon === name ? 'border-brand-500 bg-brand-50 text-brand-600' : 'border-line text-slate-500 hover:border-slate-300',
                 )}
                 aria-label={name}
                 title={name}
@@ -237,7 +237,7 @@ function UniversitiesSection() {
                 <p className="truncate font-medium">{university.name}</p>
                 <p className="text-xs text-slate-400">@{university.emailDomain}</p>
               </div>
-              <button onClick={() => setEditing(university)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label={`Sửa ${university.shortName}`}>
+              <button onClick={() => setEditing(university)} className="rounded-lg p-2 text-slate-400 hover:bg-mist hover:text-slate-700" aria-label={`Sửa ${university.shortName}`}>
                 <Pencil size={16} />
               </button>
               <button

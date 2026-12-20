@@ -204,7 +204,7 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
               href={assetUrl(image.url) ?? undefined}
               target="_blank"
               rel="noreferrer"
-              className="h-20 w-20 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 transition hover:opacity-90"
+              className="h-20 w-20 overflow-hidden rounded-xl border border-line bg-slate-100 transition hover:opacity-90"
             >
               <img src={assetUrl(image.thumbnailUrl ?? image.url) ?? undefined} alt="Ảnh minh họa món cần tìm" className="h-full w-full object-cover" loading="lazy" />
             </a>
@@ -218,7 +218,7 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
           </Link>
         ))}
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
+      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-slate-500">
         {post.category && (
           <span className="flex items-center gap-1">
             <CategoryIcon name={post.category.iconUrl} size={14} /> {post.category.name}
@@ -252,7 +252,7 @@ function WantedCard({ post, mine }: { post: WantedPost; mine: boolean }) {
             ))}
           </ItemGrid>
         ) : (
-          <p className="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
+          <p className="flex items-center gap-2 rounded-xl bg-mist p-3 text-sm text-slate-500">
             <BellRing size={16} /> Chưa có món khớp. Bạn sẽ được thông báo ngay khi có.
           </p>
         ))}

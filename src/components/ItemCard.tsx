@@ -1,4 +1,4 @@
-import { MapPin } from 'lucide-react'
+import { MapPin, Truck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { assetUrl } from '../api/client'
@@ -53,6 +53,11 @@ export function ItemCard({ item, showStatus = false, compact = false }: { item: 
         <p className="listing-condition flex flex-wrap items-center gap-x-2 text-[11px] text-slate-600 sm:text-xs">
           <span>{CONDITION_LABELS[item.condition]}</span>
           <span className="whitespace-nowrap">{timeAgo(item.createdAt)}</span>
+          {item.shippingAvailable && (
+            <span className="flex items-center gap-1 whitespace-nowrap text-brand-700">
+              <Truck size={12} aria-hidden /> Có ship
+            </span>
+          )}
         </p>
         <div className="listing-byline mt-auto flex min-w-0 flex-col gap-1 text-[11px] text-slate-600 sm:text-xs lg:flex-row lg:flex-wrap lg:justify-between lg:gap-x-2">
           <span className="flex min-w-0 items-center gap-1.5">

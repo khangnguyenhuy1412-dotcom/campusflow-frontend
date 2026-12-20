@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BarChart3, ChevronDown, Gift, Headset, Heart, LogOut, Package, Search, Settings, ShieldAlert, Trophy, UserRound, Wallet, Zap } from 'lucide-react'
+import { ArrowLeftRight, BarChart3, ChevronDown, Gift, Headset, Heart, House, LogOut, Package, Search, Settings, ShieldAlert, Trophy, UserRound, Wallet, Zap } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import type { CurrentUser } from '../api/types'
@@ -19,6 +19,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
   // Admin accounts only manage the platform, so they get no marketplace pages
   const links = isAdmin(user.roles) ? [
     { to: '/admin', icon: ShieldAlert, label: 'Trang quản trị' },
+    { to: '/', icon: House, label: 'Xem trang người dùng' },
     { to: '/settings', icon: Settings, label: 'Cài đặt tài khoản' },
   ] : [
     { to: `/users/${user.id}`, icon: UserRound, label: 'Trang cá nhân' },
@@ -41,11 +42,11 @@ export function UserMenu({ user }: { user: CurrentUser }) {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-1.5 rounded-full p-0.5 pr-2 transition hover:bg-slate-100"
+        className="flex min-h-11 items-center gap-1.5 rounded-full p-0.5 pr-2 transition hover:bg-mist"
         aria-label="Tài khoản"
         aria-expanded={open}
       >
-        <Avatar name={user.fullName} url={user.avatarUrl} size={34} />
+        <Avatar name={user.fullName} url={user.avatarUrl} size={40} className="ring-brand-100" />
         <ChevronDown size={16} className="hidden text-slate-500 sm:block" />
       </button>
       {open && (
@@ -57,15 +58,15 @@ export function UserMenu({ user }: { user: CurrentUser }) {
               <p className="truncate text-xs text-slate-500">{user.email}</p>
             </div>
           </div>
-          <div className="my-1 h-px bg-slate-100" />
+          <div className="my-1 h-px bg-line" />
           {links.map(({ to, icon: Icon, label }) => (
-            <Link key={to} to={to} onClick={close} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
-              <Icon size={17} className="text-slate-400" />
+            <Link key={to} to={to} onClick={close} className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700">
+              <Icon size={17} className="text-slate-400 group-hover:text-brand-600" />
               {label}
             </Link>
           ))}
           <ThemeToggle withLabel className="sm:hidden" />
-          <div className="my-1 h-px bg-slate-100" />
+          <div className="my-1 h-px bg-line" />
           <button
             onClick={async () => {
               close()

@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { MembersOnly } from './components/MembersOnly'
 import { RequireAuth } from './components/RequireAuth'
@@ -34,6 +34,7 @@ const AdminSupportPage = lazy(() => import('./pages/admin/AdminSupportPage').the
 const AdminCatalogPage = lazy(() => import('./pages/admin/AdminCatalogPage').then((module) => ({ default: module.AdminCatalogPage })))
 const AdminKeywordsPage = lazy(() => import('./pages/admin/AdminKeywordsPage').then((module) => ({ default: module.AdminKeywordsPage })))
 const AdminDisputesPage = lazy(() => import('./pages/admin/AdminDisputesPage').then((module) => ({ default: module.AdminDisputesPage })))
+const AdminReturnsPage = lazy(() => import('./pages/admin/AdminReturnsPage').then((module) => ({ default: module.AdminReturnsPage })))
 const AdminAuditPage = lazy(() => import('./pages/admin/AdminAuditPage').then((module) => ({ default: module.AdminAuditPage })))
 const WalletPage = lazy(() => import('./pages/WalletPage').then((module) => ({ default: module.WalletPage })))
 const FinancePage = lazy(() => import('./pages/FinancePage').then((module) => ({ default: module.FinancePage })))
@@ -80,6 +81,7 @@ export default function App() {
             <Route index element={<AdminDashboardPage />} />
             <Route path="reports" element={<AdminReportsPage />} />
             <Route path="disputes" element={<AdminDisputesPage />} />
+            <Route path="returns" element={<AdminReturnsPage />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="catalog" element={<AdminCatalogPage />} />
             <Route path="keywords" element={<AdminKeywordsPage />} />
@@ -88,6 +90,7 @@ export default function App() {
             <Route path="finance" element={<FinancePage />} />
             <Route path="rewards" element={<AdminRewardsPage />} />
             <Route path="audit" element={<AdminAuditPage />} />
+            <Route path="payouts" element={<Navigate to="/admin/finance" replace />} />
           </Route>
         </Route>
         <Route element={<RequireAuth verified />}>

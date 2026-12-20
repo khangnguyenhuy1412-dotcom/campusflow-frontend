@@ -16,7 +16,7 @@ import { cn } from '../lib/cn'
 export function Spinner({ label = 'Đang tải...', className = '' }: { label?: string; className?: string }) {
   return (
     <div className={cn('flex items-center justify-center gap-2 py-10 text-sm text-slate-500', className)} role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border border-line border-t-brand-600" />
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-100 border-t-brand-600" />
       {label}
     </div>
   )
@@ -50,9 +50,9 @@ const BUTTON_STYLES: Record<ButtonVariant, string> = {
   primary:
     'ui-primary bg-ink text-canvas hover:bg-brand-800 disabled:opacity-60',
   deal: 'bg-deal-700 text-white hover:bg-deal-800 disabled:opacity-60',
-  secondary: 'border border-slate-300 bg-surface text-ink hover:border-ink disabled:opacity-60',
-  soft: 'bg-mist text-ink hover:bg-line disabled:opacity-60',
-  ghost: 'text-slate-600 hover:bg-mist hover:text-ink disabled:opacity-50',
+  secondary: 'border border-line bg-surface text-ink hover:border-brand-300 hover:text-brand-700 disabled:opacity-60',
+  soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100 disabled:opacity-60',
+  ghost: 'text-slate-600 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-50',
   danger: 'bg-red-50 text-red-700 ring-1 ring-red-200 hover:bg-red-100 disabled:opacity-60',
 }
 
@@ -118,7 +118,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
         ref={ref}
         id={inputId}
         aria-invalid={Boolean(error)}
-        className={cn(CONTROL, error ? 'border-red-500' : 'border-slate-300', className)}
+        className={cn(CONTROL, error ? 'border-red-500' : 'border-line', className)}
         {...props}
       />
     </FieldShell>
@@ -138,7 +138,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         ref={ref}
         id={inputId}
         aria-invalid={Boolean(error)}
-        className={cn(CONTROL, 'resize-y', error ? 'border-red-500' : 'border-slate-300', className)}
+        className={cn(CONTROL, 'resize-y', error ? 'border-red-500' : 'border-line', className)}
         {...props}
       />
     </FieldShell>
@@ -154,7 +154,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       <select
         ref={ref}
         id={inputId}
-        className={cn(CONTROL, 'cursor-pointer pr-8', error ? 'border-red-500' : 'border-slate-300', className)}
+        className={cn(CONTROL, 'cursor-pointer pr-8', error ? 'border-red-500' : 'border-line', className)}
         {...props}
       >
         {children}
@@ -189,8 +189,8 @@ export function Avatar({ name, url, size = 40, className = '' }: { name: string;
 type BadgeTone = 'slate' | 'brand' | 'amber' | 'sky' | 'emerald' | 'rose' | 'violet'
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  slate: 'bg-slate-100 text-slate-700',
-  brand: 'bg-brand-100 text-brand-800',
+  slate: 'bg-mist text-slate-700',
+  brand: 'bg-brand-100 text-brand-700',
   amber: 'bg-amber-100 text-amber-900',
   sky: 'bg-sky-100 text-sky-800',
   emerald: 'bg-deal-100 text-deal-800',
@@ -287,7 +287,7 @@ export function Modal({ open, onClose, title, children, size = 'md' }: { open: b
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 animate-fade-in bg-black/60" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-brand-950/50 backdrop-blur-[2px]" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"

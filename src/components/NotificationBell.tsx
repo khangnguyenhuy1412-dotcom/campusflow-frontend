@@ -18,7 +18,8 @@ function targetOf(notification: AppNotification): string | null {
   return null
 }
 
-export function NotificationBell() {
+/** The bell; `labelled` renders it as a nav pill with the word "Thông báo" next to it (desktop header). */
+export function NotificationBell({ labelled = false }: { labelled?: boolean }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const close = useCallback(() => setOpen(false), [])
@@ -58,15 +59,23 @@ export function NotificationBell() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((value) => !value)}
-        className="relative rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-        aria-label={`Thông báo${count ? ` (${count} chưa đọc)` : ''}`}
-      >
-        <Bell size={20} />
-        {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-            {count > 99 ? '99+' : count}
-          </span>
+        className={cn(
+          'relative flex h-11 items-center gap-2 rounded-xl transition-colors',
+          labelled ? 'px-3.5 text-[15px] font-medium' : 'w-11 justify-center',
+          open ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-mist hover:text-ink',
         )}
+        aria-label={`Thông báo${count ? ` (${count} chưa đọc)` : ''}`}
+        aria-expanded={open}
+      >
+        <span className="relative">
+          <Bell size={20} aria-hidden />
+          {count > 0 && (
+            <span className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-surface">
+              {count > 99 ? '99+' : count}
+            </span>
+          )}
+        </span>
+        {labelled && <span className="hidden xl:inline">Thông báo</span>}
       </button>
 
       {open && (
@@ -93,7 +102,7 @@ export function NotificationBell() {
                   key={notification.id}
                   onClick={() => openNotification(notification)}
                   className={cn(
-                    'flex w-full gap-3 border-b border-slate-50 px-4 py-3 text-left transition hover:bg-slate-50',
+                    'flex w-full gap-3 border-b border-line/60 px-4 py-3 text-left transition hover:bg-mist',
                     !notification.read && 'bg-brand-50/50',
                   )}
                 >

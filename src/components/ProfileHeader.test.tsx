@@ -20,6 +20,7 @@ const profile: PublicProfile = {
   id: 2, fullName: 'Minh Anh', university: 'Đại học', joinedAt: '2026-01-01', verified: true,
   bio: null, avatarUrl: null, coverUrl: null, followerCount: 3, reviewCount: 0, reputationScore: null,
   verifiedDeals: 4, giftsGiven: 1, acceptsDirectChat: true,
+  reviewBreakdown: { viaCampusflow: 0, inPerson: 0, unconfirmed: 0 },
 }
 
 function show(isMe = false, acceptsDirectChat = true, decor: string[] = [], photos: Partial<PublicProfile> = {}) {

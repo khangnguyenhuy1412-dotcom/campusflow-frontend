@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Bot, Headset, MessageCircleQuestion, Plus, RotateCcw, SendHorizontal, Sparkles, X } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Bot, Headset, Inbox, MessageCircleQuestion, Plus, RotateCcw, SendHorizontal, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
@@ -9,6 +9,10 @@ import type { AssistantTurn, ItemSummary } from '../api/types'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { priceLabel, timeAgo } from '../lib/format'
+import { contextFromPath, STAFF_ASSISTANT_EVENT, type StaffAssistantRequest } from '../lib/staffAssistant'
+import { assistantContextFromPath, STUDENT_ASSISTANT_EVENT } from '../lib/studentAssistant'
+import { AssistantText } from './AssistantText'
+import { StaffAssistantChat } from './StaffAssistantChat'
 import { SupportThread } from './SupportThread'
 import { Button, Spinner, TextArea } from './ui'
 
@@ -39,12 +43,6 @@ function saveLines(lines: ChatLine[]) {
   }
 }
 
-/** The listing the student is looking at, so "is this seller trustworthy?" needs no id. */
-function currentItemId(pathname: string): number | undefined {
-  const match = /^\/items\/(\d+)$/.exec(pathname)
-  return match ? Number(match[1]) : undefined
-}
-
 function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean; onToggle: () => void; badge?: number; label: string; children: ReactNode }) {
   return (
     <>
@@ -73,32 +71,58 @@ function BubbleShell({ open, onToggle, badge, label, children }: { open: boolean
   )
 }
 
-/** Students: the AI assistant, and a direct line to the moderation team. */
-export function HelpBubble() {
+/** Students: the AI assistant, and a direct line to the moderation team. Moderators also get the staff assistant. */
+export function HelpBubble({ moderator = false }: { moderator?: boolean }) {
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const status = useQuery({ queryKey: ['assistant', 'status'], queryFn: assistantApi.status, staleTime: Infinity })
   const aiOn = status.data?.enabled ?? false
-  const [tab, setTab] = useState<'ai' | 'staff' | null>(null)
+  const [tab, setTab] = useState<'ai' | 'staff' | 'mod' | null>(null)
   const [handoff, setHandoff] = useState('')
+  const [studentQuestion, setStudentQuestion] = useState<string | null>(null)
   const activeTab = tab ?? (aiOn ? 'ai' : 'staff')
+  const openStaffAssistant = useCallback(() => {
+    setOpen(true)
+    setTab('mod')
+  }, [])
+  const staffAssistant = useStaffAssistantState(moderator && aiOn, openStaffAssistant)
+
+  useEffect(() => {
+    if (!aiOn) return
+    function handle(event: Event) {
+      setStudentQuestion((event as CustomEvent<string>).detail)
+      setOpen(true)
+      setTab('ai')
+    }
+    window.addEventListener(STUDENT_ASSISTANT_EVENT, handle)
+    return () => window.removeEventListener(STUDENT_ASSISTANT_EVENT, handle)
+  }, [aiOn])
 
   if (HIDDEN_ON.some((pattern) => pattern.test(location.pathname))) return null
 
   return (
     <BubbleShell open={open} onToggle={() => setOpen((value) => !value)} label="Hỗ trợ">
-      <header className="flex items-center gap-1 border-b border-slate-100 p-2">
+      <header className="flex items-center gap-1 border-b border-line p-2">
         {aiOn && (
           <TabButton active={activeTab === 'ai'} onClick={() => setTab('ai')}>
             <Sparkles size={15} /> Trợ lý AI
+          </TabButton>
+        )}
+        {moderator && aiOn && (
+          <TabButton active={activeTab === 'mod'} onClick={() => setTab('mod')}>
+            <ShieldCheck size={15} /> Quản trị AI
           </TabButton>
         )}
         <TabButton active={activeTab === 'staff'} onClick={() => setTab('staff')}>
           <Headset size={15} /> Ban quản trị
         </TabButton>
       </header>
-      {activeTab === 'ai' && aiOn ? (
+      {activeTab === 'mod' && moderator && aiOn ? (
+        <StaffAssistantChat {...staffAssistant} />
+      ) : activeTab === 'ai' && aiOn ? (
         <AssistantChat
+          pendingQuestion={studentQuestion}
+          onQuestionUsed={() => setStudentQuestion(null)}
           onHandoff={(question) => {
             setHandoff(question)
             setTab('staff')
@@ -111,23 +135,68 @@ export function HelpBubble() {
   )
 }
 
+/**
+ * The case the staff assistant looks at: what a page asked about ("Hỏi trợ lý về vụ này"), else
+ * what the current page shows. Pages ask through a window event, which also opens the bubble.
+ */
+function useStaffAssistantState(enabled: boolean, open: () => void) {
+  const location = useLocation()
+  const [requested, setRequested] = useState<(StaffAssistantRequest & { path: string }) | null>(null)
+  const [dismissedPath, setDismissedPath] = useState<string | null>(null)
+  const [question, setQuestion] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!enabled) return
+    function handle(event: Event) {
+      const request = (event as CustomEvent<StaffAssistantRequest>).detail
+      setRequested({ ...request, path: window.location.pathname })
+      setQuestion(request.question ?? null)
+      open()
+    }
+    window.addEventListener(STAFF_ASSISTANT_EVENT, handle)
+    return () => window.removeEventListener(STAFF_ASSISTANT_EVENT, handle)
+  }, [enabled, open])
+
+  const fromPage = dismissedPath === location.pathname ? null : contextFromPath(location.pathname)
+  const active = requested && requested.path === location.pathname ? requested : fromPage
+  return {
+    context: active?.context ?? null,
+    contextLabel: active?.label ?? null,
+    pendingQuestion: question,
+    onQuestionUsed: () => setQuestion(null),
+    onClearContext: () => {
+      setRequested(null)
+      setDismissedPath(location.pathname)
+    },
+  }
+}
+
 function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       onClick={onClick}
-      className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition', active ? 'bg-ink text-canvas' : 'text-slate-600 hover:bg-slate-100')}
+      className={cn('flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium transition', active ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-mist')}
     >
       {children}
     </button>
   )
 }
 
-function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void }) {
+function AssistantChat({
+  onHandoff,
+  pendingQuestion,
+  onQuestionUsed,
+}: {
+  onHandoff: (question: string) => void
+  pendingQuestion: string | null
+  onQuestionUsed: () => void
+}) {
   const location = useLocation()
   const [lines, setLines] = useState<ChatLine[]>(loadLines)
   const [draft, setDraft] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const itemId = currentItemId(location.pathname)
+  const context = assistantContextFromPath(location.pathname)
+  const itemId = context.itemId
 
   useEffect(() => saveLines(lines), [lines])
   useLayoutEffect(() => {
@@ -138,7 +207,7 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
     mutationFn: (history: ChatLine[]) => {
       let turns = history.slice(-MAX_HISTORY).map(({ role, content }) => ({ role, content }))
       while (turns.length && turns[0].role !== 'user') turns = turns.slice(1)
-      return assistantApi.chat(turns, itemId)
+      return assistantApi.chat(turns, context)
     },
     onSuccess: (answer) =>
       setLines((current) => [...current, { role: 'assistant', content: answer.reply, items: answer.items, suggestStaff: answer.suggestStaff }]),
@@ -163,14 +232,25 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
     send(draft)
   }
 
+  // A page asked a question ("Hỏi AI về món này"): send it once the chat is idle
+  useEffect(() => {
+    if (pendingQuestion && !ask.isPending) {
+      onQuestionUsed()
+      send(pendingQuestion)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run when a new question arrives
+  }, [pendingQuestion])
+
   const suggestions = itemId
     ? ['Người bán món này có uy tín không?', 'Giá món này có hợp lý không?', 'Làm sao để mua món này?']
-    : ['Tìm giáo trình Giải tích 1 giá rẻ', 'Có đồ nấu ăn cho phòng trọ không?', 'Làm sao để khiếu nại?']
+    : context.exchangeId
+      ? ['Giao dịch này đang ở bước nào?', 'Mình cần làm gì tiếp theo?', 'Nếu có vấn đề thì làm sao?']
+      : ['Tìm giáo trình Giải tích 1 giá rẻ', 'Có đồ nấu ăn cho phòng trọ không?', 'Làm sao để khiếu nại?']
   const lastQuestion = [...lines].reverse().find((line) => line.role === 'user')?.content ?? ''
 
   return (
     <>
-      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-3">
+      <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-mist/60 p-3">
         {lines.length === 0 && (
           <div className="space-y-3 rounded-2xl bg-surface p-3 text-sm text-slate-600 ring-1 ring-slate-100">
             <p className="flex items-center gap-2 font-semibold text-slate-800">
@@ -194,7 +274,7 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
           ) : (
             <div key={index} className="space-y-2">
               <div className="max-w-[92%] whitespace-pre-line break-words rounded-2xl rounded-bl-md bg-surface px-3.5 py-2 text-sm text-slate-800 ring-1 ring-slate-100">
-                <LinkedText text={line.content} />
+                <AssistantText text={line.content} linkItems />
               </div>
               {line.items && line.items.length > 0 && (
                 <div className="space-y-1.5">
@@ -217,10 +297,10 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
           </div>
         )}
       </div>
-      <form onSubmit={submit} className="space-y-1.5 border-t border-slate-100 p-2.5">
+      <form onSubmit={submit} className="space-y-1.5 border-t border-line p-2.5">
         <div className="flex items-end gap-2">
           {lines.length > 0 && (
-            <button type="button" onClick={() => setLines([])} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100" aria-label="Cuộc trò chuyện mới" title="Cuộc trò chuyện mới">
+            <button type="button" onClick={() => setLines([])} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-mist" aria-label="Cuộc trò chuyện mới" title="Cuộc trò chuyện mới">
               <RotateCcw size={17} />
             </button>
           )}
@@ -234,7 +314,7 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
             maxLength={2000}
             placeholder="Hỏi trợ lý…"
             aria-label="Câu hỏi cho trợ lý"
-            className="max-h-28 min-h-10 flex-1 resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-none focus:border-brand-300 focus:bg-surface"
+            className="max-h-28 min-h-10 flex-1 resize-none rounded-2xl border border-line bg-mist px-3.5 py-2 text-sm outline-none focus:border-brand-300 focus:bg-surface"
           />
           <button type="submit" disabled={!draft.trim() || ask.isPending} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white disabled:opacity-40" aria-label="Gửi">
             <SendHorizontal size={17} />
@@ -242,24 +322,6 @@ function AssistantChat({ onHandoff }: { onHandoff: (question: string) => void })
         </div>
         <p className="px-1 text-xs leading-snug text-slate-400">Trợ lý AI có thể sai. Câu hỏi được xử lý bởi dịch vụ AI bên ngoài (Anthropic).</p>
       </form>
-    </>
-  )
-}
-
-/** The answer text with each "#123" turned into a link to that listing. */
-function LinkedText({ text }: { text: string }) {
-  const parts = text.split(/(#\d{1,10})/g)
-  return (
-    <>
-      {parts.map((part, index) =>
-        /^#\d+$/.test(part) ? (
-          <Link key={index} to={`/items/${part.slice(1)}`} className="font-semibold text-brand-700 hover:underline">
-            {part}
-          </Link>
-        ) : (
-          <span key={index}>{part}</span>
-        ),
-      )}
     </>
   )
 }
@@ -335,7 +397,7 @@ function StaffChat({ initialMessage, onUsed }: { initialMessage: string; onUsed:
           <Spinner />
         ) : (
           tickets.data?.content.map((ticket) => (
-            <button key={ticket.id} onClick={() => setTicketId(ticket.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50">
+            <button key={ticket.id} onClick={() => setTicketId(ticket.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-mist">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{ticket.subject}</p>
                 <p className="text-xs text-slate-500">#{ticket.id} · {timeAgo(ticket.lastMessageAt ?? ticket.createdAt)}</p>
@@ -345,7 +407,7 @@ function StaffChat({ initialMessage, onUsed }: { initialMessage: string; onUsed:
           ))
         )}
       </div>
-      <div className="border-t border-slate-100 p-2.5">
+      <div className="border-t border-line p-2.5">
         <Button className="w-full" variant="secondary" onClick={() => setStarting(true)}>
           <Plus size={16} /> Cuộc trò chuyện mới
         </Button>
@@ -354,59 +416,88 @@ function StaffChat({ initialMessage, onUsed }: { initialMessage: string; onUsed:
   )
 }
 
-/** Admins: who is waiting for an answer, from any admin page. */
+/** Admins: the staff assistant, and who is waiting for an answer, from any page. */
 export function AdminHelpBubble() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const status = useQuery({ queryKey: ['assistant', 'status'], queryFn: assistantApi.status, staleTime: Infinity })
+  const aiOn = status.data?.enabled ?? false
+  const [tab, setTab] = useState<'ai' | 'inbox' | null>(null)
+  const activeTab = tab ?? (aiOn ? 'ai' : 'inbox')
+  const openAssistant = useCallback(() => {
+    setOpen(true)
+    setTab('ai')
+  }, [])
+  const staffAssistant = useStaffAssistantState(aiOn, openAssistant)
   const inbox = useQuery({ queryKey: ['moderation', 'inbox'], queryFn: staffSupportApi.inbox, refetchInterval: 60_000 })
-  const tickets = useQuery({ queryKey: ['support', 'list', 'OPEN', 'admin-bubble'], queryFn: () => staffSupportApi.list('OPEN'), enabled: open })
+  const tickets = useQuery({
+    queryKey: ['support', 'list', 'OPEN', 'admin-bubble'],
+    queryFn: () => staffSupportApi.list('OPEN'),
+    enabled: open && activeTab === 'inbox',
+  })
   const waiting = [...(tickets.data?.content ?? [])].sort((a, b) => b.unreadCount - a.unreadCount)
 
   return (
-    <BubbleShell open={open} onToggle={() => setOpen((value) => !value)} badge={inbox.data?.ticketsAwaitingReply} label="Tin nhắn hỗ trợ">
-      <header className="border-b border-slate-100 px-4 py-3">
-        <p className="font-semibold">Tin nhắn hỗ trợ</p>
-        <p className="text-xs text-slate-500">{inbox.data?.ticketsAwaitingReply ?? 0} cuộc trò chuyện đang chờ trả lời</p>
-      </header>
-      <div className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto">
-        {tickets.isPending ? (
-          <Spinner />
-        ) : waiting.length === 0 ? (
-          <p className="p-4 text-sm text-slate-500">Không có cuộc trò chuyện nào đang mở.</p>
-        ) : (
-          waiting.map((ticket) => (
-            <button
-              key={ticket.id}
+    <BubbleShell open={open} onToggle={() => setOpen((value) => !value)} badge={inbox.data?.ticketsAwaitingReply} label="Trợ lý và tin nhắn hỗ trợ">
+      {aiOn && (
+        <header className="flex items-center gap-1 border-b border-line p-2">
+          <TabButton active={activeTab === 'ai'} onClick={() => setTab('ai')}>
+            <Sparkles size={15} /> Trợ lý AI
+          </TabButton>
+          <TabButton active={activeTab === 'inbox'} onClick={() => setTab('inbox')}>
+            <Inbox size={15} /> Tin nhắn{inbox.data?.ticketsAwaitingReply ? ` (${inbox.data.ticketsAwaitingReply})` : ''}
+          </TabButton>
+        </header>
+      )}
+      {activeTab === 'ai' && aiOn ? (
+        <StaffAssistantChat {...staffAssistant} />
+      ) : (
+        <>
+          <div className="border-b border-line px-4 py-3">
+            <p className="font-semibold">Tin nhắn hỗ trợ</p>
+            <p className="text-xs text-slate-500">{inbox.data?.ticketsAwaitingReply ?? 0} cuộc trò chuyện đang chờ trả lời</p>
+          </div>
+          <div className="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto">
+            {tickets.isPending ? (
+              <Spinner />
+            ) : waiting.length === 0 ? (
+              <p className="p-4 text-sm text-slate-500">Không có cuộc trò chuyện nào đang mở.</p>
+            ) : (
+              waiting.map((ticket) => (
+                <button
+                  key={ticket.id}
+                  onClick={() => {
+                    setOpen(false)
+                    navigate(`/admin/support/${ticket.id}`)
+                  }}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-mist"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{ticket.subject}</p>
+                    <p className="truncate text-xs text-slate-500">
+                      {ticket.user.fullName} · {timeAgo(ticket.lastMessageAt ?? ticket.createdAt)}
+                      {ticket.relatedDisputeId ? ` · khiếu nại #${ticket.relatedDisputeId}` : ''}
+                    </p>
+                  </div>
+                  {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{ticket.unreadCount}</span>}
+                </button>
+              ))
+            )}
+          </div>
+          <div className="border-t border-line p-2.5">
+            <Button
+              className="w-full"
+              variant="secondary"
               onClick={() => {
                 setOpen(false)
-                navigate(`/admin/support/${ticket.id}`)
+                navigate('/admin/support')
               }}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-slate-50"
             >
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{ticket.subject}</p>
-                <p className="truncate text-xs text-slate-500">
-                  {ticket.user.fullName} · {timeAgo(ticket.lastMessageAt ?? ticket.createdAt)}
-                  {ticket.relatedDisputeId ? ` · khiếu nại #${ticket.relatedDisputeId}` : ''}
-                </p>
-              </div>
-              {ticket.unreadCount > 0 && <span className="rounded-full bg-rose-500 px-1.5 text-xs font-bold text-white">{ticket.unreadCount}</span>}
-            </button>
-          ))
-        )}
-      </div>
-      <div className="border-t border-slate-100 p-2.5">
-        <Button
-          className="w-full"
-          variant="secondary"
-          onClick={() => {
-            setOpen(false)
-            navigate('/admin/support')
-          }}
-        >
-          Mở hộp thư hỗ trợ
-        </Button>
-      </div>
+              Mở hộp thư hỗ trợ
+            </Button>
+          </div>
+        </>
+      )}
     </BubbleShell>
   )
 }

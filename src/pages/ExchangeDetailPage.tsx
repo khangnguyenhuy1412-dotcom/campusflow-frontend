@@ -1,24 +1,27 @@
-import { useEscrowCase } from '../hooks/useEscrowCase'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, CheckCircle2, KeyRound, Mail, MessageCircle, Phone, QrCode, Repeat2, ShieldCheck, X } from 'lucide-react'
-import { useState } from 'react'
+import { AlertTriangle, ArrowLeft, Check, CheckCircle2, Clock, Handshake, Mail, MessageCircle, PackageCheck, Phone, Repeat2, ShieldCheck, Sparkles, Truck, X } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { ApiError, assetUrl } from '../api/client'
+import { assetUrl } from '../api/client'
 import { chatApi, exchangesApi } from '../api/endpoints'
-import type { ExchangeRequest, HandoverCode, ItemSummary } from '../api/types'
+import type { ExchangeRequest, ItemSummary } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ExchangeStatusBadge } from '../components/ExchangeStatusBadge'
-import { PartyCase } from '../components/EscrowCase'
+import { DealProblemButton } from '../components/DealProblemButton'
 import { DisputePanel, EvidencePanel } from '../components/DisputePanels'
 import { MeetupPanel } from '../components/MeetupPanel'
 import { NegotiationPanel } from '../components/NegotiationPanel'
-import { useExchangePayment } from '../hooks/useExchangePayment'
 import { PaymentPanel } from '../components/PaymentPanel'
-import { Avatar, Button, Card, ErrorBox, Field, Modal, Spinner, Stars, TextArea } from '../components/ui'
+import { ReturnChoice, ReturnPanel } from '../components/ReturnPanel'
+import { ReviewHub } from '../components/ReviewHub'
+import { ShippingPanel } from '../components/ShippingPanel'
+import { CounterpartTrust } from '../components/TrustCard'
+import { Avatar, Button, Card, ErrorBox, Spinner } from '../components/ui'
+import { useAiEnabled } from '../lib/aiStatus'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
-import { formatPrice, formatTime, priceLabel, timeAgo } from '../lib/format'
+import { formatDateTime, formatPrice, priceLabel, timeAgo } from '../lib/format'
+import { askAssistant } from '../lib/studentAssistant'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ExchangeDetailPage() {
@@ -32,11 +35,28 @@ export function ExchangeDetailPage() {
   return <ExchangeView request={request.data} />
 }
 
-const STEPS = ['Gửi yêu cầu', 'Được chấp nhận', 'Gặp & bàn giao', 'Hoàn tất']
+const MEETUP_STEPS = ['Gửi yêu cầu', 'Được chấp nhận', 'Gặp & bàn giao', 'Hoàn tất']
+const SHIPPING_STEPS = ['Gửi yêu cầu', 'Được chấp nhận', 'Đã thanh toán', 'Đang giao', 'Hoàn tất']
+const GIFT_SHIPPING_STEPS = ['Gửi yêu cầu', 'Được chấp nhận', 'Đang giao', 'Hoàn tất']
+
+function stepsOf(request: ExchangeRequest): string[] {
+  if (request.deliveryMethod !== 'SHIPPING') return MEETUP_STEPS
+  return request.item.itemType === 'SALE' ? SHIPPING_STEPS : GIFT_SHIPPING_STEPS
+}
 
 function stepOf(request: ExchangeRequest): number {
+  if (request.deliveryMethod === 'SHIPPING' && request.item.itemType !== 'SALE') {
+    if (request.status === 'COMPLETED') return 4
+    if (request.status === 'ACCEPTED') return request.shippedAt ? 3 : 2
+    return 1
+  }
+  if (request.deliveryMethod === 'SHIPPING') {
+    if (request.status === 'COMPLETED') return 5
+    if (request.status === 'ACCEPTED') return request.shippedAt ? 4 : request.paidAt ? 3 : 2
+    return 1
+  }
   if (request.status === 'COMPLETED') return 4
-  if (request.status === 'ACCEPTED') return 2
+  if (request.status === 'ACCEPTED') return request.deliveredAt ? 3 : 2
   return 1
 }
 
@@ -45,22 +65,19 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const isOwner = request.owner.id === user?.id
-  const escrow = useExchangePayment(request).data?.escrow
-  const caseQuery = useEscrowCase(request.id, false, !!escrow && ['FROZEN', 'REVIEW', 'REFUNDED', 'RELEASED'].includes(escrow.state))
-  const currentCase = caseQuery.data
-  const processing = currentCase && currentCase.row.stage !== 'NEW'
-  const afterDelivery = !isOwner && (escrow?.state === 'DELIVERED' || escrow?.state === 'REVIEW')
   const counterpart = isOwner ? request.requester : request.owner
   const closed = request.status === 'REJECTED' || request.status === 'CANCELLED'
+  const shipping = request.deliveryMethod === 'SHIPPING'
+  const steps = stepsOf(request)
 
   const update = (updated: ExchangeRequest) => {
     queryClient.setQueryData(['exchanges', 'detail', request.id], updated)
     void queryClient.invalidateQueries({ queryKey: ['exchanges'] })
     void queryClient.invalidateQueries({ queryKey: ['item', request.item.id] })
     void queryClient.invalidateQueries({ queryKey: ['payment', request.id] })
-    void queryClient.invalidateQueries({ queryKey: ['payments'] })
-    void queryClient.invalidateQueries({ queryKey: ['sim-wallet'] })
+    void queryClient.invalidateQueries({ queryKey: ['wallet'] })
     if (updated.status === 'COMPLETED') {
+      // Badges, profile numbers and rankings count finished deals
       for (const participant of [request.owner, request.requester]) {
         for (const key of ['badges', 'profile', 'user-items']) {
           void queryClient.invalidateQueries({ queryKey: [key, participant.id] })
@@ -75,7 +92,8 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
     onError: (error) => toast.error(errorMessage(error)),
   })
   const startChat = useMutation({
-    mutationFn: () => chatApi.start(request.item.id),
+    // Either side opens the same conversation; the seller can write first to someone who sent a request
+    mutationFn: () => chatApi.startForRequest(request.id),
     onSuccess: (conversation) => navigate(`/chat/${conversation.id}`),
     onError: (error) => toast.error(errorMessage(error)),
   })
@@ -92,12 +110,17 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
             <p className="text-sm text-slate-500">Giao dịch #{request.id}</p>
             <h1 className="text-xl font-bold text-slate-900">{isOwner ? 'Yêu cầu bạn nhận được' : 'Yêu cầu bạn đã gửi'}</h1>
           </div>
-          <ExchangeStatusBadge status={request.status} />
+          <div className="flex items-center gap-2">
+            <span className="flex items-center gap-1 rounded-full bg-mist px-3 py-1 text-xs font-medium text-slate-600">
+              {shipping ? <Truck size={14} /> : <Handshake size={14} />} {shipping ? 'Giao qua ship' : 'Gặp trực tiếp'}
+            </span>
+            <ExchangeStatusBadge status={request.status} />
+          </div>
         </div>
 
         {!closed && (
-          <ol className="exchange-progress mt-6 grid grid-cols-4 gap-2" aria-label="Tiến trình giao dịch">
-            {STEPS.map((label, index) => {
+          <ol className={cn('exchange-progress mt-6 grid gap-2', steps.length === 5 ? 'grid-cols-5' : 'grid-cols-4')} aria-label="Tiến trình giao dịch">
+            {steps.map((label, index) => {
               const done = index < stepOf(request)
               return (
                 <li key={label} aria-current={index === stepOf(request) ? 'step' : undefined} className="flex flex-col gap-2">
@@ -121,7 +144,7 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
           ) : null}
         </div>
 
-        <div className="mt-5 flex items-start gap-3 rounded-md bg-mist p-4">
+        <div className="mt-6 flex items-start gap-3 rounded-2xl bg-mist p-4">
           <Avatar name={request.requester.fullName} url={request.requester.avatarUrl} size={36} />
           <div className="min-w-0">
             <p className="text-sm">
@@ -148,12 +171,31 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
       {request.status === 'PENDING' && <NegotiationPanel request={request} isOwner={isOwner} onUpdate={update} />}
 
 
+      {request.status === 'PENDING' && shipping && isOwner && (
+        <Card className="space-y-3">
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Truck size={18} className="text-brand-600" /> {counterpart.fullName} muốn nhận qua ship
+          </h2>
+          {request.shippingAddress && <p className="whitespace-pre-line rounded-xl bg-mist p-3 text-sm">{request.shippingAddress}</p>}
+          <p className="text-sm text-slate-600">
+            Người mua thanh toán giá món đồ online trước; bạn gửi hàng sau khi thấy đã thanh toán, chọn hình thức người nhận trả phí ship.
+          </p>
+        </Card>
+      )}
+
+      {(request.status === 'PENDING' || request.status === 'ACCEPTED') && (
+        <CounterpartTrust exchangeId={request.id} name={counterpart.fullName} load={() => exchangesApi.counterpartTrust(request.id)} />
+      )}
+
       {request.status === 'PENDING' && (
         <Card className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-slate-600">
             {isOwner ? `Chấp nhận để chia sẻ thông tin liên hệ với ${counterpart.fullName}. Các yêu cầu khác cho món này sẽ tự bị từ chối.` : 'Đang chờ người đăng phản hồi.'}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="soft" loading={startChat.isPending} onClick={() => startChat.mutate()}>
+              <MessageCircle size={16} /> {isOwner ? 'Nhắn người mua' : 'Nhắn người đăng'}
+            </Button>
             {isOwner ? (
               <>
                 <Button variant="danger" loading={action.isPending} onClick={() => action.mutate(() => exchangesApi.reject(request.id))}>
@@ -177,18 +219,20 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
         </Card>
       )}
 
-      {request.status === 'ACCEPTED' && !processing && <MeetupPanel request={request} />}
+      {shipping && request.status !== 'PENDING' && request.status !== 'REJECTED' && (
+        <ShippingPanel request={request} isOwner={isOwner} onUpdate={update} />
+      )}
 
-      {caseQuery.isError && <ErrorBox message={errorMessage(caseQuery.error)} />}
-      {currentCase && <PartyCase key={request.id} data={currentCase} seller={isOwner} />}
-      {(request.status === 'ACCEPTED' || request.status === 'COMPLETED') && <EvidencePanel request={request} isOwner={isOwner} returning={!!currentCase && ['RETURN', 'REFUSED'].includes(currentCase.row.stage)} />}
+      {request.status === 'ACCEPTED' && !shipping && <MeetupPanel request={request} />}
 
-      {request.status === 'COMPLETED' && currentCase?.row.origin !== 'REVIEW' && !(escrow?.state === 'RELEASED' && !request.handoverVerified) && <DisputePanel request={request} isOwner={isOwner} />}
+      {(request.status === 'ACCEPTED' || request.status === 'COMPLETED') && <EvidencePanel request={request} isOwner={isOwner} />}
 
-      {request.status === 'ACCEPTED' && !processing && (
+      {request.status === 'COMPLETED' && <DisputePanel request={request} isOwner={isOwner} />}
+
+      {request.status === 'ACCEPTED' && (
         <div className="grid gap-6 md:grid-cols-2">
           <Card className="space-y-4">
-            <h2 className="display-title text-2xl">Liên hệ để hẹn gặp</h2>
+            <h2 className="display-title text-2xl">{shipping ? 'Liên hệ' : 'Liên hệ để hẹn gặp'}</h2>
             {request.counterpartContact && (
               <div className="space-y-2 text-sm">
                 <p className="font-medium">{request.counterpartContact.fullName}</p>
@@ -202,19 +246,33 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
                 )}
               </div>
             )}
-            {!isOwner && (
-              <Button variant="soft" className="w-full" loading={startChat.isPending} onClick={() => startChat.mutate()}>
-                <MessageCircle size={16} /> Nhắn tin
-              </Button>
+            <Button variant="soft" className="w-full" loading={startChat.isPending} onClick={() => startChat.mutate()}>
+              <MessageCircle size={16} /> {isOwner ? 'Nhắn người mua' : 'Nhắn tin'}
+            </Button>
+            {/* Once the parcel left, the buyer returns it or reports a problem instead of cancelling */}
+            {!(request.shippedAt && !isOwner) && !request.itemReturn && (
+              <button
+                onClick={() =>
+                  window.confirm(
+                    (request.paidAt
+                      ? 'Hủy giao dịch? Món đồ sẽ mở lại cho người khác và tiền đã trả được hoàn cho người mua.'
+                      : 'Hủy giao dịch đã chấp nhận? Món đồ sẽ mở lại cho người khác.') +
+                      '\n\nHủy sau khi đã chốt bị tính là một lần bùng hàng (người giao dịch sau sẽ thấy). Nếu bên kia có lỗi, hãy bấm "Báo vấn đề" trước khi hủy để không bị tính.',
+                  ) && action.mutate(() => exchangesApi.cancel(request.id))
+                }
+                className="text-sm text-slate-500 hover:text-rose-600"
+              >
+                Hủy giao dịch
+              </button>
             )}
-            <button
-              onClick={() => window.confirm(afterDelivery ? 'Chuyển yêu cầu hủy cho admin kiểm tra? Tiền vẫn được giữ.' : 'Hủy giao dịch đã chấp nhận? Món đồ sẽ mở lại cho người khác.') && action.mutate(() => exchangesApi.cancel(request.id))}
-              className="text-sm text-slate-500 hover:text-rose-600"
-            >
-              {afterDelivery ? 'Yêu cầu kiểm tra để hủy' : 'Hủy giao dịch'}
-            </button>
           </Card>
-          {escrow?.state === 'REPORTED' ? <p>Đang chờ xác nhận tiền vào trước khi bàn giao.</p> : isOwner ? <GiverHandover request={request} onDone={update} /> : <ReceiverHandover request={request} onDone={update} />}
+          {request.itemReturn ? (
+            <ReturnPanel request={request} isOwner={isOwner} onDone={update} />
+          ) : isOwner ? (
+            !shipping && <GiverHandover request={request} onDone={update} />
+          ) : (
+            (!shipping || request.shippedAt) && <ReceiverHandover request={request} onDone={update} />
+          )}
         </div>
       )}
 
@@ -227,18 +285,26 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
             <div>
               <p className="font-semibold">Giao dịch hoàn tất</p>
               <p className="text-sm text-slate-500">
-                {request.handoverVerified ? 'Đã xác nhận bằng mã bàn giao tại buổi gặp.' : currentCase?.row.origin === 'REVIEW' ? 'Admin đã xác minh bàn giao qua hồ sơ.' : 'Người đăng đã xác nhận hoàn tất.'}
+                {request.receiverConfirmed
+                  ? `${request.requester.fullName} đã xác nhận nhận được đồ.`
+                  : request.receiverObjected
+                    ? 'Ban quản trị đã hoàn tất giao dịch sau khi xem xét vấn đề được báo.'
+                    : `Tự hoàn tất vì người nhận không phản hồi trong ${shipping ? '7 ngày sau khi hàng được gửi' : '3 ngày sau khi được báo đã giao'}.`}
               </p>
             </div>
-            {request.handoverVerified && (
+            {request.receiverConfirmed && (
               <span className="ml-auto flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
                 <ShieldCheck size={14} /> Đã xác minh
               </span>
             )}
           </div>
-          <ReviewForm request={request} counterpartName={counterpart.fullName} />
+          {user && <ReviewHub request={request} meId={user.id} counterpartName={counterpart.fullName} />}
         </Card>
       )}
+
+      {(request.status === 'ACCEPTED' || request.status === 'COMPLETED' || request.status === 'CANCELLED') && <DealProblemButton request={request} />}
+
+      <AskAiAboutDeal requestId={request.id} />
 
       {closed && (
         <Card>
@@ -256,7 +322,7 @@ function ExchangeView({ request }: { request: ExchangeRequest }) {
 
 function ItemTile({ item, caption }: { item: ItemSummary; caption: string }) {
   return (
-    <Link to={`/items/${item.id}`} className="flex items-center gap-3 rounded-2xl border border-slate-200 p-3 transition hover:border-brand-200">
+    <Link to={`/items/${item.id}`} className="flex items-center gap-3 rounded-2xl border border-line p-3 transition hover:border-brand-200">
       <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100">
         {item.thumbnailUrl && <img src={assetUrl(item.thumbnailUrl) ?? undefined} alt="" className="h-full w-full object-cover" />}
       </div>
@@ -269,16 +335,22 @@ function ItemTile({ item, caption }: { item: ItemSummary; caption: string }) {
   )
 }
 
-/** The giver shows a QR / short code at the meetup; the receiver enters it to confirm. */
+/** How long the receiver has to answer a "delivered" mark before the deal completes by itself. */
+const CONFIRM_WINDOW_MS = 3 * 24 * 60 * 60 * 1000
+
+function autoCompleteAt(request: ExchangeRequest): string | null {
+  if (!request.deliveredAt || request.receiverObjected) return null
+  return new Date(new Date(request.deliveredAt).getTime() + CONFIRM_WINDOW_MS).toISOString()
+}
+
+/** The giver says the item was handed over; only the receiver can complete the deal. */
 function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: (updated: ExchangeRequest) => void }) {
-  const [code, setCode] = useState<HandoverCode | null>(null)
-  const payment = useExchangePayment(request)
-  const needsCheck = request.item.itemType === 'SALE' && (request.item.price ?? 0) > 0
-  const issue = useMutation({ mutationFn: () => exchangesApi.handoverCode(request.id), onSuccess: setCode, onError: (error) => toast.error(errorMessage(error)) })
-  const complete = useMutation({
-    mutationFn: () => exchangesApi.complete(request.id),
+  const receiver = request.requester.fullName
+  const deadline = autoCompleteAt(request)
+  const delivered = useMutation({
+    mutationFn: () => exchangesApi.markDelivered(request.id),
     onSuccess: (updated) => {
-      toast.success(updated.status === 'COMPLETED' ? 'Đã đánh dấu hoàn tất' : 'Đã báo giao. Chờ người mua xác nhận mã.')
+      toast.success(`Đã báo giao đồ. Chờ ${receiver} xác nhận.`)
       onDone(updated)
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -287,110 +359,129 @@ function GiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: 
   return (
     <Card className="space-y-4">
       <h2 className="flex items-center gap-2 font-semibold">
-        <QrCode size={18} className="text-brand-600" /> Bàn giao tại buổi gặp
+        <PackageCheck size={18} className="text-brand-600" /> Bàn giao
       </h2>
-      <p className="text-sm text-slate-600">Khi gặp, tạo mã và đưa người nhận quét hoặc nhập. Giao dịch sẽ tự hoàn tất và được đánh dấu “đã xác minh”.</p>
-      <Button className="w-full" loading={issue.isPending} onClick={() => issue.mutate()}>
-        <KeyRound size={16} /> {code ? 'Tạo mã mới' : 'Tạo mã bàn giao'}
-      </Button>
-      {payment.data?.escrow && ['HELD','DELIVERED','REVIEW'].includes(payment.data.escrow.state)
-        ? payment.data.escrow.state === 'HELD' && <Button variant="secondary" loading={complete.isPending}
-          onClick={() => window.confirm('Báo đã giao hàng? Tiền vẫn được giữ đến khi người mua xác nhận mã và hết hạn khiếu nại.') && complete.mutate()}>
-          Báo đã giao hàng
-        </Button>
-        : <button disabled={complete.isPending || (needsCheck && (payment.isPending || payment.isError))} onClick={() => window.confirm('Xác nhận đã giao đồ mà không dùng mã? Lần này sẽ không tính vào huy hiệu.') && complete.mutate()} className="w-full text-center text-sm text-slate-500 hover:text-slate-800">
-        Đã giao xong? Đánh dấu hoàn tất không cần mã
-      </button>}
-      {needsCheck && payment.isError && (
-        <button className="text-sm text-brand-700 underline" onClick={() => void payment.refetch()}>Kiểm tra lại trạng thái thanh toán</button>
+      {request.deliveredAt ? (
+        <div className="space-y-1 text-sm text-slate-600">
+          <p className="flex items-center gap-2 font-medium text-ink">
+            <Clock size={16} aria-hidden /> Đang chờ {receiver} xác nhận đã nhận đồ
+          </p>
+          <p>Bạn báo đã giao lúc {formatDateTime(request.deliveredAt)}.</p>
+          <p>
+            {deadline
+              ? `Nếu ${receiver} không phản hồi, giao dịch tự hoàn tất lúc ${formatDateTime(deadline)}.`
+              : `Vì ${receiver} từng báo chưa nhận được, giao dịch chỉ hoàn tất khi họ tự xác nhận.`}
+          </p>
+        </div>
+      ) : (
+        <>
+          {request.receiverObjected ? (
+            <p className="flex gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
+              {receiver} báo chưa nhận được đồ. Nhắn tin để hẹn lại; giao xong thì bấm "Đã giao đồ" lần nữa.
+            </p>
+          ) : (
+            <p className="text-sm text-slate-600">
+              Trao đồ tận tay rồi bấm "Đã giao đồ". {receiver} sẽ kiểm tra và xác nhận; nếu họ không phản hồi trong 3 ngày, giao dịch tự hoàn tất.
+            </p>
+          )}
+          <Button
+            className="w-full"
+            loading={delivered.isPending}
+            onClick={() => window.confirm(`Bạn đã trao đồ cho ${receiver}?`) && delivered.mutate()}
+          >
+            <PackageCheck size={16} /> Đã giao đồ
+          </Button>
+        </>
       )}
-      <Modal open={code !== null} onClose={() => setCode(null)} title="Mã bàn giao">
-        {code && (
-          <div className="space-y-4 text-center">
-            <img src={code.qrImage} alt="Mã QR bàn giao" className="mx-auto h-56 w-56 rounded-2xl border border-slate-200 p-2" />
-            <p className="font-mono text-4xl font-bold tracking-[0.3em] text-slate-900">{code.code}</p>
-            <p className="text-sm text-slate-500">Hết hạn lúc {formatTime(code.expiresAt)}. Chỉ đưa mã khi người nhận đã kiểm tra đồ.</p>
-          </div>
-        )}
-      </Modal>
     </Card>
   )
 }
 
+/**
+ * After checking the item the receiver has two choices: accept it (the deal completes and held money
+ * goes to the giver) or return it at their own cost. If it never arrived, they say so.
+ */
 function ReceiverHandover({ request, onDone }: { request: ExchangeRequest; onDone: (updated: ExchangeRequest) => void }) {
-  const [code, setCode] = useState('')
-  const confirm = useMutation({
-    mutationFn: () => exchangesApi.confirmHandover(request.id, code.trim()),
+  const giver = request.owner.fullName
+  const deadline = autoCompleteAt(request)
+  const paid = request.item.itemType === 'SALE'
+  const received = useMutation({
+    mutationFn: () => exchangesApi.confirmReceived(request.id),
     onSuccess: (updated) => {
-      toast.success('Bàn giao thành công! Hãy để lại đánh giá nhé.')
+      toast.success('Đã nhận hàng, giao dịch hoàn tất! Hãy để lại đánh giá nhé.')
       onDone(updated)
     },
+    onError: (error) => toast.error(errorMessage(error)),
   })
+  const notReceived = useMutation({
+    mutationFn: () => exchangesApi.reportNotReceived(request.id),
+    onSuccess: (updated) => {
+      toast.success(`Đã báo cho ${giver}. Giao dịch sẽ không tự hoàn tất.`)
+      onDone(updated)
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  })
+
   return (
     <Card className="space-y-4">
       <h2 className="flex items-center gap-2 font-semibold">
-        <KeyRound size={18} className="text-brand-600" /> Xác nhận đã nhận đồ
+        <PackageCheck size={18} className="text-brand-600" /> {request.item.itemType === 'SALE' ? 'Nhận hàng hay trả hàng?' : 'Xác nhận đã nhận đồ'}
       </h2>
-      <p className="text-sm text-slate-600">Kiểm tra món đồ xong, nhập mã người đăng đưa cho bạn (hoặc dán nội dung mã QR).</p>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault()
-          if (code.trim()) confirm.mutate()
-        }}
-        className="space-y-3"
+      {request.deliveredAt ? (
+        <div className="space-y-1 rounded-xl bg-mist p-3 text-sm text-slate-700">
+          <p className="font-medium text-ink">
+            {giver} báo đã giao đồ lúc {formatDateTime(request.deliveredAt)}.
+          </p>
+          {deadline && <p>Nếu bạn không chọn, lúc {formatDateTime(deadline)} sẽ tính là đã nhận hàng.</p>}
+        </div>
+      ) : (
+        <p className="text-sm text-slate-600">Chỉ bấm khi bạn đã cầm đồ trên tay và kiểm tra xong.</p>
+      )}
+      <p className="text-xs text-slate-500">
+        Kiểm tra kỹ trước khi chọn{request.deliveryMethod === 'SHIPPING' ? ' (nên quay video lúc mở hàng)' : ''}.
+        {request.item.itemType === 'SALE'
+          ? ' Đã nhận hàng thì không đòi lại tiền được nữa; không ưng thì chọn "Trả hàng" (bạn chịu phí gửi trả).'
+          : ' Có vấn đề thì bấm "Báo vấn đề" để ban quản trị hỗ trợ.'}
+      </p>
+      <Button
+        className="w-full"
+        loading={received.isPending}
+        onClick={() =>
+          window.confirm(
+            `Nhận món đồ này?${paid ? ' Nếu đã thanh toán online, tiền sẽ được chuyển cho người bán.' : ''} Sau đó không thể trả hàng hay đòi lại tiền.`,
+          ) && received.mutate()
+        }
       >
-        <Field
-          value={code}
-          onChange={(event) => setCode(event.target.value.toUpperCase())}
-          placeholder="VD: K7M2QX"
-          maxLength={100}
-          autoComplete="off"
-          className="text-center font-mono text-lg tracking-[0.25em]"
-          aria-label="Mã bàn giao"
-        />
-        {confirm.isError && <ErrorBox message={errorMessage(confirm.error)} />}
-        <Button type="submit" className="w-full" loading={confirm.isPending} disabled={!code.trim()}>
-          Xác nhận đã nhận
+        <CheckCircle2 size={16} /> Nhận hàng
+      </Button>
+      {request.deliveredAt && request.item.itemType === 'SALE' && <ReturnChoice request={request} onDone={onDone} />}
+      {request.deliveredAt && (
+        <Button
+          variant="ghost"
+          className="w-full"
+          loading={notReceived.isPending}
+          onClick={() => window.confirm(`Báo cho ${giver} là bạn chưa nhận được đồ?`) && notReceived.mutate()}
+        >
+          Chưa nhận được đồ
         </Button>
-      </form>
+      )}
     </Card>
   )
 }
 
-function ReviewForm({ request, counterpartName }: { request: ExchangeRequest; counterpartName: string }) {
-  const queryClient = useQueryClient()
+/** Opens "Trợ lý CampusFlow" with this deal as context: where it stands and what to do next. */
+function AskAiAboutDeal({ requestId }: { requestId: number }) {
   const { user } = useAuth()
-  const revieweeId = user?.id === request.owner.id ? request.requester.id : request.owner.id
-  const [rating, setRating] = useState(5)
-  const [comment, setComment] = useState('')
-  const [done, setDone] = useState(false)
-  const submit = useMutation({
-    mutationFn: () => exchangesApi.review(request.id, rating, comment.trim() || null),
-    onSuccess: () => {
-      setDone(true)
-      for (const key of ['badges', 'profile', 'user-reviews']) {
-        void queryClient.invalidateQueries({ queryKey: [key, revieweeId] })
-      }
-      toast.success('Cảm ơn bạn đã đánh giá!')
-    },
-    onError: (error) => {
-      // Already reviewed earlier (e.g. from another device): treat as done
-      if (error instanceof ApiError && error.status === 409) setDone(true)
-    },
-  })
-
-  if (done) return <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Bạn đã đánh giá giao dịch này.</p>
+  const aiOn = useAiEnabled()
+  if (!aiOn || !user?.verified) return null
   return (
-    <div className="space-y-3 border-t border-slate-100 pt-4">
-      <p className="text-sm font-medium">Đánh giá {counterpartName}</p>
-      <Stars value={rating} onChange={setRating} size={28} />
-      <TextArea rows={3} maxLength={1000} value={comment} onChange={(event) => setComment(event.target.value)} placeholder="Đúng hẹn, đồ đúng mô tả, thân thiện..." />
-      {submit.isError && <ErrorBox message={errorMessage(submit.error)} />}
-      <div className="flex justify-end">
-        <Button loading={submit.isPending} onClick={() => submit.mutate()}>
-          Gửi đánh giá
-        </Button>
-      </div>
-    </div>
+    <button
+      onClick={() => askAssistant(`Giao dịch #${requestId} của mình đang ở bước nào và mình cần làm gì tiếp theo?`)}
+      className="flex items-center gap-1.5 text-sm font-medium text-brand-600 hover:text-brand-800"
+    >
+      <Sparkles size={15} /> Hỏi AI về giao dịch này
+    </button>
   )
 }
+

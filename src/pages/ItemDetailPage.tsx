@@ -17,14 +17,16 @@ import {
   Sparkles,
   Star,
   Trash2,
+  Truck,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { assetUrl } from '../api/client'
-import { chatApi, itemsApi } from '../api/endpoints'
+import { aiApi, chatApi, itemsApi } from '../api/endpoints'
 import type { ItemDetail } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { StudentAiInsightCard } from '../components/AiInsightCard'
 import { CategoryIcon } from '../components/CategoryIcon'
 import { CommentSection } from '../components/CommentSection'
 import { ItemCard, ItemGrid, MissingPhoto } from '../components/ItemCard'
@@ -32,10 +34,13 @@ import { FavoriteButton } from '../components/FavoriteButton'
 import { ReportButton } from '../components/ReportButton'
 import { RequestModal } from '../components/RequestModal'
 import { Avatar, Badge, Button, Card, ErrorBox, Skeleton } from '../components/ui'
+import { fact } from '../lib/aiStatus'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
 import { isAdmin } from '../lib/moderation'
-import { CONDITION_LABELS, formatDate, ITEM_TYPE_LABELS, priceLabel, REQUEST_ACTION_LABELS, STATUS_LABELS, timeAgo } from '../lib/format'
+import { StaffItemTools } from '../components/StaffTools'
+import { askAssistant } from '../lib/studentAssistant'
+import { CONDITION_LABELS, formatDate, formatPrice, ITEM_TYPE_LABELS, priceLabel, REQUEST_ACTION_LABELS, STATUS_LABELS, timeAgo } from '../lib/format'
 import { NotFoundPage } from './NotFoundPage'
 
 export function ItemDetailPage() {
@@ -65,12 +70,13 @@ export function ItemDetailPage() {
         <Gallery key={item.data.id} item={item.data} />
         <div className="space-y-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:max-[76rem]:top-32">
           <ActionPanel item={item.data} />
+          <ItemAiPanel item={item.data} />
         </div>
         <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
           <Card className="item-description">
             <h2 className="display-title mb-3 text-3xl">Mô tả chi tiết</h2>
             <p className="whitespace-pre-line text-[15px] leading-relaxed text-slate-700">{item.data.description}</p>
-            <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-5 text-sm sm:grid-cols-3">
+            <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-5 text-sm sm:grid-cols-3">
               <Spec label="Tình trạng" value={CONDITION_LABELS[item.data.condition]} />
               <Spec label="Danh mục" value={item.data.category.name} />
               <Spec label="Ngày đăng" value={formatDate(item.data.createdAt)} />
@@ -273,6 +279,16 @@ function ActionPanel({ item }: { item: ItemDetail }) {
             <MapPin size={16} className="text-slate-400" /> {item.location}
           </p>
         )}
+        {item.itemType !== 'EXCHANGE' && item.shippingAvailable && (
+          <p className="flex items-center gap-2">
+            <Truck size={16} className="text-slate-400" /> Có thể gửi ship · phí ship người nhận trả khi nhận hàng
+          </p>
+        )}
+        {item.itemType === 'SALE' && item.prepaidOnly && (
+          <p className="flex items-center gap-2">
+            <ShieldCheck size={16} className="text-slate-400" /> Chỉ nhận người thanh toán trước qua CampusFlow
+          </p>
+        )}
         <p className="flex items-center gap-2">
           <Clock size={16} className="text-slate-400" /> Đăng {timeAgo(item.createdAt)}
           {item.bumpedAt && new Date(item.bumpedAt).getTime() - new Date(item.createdAt).getTime() > 60_000 && (
@@ -295,15 +311,7 @@ function ActionPanel({ item }: { item: ItemDetail }) {
 
       {admin ? (
         // Admin accounts only moderate; buying, chatting and saving are for students
-        <div className="space-y-2 rounded-xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-100">
-          <p className="flex items-center gap-2 font-semibold">
-            <ShieldCheck size={16} /> Tài khoản quản trị chỉ xem để kiểm duyệt
-          </p>
-          <p>Gỡ tin hoặc xử lý báo cáo về tin này trong trang quản trị.</p>
-          <Link to="/admin/reports" className="inline-block font-semibold text-amber-800 underline underline-offset-2">
-            Mở hàng chờ báo cáo →
-          </Link>
-        </div>
+        <StaffItemTools item={item} />
       ) : isOwner ? (
         <div className="space-y-2">
           <p className="flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700">
@@ -351,13 +359,15 @@ function ActionPanel({ item }: { item: ItemDetail }) {
 
       <p className="flex items-start gap-2 rounded-xl bg-deal-50 p-3 text-xs leading-relaxed text-deal-800">
         <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-500" />
-        Hẹn gặp ở nơi công cộng trong trường, kiểm tra đồ trước khi nhận và dùng mã bàn giao QR để xác nhận giao dịch.
+        Hẹn gặp ở nơi công cộng trong trường, kiểm tra đồ trước khi bấm "Đã nhận được đồ" để hoàn tất giao dịch.
       </p>
       {!isOwner && !admin && (
         <div className="flex justify-end">
           <ReportButton targetType="ITEM" targetId={item.id} />
         </div>
       )}
+      {/* Moderators trade like students and also get the moderation tools */}
+      {!admin && <StaffItemTools item={item} />}
       {!isOwner && <RequestModal item={item} open={requesting} onClose={() => setRequesting(false)} />}
     </Card>
   )
@@ -422,3 +432,44 @@ function DetailSkeleton() {
     </div>
   )
 }
+
+/** "AI đánh giá an toàn" and "Hỏi AI về món này" for buyers (not on one's own listing). */
+function ItemAiPanel({ item }: { item: ItemDetail }) {
+  const { user } = useAuth()
+  if (user?.id === item.owner.id) return null
+  return (
+    <StudentAiInsightCard
+      title="AI đánh giá an toàn"
+      description="AI xem giá so với các tin tương tự, uy tín người bán và mô tả để nhắc bạn điều cần kiểm tra."
+      load={() => aiApi.itemSafety(item.id)}
+      renderFacts={(facts) => <ItemSafetyFacts facts={facts} itemId={item.id} />}
+    />
+  )
+}
+
+function ItemSafetyFacts({ facts, itemId }: { facts: Record<string, unknown>; itemId: number }) {
+  const low = fact(facts, 'priceComparison.typicalLow')
+  const high = fact(facts, 'priceComparison.typicalHigh')
+  return (
+    <div className="space-y-1">
+      <p className="font-semibold text-slate-700">Dữ kiện gốc</p>
+      <ul className="list-inside list-disc space-y-0.5">
+        <li>Giao dịch người nhận đã xác nhận: {String(fact(facts, 'seller.receiverConfirmedDeals') ?? 0)}</li>
+        <li>
+          Điểm uy tín: {fact(facts, 'seller.rating') == null ? 'chưa có' : String(fact(facts, 'seller.rating'))} ({String(fact(facts, 'seller.reviewCount') ?? 0)} đánh giá)
+        </li>
+        <li>Khiếu nại thua khi bán: {String(fact(facts, 'seller.complaintsLostAsSeller') ?? 0)}</li>
+        {fact(facts, 'seller.newAccount') === true && <li>Tài khoản mới (dưới 14 ngày)</li>}
+        {typeof low === 'number' && typeof high === 'number' && (
+          <li>
+            Giá thường gặp của món tương tự: {formatPrice(low)} – {formatPrice(high)}
+          </li>
+        )}
+      </ul>
+      <button onClick={() => askAssistant(`Mình đang xem tin #${itemId}. Món này có đáng mua không, cần kiểm tra gì khi nhận?`)} className="mt-1 font-medium text-brand-600 hover:text-brand-800">
+        Hỏi AI về món này →
+      </button>
+    </div>
+  )
+}
+

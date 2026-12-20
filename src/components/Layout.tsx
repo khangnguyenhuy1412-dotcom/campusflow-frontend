@@ -2,18 +2,19 @@ import { useQuery } from '@tanstack/react-query'
 import { Compass, FileWarning, Headset, Heart, MessageCircle, Plus, Search, ShieldAlert, ShieldCheck, UserRound, Zap } from 'lucide-react'
 import { Suspense, useState, type FormEvent } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
-import { chatApi } from '../api/endpoints'
+import { chatApi, paymentsApi } from '../api/endpoints'
 import { useAuth } from '../auth/useAuth'
 import { AdminHelpBubble, HelpBubble } from './HelpBubble'
 import { NotificationBell } from './NotificationBell'
 import { ThemeToggle } from './ThemeToggle'
+import { TradingBlockedBanner } from './TrustCard'
 import { UserMenu } from './UserMenu'
 import { cn } from '../lib/cn'
 import { isAdmin } from '../lib/moderation'
 import { Spinner } from './ui'
 
-/** Pages an admin account may open: the admin area, account settings and read-only public pages. */
-const ADMIN_ALLOWED_PATHS = [/^\/admin(\/|$)/, /^\/settings$/, /^\/items\/\d+$/, /^\/users\/\d+$/]
+/** Pages an admin account may open: the admin area, settings, and public pages (with moderation tools; trading stays closed). */
+const ADMIN_ALLOWED_PATHS = [/^\/admin(\/|$)/, /^\/settings$/, /^\/$/, /^\/wanted$/, /^\/items\/\d+$/, /^\/users\/\d+$/]
 
 export function Logo({ to = '/' }: { to?: string }) {
   return (
@@ -78,7 +79,6 @@ export function Layout() {
   // Admins manage the platform and do not trade, so they get no posting, deals or chat
   const admin = isAdmin(user?.roles)
   const member = status === 'authenticated' && !admin
-  // Admins only see the admin area; public listing and profile pages stay readable (opened from reports)
   if (admin && !ADMIN_ALLOWED_PATHS.some((pattern) => pattern.test(location.pathname))) {
     return <Navigate to="/admin" replace />
   }
@@ -130,8 +130,8 @@ export function Layout() {
             {status === 'authenticated' && user ? (
               <>
                 {isStaff && !admin && (
-                  <Link to="/admin" title="Trang quản trị" className="hidden h-11 w-11 items-center justify-center rounded-[10px] text-slate-700 transition-colors hover:bg-mist hover:text-ink md:flex">
-                    <ShieldAlert size={18} />
+                  <Link to="/admin" title="Trang quản trị" className="hidden h-11 w-11 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-brand-50 hover:text-brand-700 md:flex">
+                    <ShieldAlert size={20} />
                   </Link>
                 )}
                 {!admin && <ChatLink />}
@@ -149,7 +149,7 @@ export function Layout() {
                 {admin ? (
                   <Link
                     to="/admin"
-                    className="hidden h-11 items-center gap-1.5 rounded-[10px] bg-ink px-4 text-sm font-semibold text-canvas transition-colors hover:opacity-90 md:inline-flex"
+                    className="hidden h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-brand transition-colors hover:bg-brand-700 md:inline-flex"
                   >
                     <ShieldAlert size={18} /> Quản trị
                   </Link>
@@ -180,7 +180,7 @@ export function Layout() {
         </div>
         {admin && !location.pathname.startsWith('/admin') && (
           <div className="border-t border-amber-100 bg-amber-50/90 px-4 py-2 text-center text-sm text-amber-800">
-            Bạn đang xem trang công khai bằng <b>tài khoản quản trị</b>: chỉ xem để kiểm duyệt, không mua bán.{' '}
+            Bạn đang xem trang công khai bằng <b>tài khoản quản trị</b>: có công cụ kiểm duyệt (gỡ tin, ẩn bình luận/đánh giá, khóa tài khoản), không mua bán.{' '}
             <Link to="/admin" className="font-semibold underline underline-offset-2">
               Về trang quản trị
             </Link>
@@ -194,6 +194,7 @@ export function Layout() {
             </Link>
           </div>
         )}
+        {member && user?.verified && <TradingBlockedBanner load={paymentsApi.myTrust} />}
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 animate-fade-in px-4 pb-24 pt-3 sm:pt-5 lg:pb-12">
@@ -204,7 +205,7 @@ export function Layout() {
 
       {!admin && <SiteFooter />}
 
-      {member && <HelpBubble />}
+      {member && <HelpBubble moderator={Boolean(isStaff)} />}
       {admin && <AdminHelpBubble />}
       <MobileNav />
     </div>
@@ -261,7 +262,7 @@ function SiteFooter() {
             <ul className="mt-3 space-y-2 text-sm">
               {column.links.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-slate-600 hover:text-ink hover:underline">
+                  <Link to={link.to} className="text-slate-600 hover:text-brand-700">
                     {link.label}
                   </Link>
                 </li>
@@ -277,7 +278,7 @@ function SiteFooter() {
             <li>Hẹn gặp ở nơi công cộng trong trường</li>
             <li>Kiểm tra đồ trước khi nhận</li>
             <li>Không chuyển khoản trước cho người lạ</li>
-            <li>Quét mã QR bàn giao khi nhận đồ</li>
+            <li>Chỉ bấm "Đã nhận được đồ" khi đã cầm đồ trên tay</li>
           </ul>
         </div>
       </div>
@@ -324,7 +325,7 @@ function MobileNav() {
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-canvas ring-4 ring-surface">
           <Plus size={26} aria-hidden />
         </span>
-        Đăng tin
+        Đăng bán
       </Link>
       <ChatLink mobile />
       <NavLink to={user ? `/users/${user.id}` : '/login'} className={mobileTab}>

@@ -7,7 +7,7 @@ import type { BannedKeyword, KeywordAction, ReportReason } from '../../api/types
 import { Badge, Button, Card, EmptyState, ErrorBox, PageHeader, Select, Skeleton } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { errorMessage } from '../../lib/errors'
-import { REPORT_REASON_LABELS } from '../../lib/moderation'
+import { REPORT_REASON_LABELS, USER_REPORT_REASONS } from '../../lib/moderation'
 
 const ACTIONS: { value: KeywordAction; label: string; hint: string }[] = [
   { value: 'BLOCK', label: 'Chặn ngay', hint: 'Không cho đăng, báo cho người dùng biết từ bị cấm' },
@@ -61,7 +61,7 @@ export function AdminKeywordsPage() {
               onChange={(event) => setPhrase(event.target.value)}
               maxLength={100}
               placeholder="vd: chuyển khoản trước"
-              className="h-11 w-full rounded-xl border border-slate-200 bg-surface px-4 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
+              className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
             />
           </label>
           <Select label="Xử lý" value={action} onChange={(event) => setAction(event.target.value as KeywordAction)}>
@@ -72,7 +72,7 @@ export function AdminKeywordsPage() {
             ))}
           </Select>
           <Select label="Lý do báo cáo" value={reason} onChange={(event) => setReason(event.target.value as ReportReason)}>
-            {(Object.entries(REPORT_REASON_LABELS) as [ReportReason, string][]).map(([value, label]) => (
+            {USER_REPORT_REASONS.map((value) => [value, REPORT_REASON_LABELS[value]] as const).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -112,7 +112,7 @@ function KeywordList({ title, icon, tone, keywords, onRemove }: { title: string;
       ) : (
         <ul className="flex flex-wrap gap-2">
           {keywords.map((keyword) => (
-            <li key={keyword.id} className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-surface py-1 pl-3 pr-1 text-sm">
+            <li key={keyword.id} className="flex items-center gap-1.5 rounded-full border border-line bg-surface py-1 pl-3 pr-1 text-sm">
               {keyword.phrase}
               <Badge className="!px-1.5 !py-0 text-[10px]">{REPORT_REASON_LABELS[keyword.reason]}</Badge>
               <button

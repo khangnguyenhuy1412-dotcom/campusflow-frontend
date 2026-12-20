@@ -63,7 +63,7 @@ function ConversationRow({ conversation, active }: { conversation: Conversation;
   return (
     <Link
       to={`/chat/${conversation.id}`}
-      className={cn('flex items-center gap-3 border-b border-slate-50 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-slate-50')}
+      className={cn('flex items-center gap-3 border-b border-line/60 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-mist')}
     >
       <div className="relative">
         <Avatar name={conversation.counterpart.fullName} url={conversation.counterpart.avatarUrl} size={46} />
@@ -276,7 +276,7 @@ function Thread({ conversationId }: { conversationId: number }) {
         <button
           type="submit"
           disabled={(!draft.trim() && !file) || send.isPending}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-500 disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-gradient text-white transition hover:bg-brand-700 disabled:opacity-40"
           aria-label="Gửi"
         >
           {send.isPending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}

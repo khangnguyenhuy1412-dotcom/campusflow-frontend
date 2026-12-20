@@ -52,11 +52,14 @@
   --color-deal-800: #234231;
   --shadow-panel: 0 1px 3px #38240806;
 
-  /* The earlier "ledge" shadows are retired; the names stay so old call sites render flat */
-  --shadow-block: 0 0 #0000;
-  --shadow-block-sm: 0 0 #0000;
-  --shadow-block-deal: 0 0 #0000;
-  --shadow-block-ink: 0 0 #0000;
+  /* Soft lavender elevation for cards, menus and the floating search box */
+  --shadow-card: 0 1px 2px rgb(40 24 90 / 0.04), 0 6px 20px rgb(76 48 170 / 0.07);
+  --shadow-card-hover: 0 2px 4px rgb(40 24 90 / 0.06), 0 12px 32px rgb(76 48 170 / 0.13);
+  --shadow-brand: 0 6px 16px rgb(106 63 224 / 0.28);
+  --shadow-block: var(--shadow-card);
+  --shadow-block-sm: 0 1px 2px rgb(40 24 90 / 0.05), 0 3px 10px rgb(76 48 170 / 0.06);
+  --shadow-block-deal: var(--shadow-card);
+  --shadow-block-ink: var(--shadow-card);
 
   --animate-fade-in: fade-in 0.2s ease-out;
   --animate-pop-in: pop-in 0.18s ease-out;
@@ -84,7 +87,7 @@
 
   h1 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
 
   button:not(:disabled), [role='button'], summary, label[for], select {
@@ -245,6 +248,9 @@ main tbody tr:hover { background: var(--color-slate-50); }
 :root[data-theme='dark'] .bg-deal-700.text-white:hover { background-color: #417653; }
 @utility text-gradient { color: var(--color-brand-700); }
 @utility bg-brand-gradient { background-color: var(--color-brand-600); }
+/* Prices (older call sites) and the soft wash behind banners */
+@utility marker { color: var(--color-brand-700); font-weight: 700; }
+@utility hero-wash { background: var(--color-mist); }
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }

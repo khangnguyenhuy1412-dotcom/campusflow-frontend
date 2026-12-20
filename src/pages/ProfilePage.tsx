@@ -3,7 +3,8 @@ import { Package, Star } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { exchangesApi, usersApi } from '../api/endpoints'
+import { aiApi, exchangesApi, usersApi } from '../api/endpoints'
+import { StaffReviewTool, StaffUserTools } from '../components/StaffTools'
 import type { Review } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { ItemCard, ItemCardSkeleton, ItemGrid } from '../components/ItemCard'
@@ -11,7 +12,9 @@ import { rewardsApi } from '../api/rewards'
 import { BadgeList, PinnedBadges } from '../components/BadgeList'
 import { WeeklyTitles } from '../components/WeeklyHighlights'
 import { ProfileHeader } from '../components/ProfileHeader'
+import { StudentAiInsightCard } from '../components/AiInsightCard'
 import { ReportButton } from '../components/ReportButton'
+import { ReviewBadges } from '../components/ReviewHub'
 import { Avatar, Button, Card, EmptyState, ErrorBox, Skeleton, Stars, Tabs, TextArea } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 import { timeAgo } from '../lib/format'
@@ -53,6 +56,16 @@ export function ProfilePage() {
           <WeeklyTitles userId={id} />
           {badges.data && <PinnedBadges badges={badges.data} open={() => setTab('badges')} />}
         </div>
+      )}
+
+      {profile.data && !isMe && <StaffUserTools userId={profile.data.id} name={profile.data.fullName} />}
+
+      {profile.data && !isMe && profile.data.reviewCount > 0 && (
+        <StudentAiInsightCard
+          title="AI tóm tắt uy tín"
+          description="AI đọc các đánh giá để tóm tắt điều người khác khen, chê và độ tin cậy của các đánh giá."
+          load={() => aiApi.profileSummary(profile.data.id)}
+        />
       )}
 
       <Tabs<Tab>
@@ -161,7 +174,9 @@ function ReviewCard({ review, canReply, userId }: { review: Review; canReply: bo
             </Link>
             <Stars value={review.rating} size={14} />
             <span className="text-xs text-slate-400">{timeAgo(review.createdAt)}</span>
+            <ReviewBadges review={review} />
             {!canReply && <ReportButton targetType="REVIEW" targetId={review.id} variant="icon" className="ml-auto" />}
+            {!canReply && <StaffReviewTool reviewId={review.id} userId={userId} />}
           </div>
           <p className="mt-0.5 text-xs text-slate-500">Giao dịch: {review.itemTitle}</p>
           {review.comment && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{review.comment}</p>}

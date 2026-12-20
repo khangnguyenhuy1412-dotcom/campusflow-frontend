@@ -76,7 +76,7 @@ function StatsView({ stats }: { stats: UserStats }) {
                   <li key={row.key}>
                     <Link
                       to={`/me/items?status=${statusParam(row.key)}`}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition hover:bg-slate-50"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition hover:bg-mist"
                     >
                       <span className={cn('h-2.5 w-2.5 rounded-full', row.color)} />
                       <span className="flex-1 text-slate-600">{row.label}</span>

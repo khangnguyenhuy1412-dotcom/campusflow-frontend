@@ -49,7 +49,7 @@ export function AdminUsersPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Tìm theo tên hoặc email, Enter để tìm"
-            className="h-10 w-full rounded-xl border border-slate-200 bg-surface pl-10 pr-4 text-sm shadow-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
+            className="h-10 w-full rounded-xl border border-line bg-surface pl-10 pr-4 text-sm shadow-sm outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-500/10"
           />
         </form>
         <Tabs<StatusFilter>
@@ -71,10 +71,10 @@ export function AdminUsersPage() {
         <EmptyState icon={<Users size={26} />} title="Không tìm thấy người dùng" />
       ) : (
         <>
-          <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-surface shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-100 bg-slate-50/80 text-xs uppercase tracking-wide text-slate-500">
+                <thead className="border-b border-line bg-mist/80 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Người dùng</th>
                     <th className="hidden px-4 py-3 font-semibold 2xl:table-cell">Trường</th>

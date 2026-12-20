@@ -61,7 +61,7 @@ export function SupportPage() {
 
 export function TicketRow({ ticket, active, to, showUser = false }: { ticket: SupportTicket; active: boolean; to: string; showUser?: boolean }) {
   return (
-    <Link to={to} className={cn('block border-b border-slate-50 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-slate-50')}>
+    <Link to={to} className={cn('block border-b border-line/60 px-4 py-3 transition', active ? 'bg-brand-50' : 'hover:bg-mist')}>
       <div className="flex items-center justify-between gap-2">
         <p className={cn('truncate text-sm', ticket.unreadCount ? 'font-bold' : 'font-medium')}>{ticket.subject}</p>
         {ticket.unreadCount > 0 ? (

@@ -1,96 +1,272 @@
-import { useExchangePayment } from '../hooks/useExchangePayment'
-import { useMutation } from '@tanstack/react-query'
-import { CreditCard, Info, Lock, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Clock, CreditCard, ExternalLink, Info, Loader2, Lock, ShieldCheck } from 'lucide-react'
+import QRCode from 'qrcode'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { escrowLabels } from '../api/escrow'
 import { paymentsApi } from '../api/endpoints'
-import type { ExchangeRequest } from '../api/types'
+import type { ExchangeRequest, Payment } from '../api/types'
 import { errorMessage } from '../lib/errors'
 import { formatPrice } from '../lib/format'
-import { PAYMENT_STATUS_LABELS, PAYMENT_STATUS_TONES } from '../lib/payments'
+import { isExternalCheckout, PAYMENT_STATUS_LABELS, PAYMENT_STATUS_TONES } from '../lib/payments'
 import { Badge, Button, Card } from './ui'
 
+/** How often the deal page asks whether the buyer's transfer arrived while the QR is shown. */
+const CHECK_EVERY_MS = 4000
+
 /**
- * Optional online payment for an accepted SALE deal. The money is held until the QR hand-over and
- * refunded if the deal is cancelled; paying in cash at the meetup still works.
+ * Online payment for an accepted SALE deal, in one step: the buyer presses "Thanh toán", scans the
+ * VietQR shown right here with their banking app, and the page notices the transfer by itself. The
+ * money is held until the buyer confirms receipt and refunded if the deal is cancelled. Optional for
+ * meetups (cash still works), required for shipping and for listings that only take prepaid buyers,
+ * which must be paid before `payBy` or the deal is cancelled.
  */
 export function PaymentPanel({ request, isBuyer }: { request: ExchangeRequest; isBuyer: boolean }) {
   const navigate = useNavigate()
-  const [cash, selectCash] = useState(false)
-  const payment = useExchangePayment(request)
+  const queryClient = useQueryClient()
+  const shipping = request.deliveryMethod === 'SHIPPING'
+  const prepaid = shipping || request.payBy !== null
+  const payment = useQuery({
+    queryKey: ['payment', request.id],
+    queryFn: async () => (await paymentsApi.latest(request.id)) ?? null,
+  })
+  const latest = payment.data
+
+  const onPaymentUpdate = (updated: Payment) => {
+    const before = queryClient.getQueryData<Payment | null>(['payment', request.id])
+    queryClient.setQueryData(['payment', request.id], updated)
+    if (before?.status === 'PENDING' && updated.status === 'PAID') {
+      toast.success('Đã nhận được tiền! CampusFlow giữ tiền đến khi bạn nhận đồ.')
+      // The deal now knows it was paid (a shipping seller can ship)
+      void queryClient.invalidateQueries({ queryKey: ['exchanges', 'detail', request.id] })
+    }
+  }
+
   const start = useMutation({
     mutationFn: () => paymentsApi.start(request.id),
-    onSuccess: started => {
-      void payment.refetch()
-      navigate(started.checkoutUrl ?? '/payments/' + started.txnRef)
+    onSuccess: (started) => {
+      queryClient.setQueryData(['payment', request.id], started)
+      if (started.qrCode || !started.checkoutUrl) return
+      // No QR to show here (simulator, or payOS without QR data): finish on the checkout page
+      if (isExternalCheckout(started.checkoutUrl)) window.location.assign(started.checkoutUrl)
+      else navigate(started.checkoutUrl)
     },
     onError: (error) => toast.error(errorMessage(error)),
   })
 
-  const latest = payment.data
-  const info = latest?.escrow
-  const expired = info?.state === 'CREATED' && !!latest && Date.parse(latest.expiresAt) <= payment.dataUpdatedAt
-  const canPay = info?.state !== 'REPORTED' && isBuyer && request.status === 'ACCEPTED' && (!latest || ['FAILED', 'EXPIRED', 'PENDING'].includes(latest.status))
-  if (payment.isPending || (!latest && !canPay)) return null
+  // REFUND_PENDING while the deal is still open = a transfer with the wrong amount: the buyer can pay again
+  const canPay =
+    isBuyer &&
+    request.status === 'ACCEPTED' &&
+    !request.shippedAt &&
+    (!latest || ['FAILED', 'EXPIRED', 'PENDING', 'REFUND_PENDING'].includes(latest.status))
+  const showQr = isBuyer && latest?.status === 'PENDING' && !!latest.qrCode
+  if (payment.isPending || (!latest && !canPay && !(prepaid && request.status === 'ACCEPTED'))) return null
+  const amount = !latest || latest.status === 'PENDING' ? (request.amountDue ?? request.agreedPrice ?? request.item.price) : latest.amount
 
   return (
-    <Card className="payment-panel space-y-3">
+    <Card className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
           <CreditCard size={20} />
         </span>
         {/* basis-52: on phones the status badge wraps below instead of squeezing the text */}
         <div className="min-w-0 flex-1 basis-52">
-          <p className="display-title text-2xl">Phương thức thanh toán</p>
+          <p className="font-semibold">{prepaid ? 'Thanh toán trước' : 'Thanh toán trực tuyến'}</p>
           <p className="text-sm text-slate-500">
-            {formatPrice(latest?.amount ?? request.agreedPrice ?? request.item.price)} · {info ? 'Trung gian mô phỏng' : latest?.status === 'PAID' ? 'Giả lập' : 'Có thể trả trực tiếp khi gặp'}
+            {formatPrice(amount)}
+            {shipping && ' (chưa gồm phí ship, người nhận trả cho shipper)'}
+            {' · '}tiền được giữ đến khi người mua nhận đồ
           </p>
         </div>
-        {latest && <Badge tone={PAYMENT_STATUS_TONES[latest.status]}>{info ? escrowLabels[expired || latest.status === 'EXPIRED' ? 'EXPIRED' : info.state] : PAYMENT_STATUS_LABELS[latest.status]}</Badge>}
+        {latest && <Badge tone={PAYMENT_STATUS_TONES[latest.status]}>{PAYMENT_STATUS_LABELS[latest.status]}</Badge>}
       </div>
 
-      {info && latest && <div className="space-y-2 text-sm">
-        {info.state === 'REPORTED' && <p>Đang chờ admin kiểm tra tiền vào. Chưa nên bàn giao.</p>}
-        {info.state === 'HELD' && <p>Admin đã xác nhận tiền vào. Người mua nhập mã lúc nhận hàng để bắt đầu 72 giờ chờ giải ngân.</p>}
-        {info.state === 'DELIVERED' && <p>Người bán đã báo giao. Tiền vẫn được giữ đến khi người mua kiểm tra hàng và xác nhận mã.</p>}
-        {info.state === 'WAITING' && info.releaseAt && <p>Dự kiến giải ngân từ <b>{new Date(info.releaseAt).toLocaleString('vi-VN')}</b> nếu không có khiếu nại.</p>}
-        {info.state === 'CANCEL_REVIEW' && <p>Admin sẽ đối soát và hoàn ví nếu đã nhận tiền.</p>}
-        {info.state === 'REVIEW' && <p>Chờ kiểm tra bàn giao. Tiền vẫn bị giữ. Liên hệ hỗ trợ nếu cần xử lý.</p>}
-        {info.state === 'FROZEN' && <p>Tiền đã bị khóa do khiếu nại. Không tự động giải ngân.</p>}
-        {info.state === 'DECLINED' && <p>Chưa xác nhận được khoản thu. {info.note}</p>}
-        <Link className="underline" to={'/payments/' + latest.txnRef}>Chi tiết · {latest.txnRef}</Link>
-      </div>}
-      {!info && latest?.status === 'PAID' && (
+      {showQr && latest && <QrCheckout payment={latest} onUpdate={onPaymentUpdate} onRenew={() => start.mutate()} renewing={start.isPending} />}
+
+      {prepaid && request.status === 'ACCEPTED' && !request.paidAt && request.payBy && (
+        <PayDeadline payBy={request.payBy} isBuyer={isBuyer} shipping={shipping} />
+      )}
+      {latest?.status === 'PAID' && (
         <p className="flex items-start gap-2 rounded-xl bg-brand-50 p-3 text-sm text-brand-800">
           <Lock size={16} className="mt-0.5 shrink-0" />
           {isBuyer
-            ? 'Bạn đã thanh toán. CampusFlow giữ tiền và chỉ chuyển cho người bán sau khi bạn nhập mã bàn giao. Nếu giao dịch bị hủy, tiền được hoàn lại.'
-            : 'Người mua đã thanh toán. Tiền sẽ được chuyển cho bạn ngay khi người mua nhập mã bàn giao tại buổi gặp.'}
+            ? 'Bạn đã thanh toán. CampusFlow giữ tiền và chỉ cộng vào ví người bán sau khi bạn bấm "Đã nhận được đồ". Có vấn đề thì bấm "Báo vấn đề".'
+            : shipping
+              ? 'Người mua đã thanh toán. Hãy gửi hàng trong 3 ngày và nhập mã vận đơn; tiền vào ví CampusFlow của bạn khi người mua nhận hàng.'
+              : 'Người mua đã thanh toán. Tiền vào ví CampusFlow của bạn sau khi người mua xác nhận đã nhận đồ (hoặc 3 ngày sau khi bạn báo đã giao, nếu họ không phản hồi).'}
+        </p>
+      )}
+      {latest?.status === 'RELEASE_PENDING' && (
+        <p className="flex items-start gap-2 rounded-xl bg-brand-50 p-3 text-sm text-brand-800">
+          <Clock size={16} className="mt-0.5 shrink-0" />
+          {latest.refundAmount !== null
+            ? isBuyer
+              ? `Đã hoàn ${formatPrice(latest.refundAmount)} vào ví của bạn theo kết luận của ban quản trị; phần còn lại sẽ vào ví người bán.`
+              : `Theo kết luận của ban quản trị, ${formatPrice(latest.refundAmount)} được hoàn cho người mua; phần còn lại sẽ vào ví của bạn.`
+            : isBuyer
+              ? 'Giao dịch hoàn tất. Tiền sẽ vào ví người bán khi không còn vấn đề nào đang mở.'
+              : 'Giao dịch hoàn tất. Tiền sẽ vào ví của bạn khi không còn vấn đề nào đang mở.'}
+        </p>
+      )}
+      {latest?.status === 'REFUND_PENDING' && (
+        <p className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+          <Clock size={16} className="mt-0.5 shrink-0" />
+          <span>
+            {latest.refundAmount !== null
+              ? isBuyer
+                ? `CampusFlow sẽ hoàn ${formatPrice(latest.refundAmount)} vào ví của bạn, phần còn lại vào ví người bán.`
+                : `${formatPrice(latest.refundAmount)} sẽ được hoàn cho người mua, phần còn lại vào ví của bạn sau đó.`
+              : isBuyer
+                ? 'CampusFlow sẽ hoàn tiền vào ví của bạn.'
+                : 'Khoản tiền này sẽ được hoàn lại cho người mua.'}
+            {latest.note && <> Lý do: {latest.note}.</>}
+          </span>
         </p>
       )}
       {latest?.status === 'SETTLED' && (
-        <p className="flex items-center gap-2 text-sm text-emerald-700">
-          <ShieldCheck size={16} /> {isBuyer ? 'Tiền đã được chuyển cho người bán.' : 'Tiền đã được chuyển cho bạn.'}
+        <p className="flex flex-wrap items-center gap-2 text-sm text-emerald-700">
+          <ShieldCheck size={16} /> {isBuyer ? 'Tiền đã được cộng vào ví người bán.' : <>Tiền đã được cộng vào ví của bạn. <Link to="/me/wallet" className="font-medium text-brand-700 hover:underline">Xem ví</Link></>}
+          {latest.refundAmount !== null && (
+            <span className="basis-full text-slate-600">
+              Người mua được hoàn {formatPrice(latest.refundAmount)}
+              {' vào ví'}.
+            </span>
+          )}
         </p>
       )}
-      {latest?.status === 'REFUNDED' && <p className="text-sm text-slate-600">Giao dịch đã hủy nên tiền đã được hoàn lại cho người mua.</p>}
+      {latest?.status === 'REFUNDED' && (
+        <p className="text-sm text-slate-600">
+          {isBuyer ? <>Tiền đã được hoàn vào ví của bạn. <Link to="/me/wallet" className="font-medium text-brand-700 hover:underline">Xem ví</Link></> : 'Tiền đã được hoàn vào ví của người mua.'}
+        </p>
+      )}
 
-      {canPay && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-          <p className="flex items-start gap-1.5 text-xs text-slate-500">
-            <Info size={14} className="mt-0.5 shrink-0" /> Trả trực tiếp khi gặp bằng cách bỏ qua bước chuyển khoản. Hoặc chọn trung gian mô phỏng, miễn phí và giữ tiền 72 giờ sau xác nhận mã.
+      {canPay && !showQr && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
+          <p className="flex flex-1 basis-60 items-start gap-1.5 text-xs text-slate-500">
+            <Info size={14} className="mt-0.5 shrink-0" />
+            {shipping
+              ? 'Quét mã QR bằng app ngân hàng. Người bán chỉ gửi hàng sau khi bạn thanh toán; nếu họ không gửi trong 3 ngày, bạn được hoàn tiền.'
+              : prepaid
+                ? 'Người bán chỉ nhận người thanh toán trước. Tiền được CampusFlow giữ đến khi bạn nhận đồ; giao dịch hủy thì bạn được hoàn tiền.'
+                : 'Không bắt buộc: bạn vẫn có thể trả tiền mặt khi gặp. Quét mã QR bằng app ngân hàng, tiền được giữ đến khi bạn nhận đồ.'}
           </p>
-          {latest?.status !== 'PENDING' && <Button variant="secondary" onClick={() => selectCash(!cash)}>
-            {cash ? 'Đổi phương thức' : 'Trả trực tiếp khi gặp'}
-          </Button>}
-          {cash && latest?.status !== 'PENDING' ? <p className="text-sm">Trả trực tiếp cho người bán khi nhận hàng. Giao dịch không đi qua ví.</p>
-            : <Button loading={start.isPending} onClick={() => start.mutate()}>
-            <CreditCard size={16} /> {latest?.status === 'PENDING' && !expired ? 'Tiếp tục thanh toán' : 'Chọn thanh toán trung gian'}
-          </Button>}
+          <Button loading={start.isPending} onClick={() => start.mutate()}>
+            <CreditCard size={16} /> {latest?.status === 'PENDING' ? 'Tiếp tục thanh toán' : `Thanh toán ${formatPrice(amount)}`}
+          </Button>
         </div>
       )}
     </Card>
   )
 }
+
+/** Prepaid deals are cancelled when not paid in time, and the late buyer gets a strike. */
+function PayDeadline({ payBy, isBuyer, shipping }: { payBy: string; isBuyer: boolean; shipping: boolean }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60000)
+    return () => window.clearInterval(timer)
+  }, [])
+  const left = new Date(payBy).getTime() - now
+  const hours = Math.max(0, Math.floor(left / 3600000))
+  const minutes = Math.max(0, Math.floor((left % 3600000) / 60000))
+  const remaining = left <= 0 ? 'đã hết hạn' : `còn ${hours} giờ ${minutes} phút`
+  return (
+    <p className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+      <Clock size={16} className="mt-0.5 shrink-0" />
+      {isBuyer
+        ? `Hạn thanh toán: ${new Date(payBy).toLocaleString('vi-VN')} (${remaining}). Quá hạn, giao dịch tự hủy và tính là một lần bùng hàng.`
+        : `Đang chờ người mua thanh toán (${remaining}). ${shipping ? 'Chỉ gửi hàng sau khi thấy "Đã thanh toán".' : 'Chỉ giao đồ sau khi thấy "Đã thanh toán".'} Quá hạn, giao dịch tự hủy.`}
+    </p>
+  )
+}
+
+/** The VietQR right in the deal page, with a countdown; checks every few seconds whether the money arrived. */
+function QrCheckout({
+  payment,
+  onUpdate,
+  onRenew,
+  renewing,
+}: {
+  payment: Payment
+  onUpdate: (updated: Payment) => void
+  onRenew: () => void
+  renewing: boolean
+}) {
+  const [image, setImage] = useState<string | null>(null)
+  const [now, setNow] = useState(() => Date.now())
+  const qr = payment.qrCode
+
+  useEffect(() => {
+    if (!qr) return
+    let active = true
+    QRCode.toDataURL(qr, { margin: 1, width: 480, errorCorrectionLevel: 'M' })
+      .then((url) => {
+        if (active) setImage(url)
+      })
+      .catch(() => {
+        if (active) setImage(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [qr])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  // Only while the tab is visible: a forgotten tab does not keep asking payOS
+  useQuery({
+    queryKey: ['payment-check', payment.txnRef],
+    queryFn: async () => {
+      const updated = await paymentsApi.check(payment.txnRef)
+      onUpdate(updated)
+      return updated.status
+    },
+    refetchInterval: (query) => (query.state.data === 'PENDING' || query.state.data === undefined ? CHECK_EVERY_MS : false),
+    refetchIntervalInBackground: false,
+    gcTime: 0,
+  })
+
+  const left = Math.max(0, new Date(payment.expiresAt).getTime() - now)
+  const minutes = Math.floor(left / 60000)
+  const seconds = Math.floor((left % 60000) / 1000)
+
+  if (left === 0) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line p-4 text-sm">
+        <span className="text-slate-600">Mã QR đã hết hạn. Nếu bạn đã chuyển khoản, tiền vẫn được ghi nhận; nếu chưa, tạo mã mới.</span>
+        <Button loading={renewing} onClick={onRenew}>
+          Tạo mã mới
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="grid gap-4 rounded-2xl border border-brand-100 bg-brand-50/40 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
+      <div className="mx-auto flex h-56 w-56 items-center justify-center rounded-xl bg-white p-2 shadow-card">
+        {image ? <img src={image} alt="Mã VietQR để chuyển khoản" className="h-full w-full" /> : <Loader2 className="animate-spin text-brand-500" />}
+      </div>
+      <div className="space-y-2 text-sm">
+        <p className="text-2xl font-bold text-brand-700">{formatPrice(payment.amount)}</p>
+        <ol className="list-decimal space-y-1 pl-5 text-slate-700">
+          <li>Mở app ngân hàng, chọn quét mã QR.</li>
+          <li>Giữ nguyên số tiền và nội dung chuyển khoản.</li>
+          <li>Xác nhận chuyển: trang này tự cập nhật khi tiền về.</li>
+        </ol>
+        <p className="flex items-center gap-2 font-medium text-slate-600">
+          <Loader2 size={14} className="animate-spin" /> Đang chờ tiền về · còn {minutes}:{String(seconds).padStart(2, '0')}
+        </p>
+        {payment.checkoutUrl && (
+          <a href={payment.checkoutUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-brand-700 hover:underline">
+            Không quét được? Mở trang thanh toán payOS <ExternalLink size={12} />
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
+

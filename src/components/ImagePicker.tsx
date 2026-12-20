@@ -88,7 +88,7 @@ export function ImagePicker<T extends PickerImage>({
     <div>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
         {sortedExisting.map((image) => (
-          <figure key={image.id} className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+          <figure key={image.id} className="group relative aspect-square overflow-hidden rounded-xl border border-line bg-slate-100">
             <img src={assetUrl(image.thumbnailUrl ?? image.url) ?? undefined} alt="" className="h-full w-full object-cover" />
             {image.primary && (
               <span className="absolute left-1.5 top-1.5 rounded-md bg-brand-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">Ảnh bìa</span>
@@ -133,7 +133,7 @@ export function ImagePicker<T extends PickerImage>({
           </figure>
         ))}
         {Array.from({ length: processing }, (_, index) => (
-          <div key={`processing-${index}`} className="flex aspect-square items-center justify-center rounded-xl border border-slate-200 bg-slate-50">
+          <div key={`processing-${index}`} className="flex aspect-square items-center justify-center rounded-xl border border-line bg-mist">
             <Loader2 className="animate-spin text-brand-500" />
           </div>
         ))}
@@ -149,7 +149,7 @@ export function ImagePicker<T extends PickerImage>({
             onDrop={onDrop}
             className={cn(
               'flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed text-center transition',
-              dragging ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-300 bg-slate-50/50 text-slate-500 hover:border-brand-400 hover:bg-brand-50/50 hover:text-brand-600',
+              dragging ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-300 bg-mist/50 text-slate-500 hover:border-brand-400 hover:bg-brand-50/50 hover:text-brand-600',
             )}
           >
             <ImagePlus size={24} />

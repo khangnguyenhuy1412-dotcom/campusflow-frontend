@@ -29,7 +29,7 @@ export function ThemeToggle({ className = '', withLabel = false }: { className?:
       className={
         withLabel
           ? `flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-mist ${className}`
-          : `h-11 w-11 items-center justify-center rounded-[10px] text-slate-600 transition-colors hover:bg-mist hover:text-ink ${className || 'flex'}`
+          : `h-11 w-11 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-brand-50 hover:text-brand-700 ${className || 'flex'}`
       }
     >
       {theme === 'dark' ? <Sun size={withLabel ? 17 : 20} aria-hidden /> : <Moon size={withLabel ? 17 : 20} aria-hidden />}

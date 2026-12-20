@@ -1,16 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban } from 'lucide-react'
 import { ProfileAvatar } from '../components/ProfilePhoto'
+import { Ban, Landmark } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { blocksApi, followsApi, usersApi } from '../api/endpoints'
+import { blocksApi, followsApi, paymentsApi, usersApi } from '../api/endpoints'
 import type { CurrentUser } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { useBlockedUsers } from '../hooks/useBlockedUsers'
 import { useFollowing } from '../hooks/useFollowing'
+import { PayoutAccountForm } from '../components/PayoutAccountForm'
+import { usePayoutAccount } from '../hooks/usePayoutAccount'
+import { TrustFacts } from '../components/TrustCard'
 import { Avatar, Button, Card, Field, PageHeader, Spinner } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 import { passwordSchema } from '../lib/schemas'
@@ -26,6 +30,8 @@ export function SettingsPage() {
           <a href="#ho-so">Hồ sơ</a>
           <a href="#mat-khau">Đổi mật khẩu</a>
           <a href="#email">Email thông báo</a>
+          <a href="#nhan-tien">Nhận tiền</a>
+          <a href="#uy-tin">Uy tín</a>
           <a href="#theo-doi">Đang theo dõi</a>
           <a href="#da-chan">Người đã chặn</a>
         </nav>
@@ -33,10 +39,70 @@ export function SettingsPage() {
           <div id="ho-so"><ProfileSection user={user} /></div>
           <div id="mat-khau"><PasswordSection /></div>
           <div id="email"><NotificationSection user={user} /></div>
+          <div id="nhan-tien"><PayoutSection /></div>
+          <div id="uy-tin"><TrustSection /></div>
           <div id="theo-doi"><FollowingSection /></div>
           <div id="da-chan"><BlockedSection /></div>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** The user's own deal record and the fair-trading rules that apply to everyone. */
+function TrustSection() {
+  const trust = useQuery({ queryKey: ['my-trust'], queryFn: paymentsApi.myTrust })
+  return (
+    <Card className="space-y-3">
+      <h2 className="font-semibold">Uy tín giao dịch</h2>
+      {trust.data ? <TrustFacts trust={trust.data} /> : <Spinner />}
+      <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+        <li>Hủy sau khi đã chốt, không thanh toán đúng hạn hoặc không gửi hàng đúng hạn bị tính một lần bùng hàng.</li>
+        <li>Hệ thống không tự khóa ai: người giao dịch với bạn sẽ thấy số lần bùng hàng trước khi chốt và tự quyết định.</li>
+        <li>Bên kia có lỗi thì bấm "Báo vấn đề" trước khi hủy để không bị tính. Chỉ ban quản trị mới tạm khóa giao dịch, sau khi xem xét vụ việc.</li>
+      </ul>
+    </Card>
+  )
+}
+
+/** Where admins transfer the money the user withdraws from their CampusFlow wallet. The holder is always the user. */
+function PayoutSection() {
+  const sectionRef = useRef<HTMLDivElement>(null)
+  const account = usePayoutAccount()
+  const [editing, setEditing] = useState(false)
+
+  useEffect(() => {
+    if (window.location.hash === '#payout') sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [])
+
+  const current = account.data
+  return (
+    <div ref={sectionRef} id="payout">
+      <Card className="space-y-4 p-6">
+        <div>
+          <h2 className="flex items-center gap-2 font-semibold">
+            <Landmark size={18} className="text-brand-600" /> Tài khoản nhận tiền
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">Khi bạn rút tiền từ ví CampusFlow (tiền bán hàng, tiền hoàn), admin chuyển khoản vào tài khoản này.</p>
+        </div>
+        {account.isPending ? (
+          <Spinner />
+        ) : current && !editing ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-mist p-4 text-sm">
+            <div>
+              <p className="font-semibold">
+                {current.bankName} · <span className="font-mono">{current.accountNumber}</span>
+              </p>
+              <p className="text-slate-600">{current.accountHolder}</p>
+            </div>
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              Đổi tài khoản
+            </Button>
+          </div>
+        ) : (
+          <PayoutAccountForm current={current} onSaved={() => setEditing(false)} onCancel={current ? () => setEditing(false) : undefined} />
+        )}
+      </Card>
     </div>
   )
 }
@@ -191,7 +257,7 @@ function BlockedSection() {
       {blocks.isPending ? (
         <Spinner />
       ) : !blocks.data || blocks.data.content.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">
+        <p className="flex items-center gap-2 rounded-xl bg-mist px-4 py-3 text-sm text-slate-500">
           <Ban size={16} /> Bạn chưa chặn ai.
         </p>
       ) : (
@@ -224,7 +290,7 @@ function FollowingSection() {
       {list.isPending ? (
         <Spinner />
       ) : !list.data || list.data.content.length === 0 ? (
-        <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500">Bạn chưa theo dõi ai. Bấm “Theo dõi” trên trang cá nhân của người bán.</p>
+        <p className="rounded-xl bg-mist px-4 py-3 text-sm text-slate-500">Bạn chưa theo dõi ai. Bấm “Theo dõi” trên trang cá nhân của người bán.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {list.data.content.map((seller) => (

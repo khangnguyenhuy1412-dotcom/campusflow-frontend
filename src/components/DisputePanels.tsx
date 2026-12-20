@@ -1,27 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileWarning, Film, Headset, ShieldAlert } from 'lucide-react'
+import { FileWarning, Film, Headset } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { disputesApi, supportApi } from '../api/endpoints'
-import type { DisputeReason, ExchangeRequest } from '../api/types'
+import type { ExchangeRequest } from '../api/types'
 import { errorMessage } from '../lib/errors'
 import { DISPUTE_REASON_LABELS, DISPUTE_STATUS_LABELS } from '../lib/moderation'
 import { EvidenceList } from './EvidenceList'
 import { AttachButton, PendingAttachment } from './MessageAttachment'
-import { Badge, Button, Card, Field, Select, TextArea } from './ui'
-
-const COMPLAINT_DAYS = 3
-
-function complaintDeadline(request: ExchangeRequest): Date | null {
-  return request.completedAt ? new Date(new Date(request.completedAt).getTime() + COMPLAINT_DAYS * 86400_000) : null
-}
+import { Badge, Button, Card, Field, TextArea } from './ui'
 
 /**
  * Photos/videos both sides keep as evidence: the seller films the packing or the hand-over, the
- * buyer films the unboxing. Available while the deal is active and during the complaint window.
+ * buyer films the unboxing, and during a return the buyer films the packing and the seller the
+ * opening. Available while the deal is active (and while an older complaint is open).
  */
-export function EvidencePanel({ request, isOwner, returning }: { request: ExchangeRequest; isOwner: boolean; returning?: boolean }) {
+export function EvidencePanel({ request, isOwner }: { request: ExchangeRequest; isOwner: boolean }) {
   const queryClient = useQueryClient()
   // Shares the cache with DisputePanel: while a complaint is open, evidence can still be added
   const dispute = useQuery({ queryKey: ['dispute', request.id], queryFn: async () => (await disputesApi.get(request.id)) ?? null, enabled: request.status === 'COMPLETED' })
@@ -29,10 +24,7 @@ export function EvidencePanel({ request, isOwner, returning }: { request: Exchan
   const evidence = useQuery({ queryKey: ['evidence', request.id], queryFn: () => disputesApi.evidence(request.id) })
   const [file, setFile] = useState<File | null>(null)
   const [caption, setCaption] = useState('')
-  const deadline = complaintDeadline(request)
-  // Time when the page opened; the server enforces the real deadline
-  const [openedAt] = useState(() => Date.now())
-  const canUpload = returning || request.status === 'ACCEPTED' || disputeOpen || (request.status === 'COMPLETED' && deadline !== null && deadline.getTime() > openedAt)
+  const canUpload = request.status === 'ACCEPTED' || disputeOpen
 
   const upload = useMutation({
     mutationFn: () => disputesApi.addEvidence(request.id, file!, caption.trim()),
@@ -40,7 +32,6 @@ export function EvidencePanel({ request, isOwner, returning }: { request: Exchan
       toast.success('Đã lưu bằng chứng kèm thời gian và mã băm')
       setFile(null)
       setCaption('')
-      void queryClient.invalidateQueries({ queryKey: ['escrow-case'] })
       void queryClient.invalidateQueries({ queryKey: ['evidence', request.id] })
       void queryClient.invalidateQueries({ queryKey: ['dispute', request.id] })
     },
@@ -59,8 +50,8 @@ export function EvidencePanel({ request, isOwner, returning }: { request: Exchan
           <p className="font-semibold">Bằng chứng giao nhận</p>
           <p className="text-sm text-slate-500">
             {isOwner
-              ? 'Quay video đóng gói hoặc lúc bàn giao (thấy rõ món đồ, số serial, tem niêm phong) để tự bảo vệ nếu bị khiếu nại sai.'
-              : 'Quay video mở hàng liên tục từ lúc còn nguyên niêm phong. Đây là bằng chứng quan trọng nếu cần khiếu nại.'}{' '}
+              ? 'Quay video đóng gói hoặc lúc bàn giao (thấy rõ món đồ, số serial, tem niêm phong). Nếu người mua trả hàng, quay video lúc mở hàng trả về.'
+              : 'Quay video mở hàng liên tục từ lúc còn nguyên niêm phong. Nếu trả hàng, chụp ảnh/quay video món đồ lúc đóng gói trả (bắt buộc với hàng ship).'}{' '}
             Máy chủ ghi thời điểm tải lên và mã SHA-256 của file, nên không thể sửa sau đó.
           </p>
         </div>
@@ -69,7 +60,7 @@ export function EvidencePanel({ request, isOwner, returning }: { request: Exchan
       <EvidenceList files={evidence.data ?? []} />
 
       {canUpload && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200">
+        <div className="overflow-hidden rounded-2xl border border-line">
           {file && <PendingAttachment file={file} onRemove={() => setFile(null)} />}
           <div className="flex items-end gap-2 p-2">
             <AttachButton onPick={setFile} disabled={upload.isPending} />
@@ -79,49 +70,31 @@ export function EvidencePanel({ request, isOwner, returning }: { request: Exchan
               maxLength={300}
               placeholder={isOwner ? 'VD: Đóng gói, còn tem niêm phong' : 'VD: Video mở hộp'}
               aria-label="Ghi chú bằng chứng"
-              className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-brand-400"
+              className="h-11 min-w-0 flex-1 rounded-xl border border-line px-3 text-sm outline-none focus:border-brand-400"
             />
             <Button disabled={!file} loading={upload.isPending} onClick={() => upload.mutate()}>
               Tải lên
             </Button>
           </div>
-          {deadline && request.status === 'COMPLETED' && !disputeOpen && !returning && (
-            <p className="border-t border-slate-100 px-3 py-2 text-xs text-slate-500">Có thể thêm bằng chứng đến {deadline.toLocaleString('vi-VN')}.</p>
-          )}
         </div>
       )}
     </Card>
   )
 }
 
-/** The complaint of a completed deal: the buyer opens it, the seller answers, moderators decide. */
+/** A complaint opened before returns replaced them: the seller answers once, moderators decide. */
 export function DisputePanel({ request, isOwner }: { request: ExchangeRequest; isOwner: boolean }) {
   const queryClient = useQueryClient()
   const dispute = useQuery({ queryKey: ['dispute', request.id], queryFn: async () => (await disputesApi.get(request.id)) ?? null })
-  const [reason, setReason] = useState<DisputeReason>('COUNTERFEIT')
-  const [description, setDescription] = useState('')
   const [response, setResponse] = useState('')
-  const [opening, setOpening] = useState(false)
-  const deadline = complaintDeadline(request)
-  const [openedAt] = useState(() => Date.now())
-  const windowOpen = deadline !== null && deadline.getTime() > openedAt
 
   const refresh = (message: string) => {
-    void queryClient.invalidateQueries({ queryKey: ['escrow-case'] })
     void queryClient.invalidateQueries({ queryKey: ['dispute', request.id] })
     void queryClient.invalidateQueries({ queryKey: ['payment', request.id] })
     void queryClient.invalidateQueries({ queryKey: ['sim-wallet'] })
     void queryClient.invalidateQueries({ queryKey: ['evidence', request.id] })
     toast.success(message)
   }
-  const open = useMutation({
-    mutationFn: () => disputesApi.open(request.id, reason, description.trim()),
-    onSuccess: () => {
-      setOpening(false)
-      refresh('Đã gửi khiếu nại. Người bán sẽ được thông báo, ban quản trị sẽ xem bằng chứng hai bên.')
-    },
-    onError: (error) => toast.error(errorMessage(error)),
-  })
   const respond = useMutation({
     mutationFn: () => disputesApi.respond(request.id, response.trim()),
     onSuccess: () => refresh('Đã gửi phản hồi'),
@@ -131,43 +104,8 @@ export function DisputePanel({ request, isOwner }: { request: ExchangeRequest; i
   if (dispute.isPending) return null
   const current = dispute.data
 
-  if (!current) {
-    if (isOwner || !windowOpen) return null
-    return (
-      <Card className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-sm text-slate-600">
-            <ShieldAlert size={18} className="text-amber-500" /> Món đồ có vấn đề (hàng giả, không đúng mô tả…)? Bạn có thể khiếu nại đến {deadline!.toLocaleString('vi-VN')}.
-          </p>
-          {!opening && (
-            <Button size="sm" variant="secondary" onClick={() => setOpening(true)}>
-              Khiếu nại
-            </Button>
-          )}
-        </div>
-        {opening && (
-          <div className="space-y-3">
-            <Select label="Vấn đề" value={reason} onChange={(event) => setReason(event.target.value as DisputeReason)}>
-              {(Object.entries(DISPUTE_REASON_LABELS) as [DisputeReason, string][]).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-            <TextArea label="Mô tả cụ thể" rows={3} maxLength={2000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Bạn phát hiện vấn đề gì, khi nào? Nhớ tải video mở hàng ở khung Bằng chứng bên trên." />
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setOpening(false)}>
-                Hủy
-              </Button>
-              <Button loading={open.isPending} disabled={description.trim().length < 10} onClick={() => open.mutate()}>
-                Gửi khiếu nại
-              </Button>
-            </div>
-          </div>
-        )}
-      </Card>
-    )
-  }
+  // New complaints are retired (the buyer accepts or returns the item); older ones are still shown
+  if (!current) return null
 
   const decided = current.status !== 'OPEN'
   return (
@@ -182,7 +120,7 @@ export function DisputePanel({ request, isOwner }: { request: ExchangeRequest; i
         </div>
         <Badge tone={current.status === 'OPEN' ? 'amber' : current.status === 'RESOLVED_FOR_BUYER' ? 'sky' : 'violet'}>{DISPUTE_STATUS_LABELS[current.status]}</Badge>
       </div>
-      <div className="rounded-xl bg-slate-50 p-3 text-sm">
+      <div className="rounded-xl bg-mist p-3 text-sm">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Người mua</p>
         <p className="whitespace-pre-line text-slate-700">{current.description}</p>
       </div>
@@ -237,7 +175,7 @@ function AskTheTeam({ disputeId, itemTitle }: { disputeId: number; itemTitle: st
     )
   }
   return (
-    <div className="space-y-2 rounded-xl bg-slate-50 p-3">
+    <div className="space-y-2 rounded-xl bg-mist p-3">
       <TextArea
         label="Tin nhắn cho ban quản trị (bên kia không đọc được)"
         rows={3}

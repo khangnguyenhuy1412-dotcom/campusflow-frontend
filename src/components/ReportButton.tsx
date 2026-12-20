@@ -8,7 +8,7 @@ import type { ReportReason, ReportTargetType } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { cn } from '../lib/cn'
 import { errorMessage } from '../lib/errors'
-import { isAdmin, REPORT_REASON_LABELS, REPORT_TARGET_LABELS } from '../lib/moderation'
+import { isAdmin, REPORT_REASON_LABELS, USER_REPORT_REASONS, REPORT_TARGET_LABELS } from '../lib/moderation'
 import { AttachButton, PendingAttachment } from './MessageAttachment'
 import { Button, ErrorBox, Modal, TextArea } from './ui'
 
@@ -78,14 +78,14 @@ export function ReportButton({ targetType, targetId, variant = 'text', className
       <Modal open={open} onClose={() => setOpen(false)} title={`Báo cáo ${REPORT_TARGET_LABELS[targetType].toLowerCase()}`}>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2">
-            {(Object.entries(REPORT_REASON_LABELS) as [ReportReason, string][]).map(([value, label]) => (
+            {USER_REPORT_REASONS.map((value) => [value, REPORT_REASON_LABELS[value]] as const).map(([value, label]) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => setReason(value)}
                 className={cn(
                   'rounded-xl border-2 px-3 py-2.5 text-left text-sm font-medium transition',
-                  reason === value ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-slate-200 text-slate-600 hover:border-slate-300',
+                  reason === value ? 'border-rose-400 bg-rose-50 text-rose-700' : 'border-line text-slate-600 hover:border-slate-300',
                 )}
               >
                 {label}

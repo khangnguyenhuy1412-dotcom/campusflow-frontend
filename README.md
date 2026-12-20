@@ -95,7 +95,7 @@ Trước khi push: `npm run lint`, `npm run build` và `npm test` phải đều 
 | `/wanted` | Tin cần mua (báo khi có món khớp) |
 | `/urgent` | ⚡ Cần gấp ở trường |
 | `/chat`, `/chat/:id` | Nhắn tin realtime (ảnh/video, cảnh báo lừa đảo) |
-| `/exchanges`, `/exchanges/:id` | Giao dịch: trả giá, hẹn gặp, QR giao nhận, bằng chứng, khiếu nại, thanh toán |
+| `/exchanges`, `/exchanges/:id` | Giao dịch: trả giá, hẹn gặp, xác nhận bàn giao hai phía, bằng chứng, khiếu nại, thanh toán |
 | `/me/items`, `/me/favorites`, `/me/stats`, `/me/payments` | Tin của tôi, đã lưu, thống kê, lịch sử thanh toán |
 | `/users/:id` | Trang cá nhân người bán (huy hiệu, đánh giá, theo dõi) |
 | `/support` | Hỗ trợ: chat với ban quản trị |

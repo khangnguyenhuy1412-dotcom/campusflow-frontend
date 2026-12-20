@@ -19,7 +19,7 @@ export function EvidenceList({ files, empty = 'Chưa có bằng chứng nào.' }
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {files.map((file) => (
-        <li key={file.id} className="rounded-2xl border border-slate-200 bg-surface p-2">
+        <li key={file.id} className="rounded-2xl border border-line bg-surface p-2">
           <AttachmentView url={file.url} type={file.type} />
           <div className="mt-2 space-y-1 px-1 text-xs text-slate-500">
             <div className="flex flex-wrap items-center gap-1.5">
