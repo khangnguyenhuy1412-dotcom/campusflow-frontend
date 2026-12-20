@@ -7,12 +7,13 @@ import { assetUrl } from '../api/client'
 import { usersApi } from '../api/endpoints'
 import { kinds, rewardsApi, states, type Grant, type Product } from '../api/rewards'
 import { useAuth } from '../auth/useAuth'
+import { GiftShop } from '../components/GiftShop'
 import { Avatar, Button, EmptyState, ErrorBox, Modal, Skeleton, Tabs } from '../components/ui'
 import { FramedAvatar, RewardTitleBadge, ThemeBanner } from '../components/RewardDecor'
 import { pickBadges, pickFrame, pickTheme, type BadgeCode, type ThemeCode } from '../lib/rewardDecor'
 import { errorMessage } from '../lib/errors'
 
-type Tab = 'READY' | 'OWNED' | 'ACTIVE' | 'SHOP' | 'ALL'
+type Tab = 'READY' | 'OWNED' | 'ACTIVE' | 'SHOP' | 'GIFTS' | 'ALL'
 type Choice = { product: Product; key: string } | { grant: Grant }
 
 const EXCLUSIVE_ORDER = ['GOLD', 'SILVER', 'BRONZE', 'RISING', 'FOREST', 'STREAK', 'STAR', 'GREEN', 'LEAF', 'DIAMOND']
@@ -173,7 +174,7 @@ export function RewardsPage() {
   const client = useQueryClient()
   const [params, setParams] = useSearchParams()
   const requested = params.get('tab')?.toUpperCase()
-  const tab: Tab = requested === 'OWNED' || requested === 'ACTIVE' || requested === 'SHOP' || requested === 'ALL' ? requested : 'READY'
+  const tab: Tab = requested === 'OWNED' || requested === 'ACTIVE' || requested === 'SHOP' || requested === 'GIFTS' || requested === 'ALL' ? requested : 'READY'
   function setTab(next: Tab) {
     setParams(next === 'READY' ? {} : { tab: next.toLowerCase() }, { replace: true })
   }
@@ -246,12 +247,12 @@ export function RewardsPage() {
         </div>
       </header>
       <details><summary>Cách tích điểm và nhận thưởng</summary>
-        <p>Campus Points (tách riêng với điểm xếp hạng): mỗi giao dịch đủ điều kiện cộng 10 điểm; tặng đồ thêm 15, tặng giáo trình thêm 20, thanh toán đã giải ngân thêm 20. Điểm khả dụng sau 72 giờ và có thể được tính lại khi giao dịch bị loại.</p>
-        <p>Thưởng tuần cần được quản trị viên duyệt. Nhận trong 7 ngày kể từ khi cấp. Thời hạn sử dụng bắt đầu từ lúc nhận. Điểm chỉ dùng trong CampusFlow.</p>
+        <p>Campus Points (tách riêng với điểm xếp hạng): mỗi giao dịch đủ điều kiện cộng 5 điểm; tặng đồ thêm 2, tặng giáo trình thêm 3; thanh toán qua CampusFlow thêm 15. Mỗi tuần chỉ tính tối đa 2 giao dịch với cùng một người. Điểm khả dụng sau 72 giờ và có thể được tính lại khi giao dịch bị loại.</p>
+        <p>Thưởng tuần cần được quản trị viên duyệt. Nhận trong 7 ngày kể từ khi cấp. Thời hạn sử dụng bắt đầu từ lúc nhận. Điểm đổi được vật phẩm trong cửa hàng hoặc quà tặng do ban quản trị trao (cần duyệt).</p>
       </details>
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
         { value: 'READY', label: 'Chờ nhận (' + ready + ')' }, { value: 'OWNED', label: 'Kho vật phẩm' },
-        { value: 'ACTIVE', label: 'Đang trang bị' }, { value: 'SHOP', label: 'Cửa hàng' }, { value: 'ALL', label: 'Lịch sử' },
+        { value: 'ACTIVE', label: 'Đang trang bị' }, { value: 'SHOP', label: 'Cửa hàng' }, { value: 'GIFTS', label: 'Quà tặng' }, { value: 'ALL', label: 'Lịch sử' },
       ]} />
       {(tab === 'OWNED' || tab === 'ACTIVE' || tab === 'SHOP') && (
         <div className="collection-head">
@@ -263,7 +264,9 @@ export function RewardsPage() {
           <Button variant="secondary" onClick={() => setPreview({ product: null })}><Eye size={17} /> Thử phối</Button>
         </div>
       )}
-      {tab === 'SHOP' ? (
+      {tab === 'GIFTS' ? (
+        <GiftShop balance={balance} />
+      ) : tab === 'SHOP' ? (
         <>
           <div className="reward-grid">
             {shop.map(p => (

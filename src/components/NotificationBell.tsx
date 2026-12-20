@@ -15,6 +15,9 @@ import { cn } from '../lib/cn'
 function targetOf(notification: AppNotification): string | null {
   if (notification.exchangeRequestId) return `/exchanges/${notification.exchangeRequestId}`
   if (notification.itemId) return `/items/${notification.itemId}`
+  if (notification.type === 'GIFT_REDEMPTION_UPDATED') return '/me/rewards?tab=gifts'
+  if (notification.type === 'WALLET_CREDITED' || notification.type === 'WITHDRAWAL_UPDATED') return '/me/wallet'
+  if (notification.supportTicketId) return `/support/${notification.supportTicketId}`
   return null
 }
 

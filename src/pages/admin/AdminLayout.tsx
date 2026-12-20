@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Ban, FileWarning, Flag, Gift, Headset, LayoutDashboard, ScrollText, Shapes, ShieldAlert, Undo2, Users, Wallet } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { staffSupportApi } from '../../api/endpoints'
+import { giftsApi } from '../../api/gifts'
 import { walletApi } from '../../api/wallet'
 import { useAuth } from '../../auth/useAuth'
 import { EmptyState } from '../../components/ui'
@@ -20,6 +21,8 @@ export function AdminLayout() {
     refetchInterval: 60_000,
   })
   // Withdrawals nobody has taken up yet
+  // Gift redemptions nobody has taken up yet
+  const giftsWaiting = useQuery({ queryKey: ['rewards', 'admin-gifts', 'count'], queryFn: async () => (await giftsApi.admin('PENDING')).waiting, enabled: admin, refetchInterval: 60_000 })
   const moneyWaiting = useQuery({ queryKey: ['wallet', 'admin', 'count'], queryFn: async () => (await walletApi.dashboard(0, 'PENDING')).summary.pending, enabled: admin, refetchInterval: 60_000 })
 
   if (!isStaff(user?.roles)) {
@@ -38,7 +41,7 @@ export function AdminLayout() {
           { to: '/admin/catalog', end: false, icon: Shapes, label: 'Danh mục & trường' },
           { to: '/admin/keywords', end: false, icon: Ban, label: 'Từ khóa cấm' },
           { to: '/admin/finance', end: false, icon: Wallet, label: 'Tài chính', badge: moneyWaiting.data },
-          { to: '/admin/rewards', end: false, icon: Gift, label: 'Phần thưởng' },
+          { to: '/admin/rewards', end: false, icon: Gift, label: 'Phần thưởng', badge: giftsWaiting.data },
           { to: '/admin/audit', end: false, icon: ScrollText, label: 'Nhật ký' },
         ]
       : []),

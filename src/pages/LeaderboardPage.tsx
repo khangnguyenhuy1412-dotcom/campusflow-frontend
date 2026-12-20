@@ -123,11 +123,11 @@ function Rules() {
       <div>
         <ul>
           <li>Hoàn tất giao dịch đã xác minh <b>+10</b></li>
-          <li>Tặng miễn phí một món đồ <b>+15</b></li>
+          <li>Tặng miễn phí một món đồ <b>+5</b></li>
           <li>Thanh toán qua web đã giải ngân <b>+20</b></li>
           <li>Nhận đánh giá 5 sao công khai <b>+5</b></li>
           <li>Lần đầu giao dịch với một người <b>+3</b></li>
-          <li>Tặng sách hoặc giáo trình <b>+5</b></li>
+          <li>Tặng sách hoặc giáo trình <b>+2</b></li>
         </ul>
         <div>
           <p>Điểm được cộng dồn theo ngày xác nhận bàn giao bằng mã hoặc QR. Mỗi cặp chỉ tính 3 giao dịch hợp lệ đầu tiên mỗi tuần, kể cả khi đổi vai mua và bán.</p>

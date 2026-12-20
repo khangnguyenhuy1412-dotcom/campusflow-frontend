@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { rewardsApi, states, type Product } from '../api/rewards'
+import { AdminGifts } from '../components/AdminGifts'
 import { Button, ErrorBox, Skeleton, Tabs } from '../components/ui'
 import { errorMessage } from '../lib/errors'
 
@@ -22,7 +23,7 @@ function ProductRow({ product, save, disabled }: { product: Product; save: (p: P
 export function AdminRewardsPage() {
   const client = useQueryClient()
   const [week, setWeek] = useState('')
-  const [tab, setTab] = useState<'period' | 'catalog' | 'history'>('period')
+  const [tab, setTab] = useState<'period' | 'catalog' | 'gifts' | 'history'>('period')
   const [page, setPage] = useState(0)
   const preview = useQuery({
     queryKey: ['rewards', 'preview', week], queryFn: () => rewardsApi.preview(week), retry: false,
@@ -40,8 +41,8 @@ export function AdminRewardsPage() {
   return (
     <section className="reward-page">
       <h1>Quản lý phần thưởng</h1>
-      <Tabs<'period' | 'catalog' | 'history'> value={tab} onChange={(next) => { setTab(next); if (next === 'catalog') setWeek('') }} tabs={[
-        { value: 'period', label: 'Duyệt theo tuần' }, { value: 'catalog', label: 'Danh mục' }, { value: 'history', label: 'Lịch sử cấp' },
+      <Tabs<'period' | 'catalog' | 'gifts' | 'history'> value={tab} onChange={(next) => { setTab(next); if (next === 'catalog') setWeek('') }} tabs={[
+        { value: 'period', label: 'Duyệt theo tuần' }, { value: 'catalog', label: 'Danh mục' }, { value: 'gifts', label: 'Quà tặng' }, { value: 'history', label: 'Lịch sử cấp' },
       ]} />
       {tab === 'period' && <>
         <div className="flex flex-wrap items-center gap-3">
@@ -64,8 +65,9 @@ export function AdminRewardsPage() {
           }}>Chốt kỳ và cấp thưởng</Button>}
         </>}
       </>}
-      {tab !== 'history' && preview.isPending && <Skeleton className="h-44" />}
-      {tab !== 'history' && preview.isError && <ErrorBox message={errorMessage(preview.error)} />}
+      {tab === 'gifts' && <AdminGifts />}
+      {(tab === 'period' || tab === 'catalog') && preview.isPending && <Skeleton className="h-44" />}
+      {(tab === 'period' || tab === 'catalog') && preview.isError && <ErrorBox message={errorMessage(preview.error)} />}
       {tab === 'catalog' && <>
         <p>Thay đổi áp dụng cho lần cấp tiếp theo. Số đối tác khác nhau trong tuần chỉ áp dụng cho thưởng xếp hạng. Người không đủ ngưỡng sẽ không nhận vật phẩm đó. Giá bằng điểm chỉ áp dụng trong cửa hàng.</p>
         {p?.catalog.map((product) => <ProductRow key={JSON.stringify(product)} product={product} disabled={change.isPending} save={(next) => change.mutate(() => rewardsApi.configure(next))} />)}

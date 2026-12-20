@@ -6,7 +6,7 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react'
-import { forwardRef, useEffect } from 'react'
+import { forwardRef, useEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { assetUrl } from '../api/client'
 import { cn } from '../lib/cn'
@@ -111,7 +111,9 @@ type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label?: string; erro
 
 /** Labelled input with its validation error, usable with react-hook-form's register(). */
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, error, hint, id, className = '', ...props }, ref) {
-  const inputId = id ?? props.name
+  // Without an id or name the label would not point at the control, so make one up
+  const generatedId = useId()
+  const inputId = id ?? props.name ?? generatedId
   return (
     <FieldShell label={label} error={error} hint={hint} htmlFor={inputId}>
       <input
@@ -131,7 +133,9 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
   { label, error, hint, id, className = '', ...props },
   ref,
 ) {
-  const inputId = id ?? props.name
+  // Without an id or name the label would not point at the control, so make one up
+  const generatedId = useId()
+  const inputId = id ?? props.name ?? generatedId
   return (
     <FieldShell label={label} error={error} hint={hint} htmlFor={inputId}>
       <textarea
@@ -148,7 +152,9 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
 type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & { label?: string; error?: string }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select({ label, error, id, className = '', children, ...props }, ref) {
-  const inputId = id ?? props.name
+  // Without an id or name the label would not point at the control, so make one up
+  const generatedId = useId()
+  const inputId = id ?? props.name ?? generatedId
   return (
     <FieldShell label={label} error={error} htmlFor={inputId}>
       <select
