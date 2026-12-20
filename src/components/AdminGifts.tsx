@@ -4,25 +4,45 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { giftsApi, redemptionStates, type Gift, type GiftInput, type Redemption, type RedemptionStatus } from '../api/gifts'
 import { errorMessage } from '../lib/errors'
-import { Badge, Button, ErrorBox, Modal, Skeleton, TextArea } from './ui'
+import { Badge, Button, ErrorBox, Field, Modal, Skeleton, TextArea } from './ui'
 
 const EMPTY: GiftInput = { name: '', description: '', cost: 100, stock: 10, perUserLimit: 1, minPartners: 3, enabled: true }
 
 function GiftForm({ initial, busy, save }: { initial: GiftInput; busy: boolean; save: (input: GiftInput) => void }) {
   const [g, set] = useState(initial)
   const [unlimited, setUnlimited] = useState(initial.stock === null)
+  const number = (value: string) => (value === '' ? 0 : Number(value))
   return (
-    <form className="wf-form" onSubmit={(e) => { e.preventDefault(); save({ ...g, stock: unlimited ? null : g.stock }) }}>
-      <label>Tên quà<input required maxLength={100} value={g.name} placeholder="Ví dụ: Voucher nhà sách 50.000đ" onChange={(e) => set({ ...g, name: e.target.value })} /></label>
-      <label>Mô tả (cách nhận, giá trị...)<textarea maxLength={500} rows={2} value={g.description ?? ''} onChange={(e) => set({ ...g, description: e.target.value })} /></label>
-      <label>Giá (Campus Points)<input required type="number" min={1} max={1000000} value={g.cost} onChange={(e) => set({ ...g, cost: Number(e.target.value) })} /></label>
-      <label><input type="checkbox" checked={unlimited} onChange={(e) => setUnlimited(e.target.checked)} /> Không giới hạn số lượng</label>
-      {!unlimited && <label>Số lượng còn<input required type="number" min={0} max={100000} value={g.stock ?? 0} onChange={(e) => set({ ...g, stock: Number(e.target.value) })} /></label>}
-      <label>Mỗi người tối đa (lần / 30 ngày)<input required type="number" min={1} max={100} value={g.perUserLimit} onChange={(e) => set({ ...g, perUserLimit: Number(e.target.value) })} /></label>
-      <label>Đã giao dịch với ít nhất (người khác nhau)<input required type="number" min={1} max={100} value={g.minPartners} onChange={(e) => set({ ...g, minPartners: Number(e.target.value) })} /></label>
-      <label><input type="checkbox" checked={g.enabled} onChange={(e) => set({ ...g, enabled: e.target.checked })} /> Đang cho đổi</label>
-      <p>Quà có giá trị càng lớn thì càng nên tăng số người đã giao dịch, để tránh hai tài khoản quen nhau cày điểm.</p>
-      <Button type="submit" loading={busy}>Lưu quà</Button>
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save({ ...g, stock: unlimited ? null : g.stock }) }}>
+      <Field label="Tên quà" required maxLength={100} value={g.name} placeholder="Ví dụ: Voucher nhà sách 50.000đ"
+        onChange={(e) => set({ ...g, name: e.target.value })} />
+      <TextArea label="Mô tả (giá trị, cách nhận...)" rows={3} maxLength={500} value={g.description ?? ''}
+        onChange={(e) => set({ ...g, description: e.target.value })} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Giá (Campus Points)" type="number" required min={1} max={1000000} value={g.cost}
+          onChange={(e) => set({ ...g, cost: number(e.target.value) })} />
+        <Field label="Số lượng còn" type="number" required={!unlimited} disabled={unlimited} min={0} max={100000}
+          value={unlimited ? '' : (g.stock ?? 0)} placeholder="Không giới hạn"
+          onChange={(e) => set({ ...g, stock: number(e.target.value) })} />
+        <Field label="Mỗi người tối đa (lần / 30 ngày)" type="number" required min={1} max={100} value={g.perUserLimit}
+          onChange={(e) => set({ ...g, perUserLimit: number(e.target.value) })} />
+        <Field label="Đã giao dịch với ít nhất (người)" type="number" required min={1} max={100} value={g.minPartners}
+          hint="Số người khác nhau đã giao dịch xác nhận" onChange={(e) => set({ ...g, minPartners: number(e.target.value) })} />
+      </div>
+      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className="size-4" checked={unlimited} onChange={(e) => setUnlimited(e.target.checked)} /> Không giới hạn số lượng
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" className="size-4" checked={g.enabled} onChange={(e) => set({ ...g, enabled: e.target.checked })} /> Đang cho đổi
+        </label>
+      </div>
+      <p className="rounded-xl bg-mist p-3 text-xs text-slate-600">
+        Quà có giá trị càng lớn thì càng nên tăng số người đã giao dịch, để tránh hai tài khoản quen nhau cày điểm.
+      </p>
+      <div className="flex justify-end">
+        <Button type="submit" loading={busy}>Lưu quà</Button>
+      </div>
     </form>
   )
 }
