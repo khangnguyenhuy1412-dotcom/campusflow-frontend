@@ -22,12 +22,12 @@ const profile: PublicProfile = {
   verifiedDeals: 4, giftsGiven: 1, acceptsDirectChat: true,
 }
 
-function show(isMe = false, acceptsDirectChat = true) {
+function show(isMe = false, acceptsDirectChat = true, decor: string[] = [], photos: Partial<PublicProfile> = {}) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/users/2']}>
         <Routes>
-          <Route path="/users/2" element={<ProfileHeader profile={{ ...profile, acceptsDirectChat }} isMe={isMe} />} />
+          <Route path="/users/2" element={<ProfileHeader decor={decor} profile={{ ...profile, ...photos, acceptsDirectChat }} isMe={isMe} />} />
           <Route path="/chat/42" element={<div>Direct chat</div>} />
           <Route path="/login" element={<div>Login</div>} />
           <Route path="/verify-email" element={<div>Verify</div>} />
@@ -42,6 +42,28 @@ describe('ProfileHeader', () => {
     state.auth = { status: 'authenticated', user: { id: 1, verified: true, roles: ['ROLE_STUDENT'] } }
     state.blocked = false
     vi.clearAllMocks()
+  })
+
+  it.each([null, '/avatar.webp'])('keeps an unframed visitor portrait above the cover with %s', avatarUrl => {
+    const { container } = show(false, true, [], { avatarUrl, coverUrl: '/cover.webp' })
+    const portrait = container.querySelector('.profile-identity > .profile-portrait')
+    expect(portrait).toHaveClass('relative')
+    expect(portrait?.firstElementChild?.tagName).toBe(avatarUrl ? 'IMG' : 'SPAN')
+    expect(container.querySelector('.profile-cover img')).toHaveAttribute('src', '/cover.webp')
+  })
+
+  it('shows only the equipped theme and restores the stored photo without uploading again', () => {
+    state.auth.user.id = 2
+    const photos = { coverUrl: '/old.webp' }
+    const first = show(true, true, ['FOREST', 'GOLD', 'LEAF'], photos)
+    expect(first.container.querySelector('.rt-FOREST')).toBeInTheDocument()
+    expect(first.container.querySelector('.profile-cover img')).toBeNull()
+    expect(first.container.querySelector('.profile-name .rb-LEAF')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Quản lý bìa' })).toHaveAttribute('href', '/me/rewards?tab=active')
+    first.unmount()
+    const second = show(true, true, ['GOLD'], photos)
+    expect(second.container.querySelector('.profile-cover img')).toHaveAttribute('src', '/old.webp')
+    expect(screen.getByLabelText('Đổi ảnh bìa')).toBeInTheDocument()
   })
 
   it('opens a direct thread without needing a listing', async () => {
@@ -78,9 +100,17 @@ describe('ProfileHeader', () => {
     expect(screen.queryByText('Nhắn tin')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Đổi ảnh đại diện')).toBeInTheDocument()
     expect(screen.getByLabelText('Đổi ảnh bìa')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Trang trí hồ sơ/ })).toHaveAttribute('href', '/me/rewards?tab=owned')
     fireEvent.click(screen.getByText('Thêm giới thiệu'))
     fireEvent.change(screen.getByLabelText('Giới thiệu'), { target: { value: '  Mê sách  ' } })
     fireEvent.click(screen.getByText('Lưu giới thiệu'))
     await waitFor(() => expect(state.updateBio).toHaveBeenCalledWith('Mê sách'))
+  })
+
+  it('hides profile decoration shortcut for admin accounts', () => {
+    state.auth.user = { id: 2, verified: true, roles: ['ROLE_ADMIN'] }
+    show(true)
+    expect(screen.queryByRole('link', { name: /Trang trí hồ sơ/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Chỉnh sửa hồ sơ/ })).toBeInTheDocument()
   })
 })

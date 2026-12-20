@@ -43,15 +43,17 @@ export function ProfilePage() {
   return (
     <div className="member-profile space-y-6" data-rewards={decor.data?.join(' ')}>
       {profile.data ? (
-        <ProfileHeader key={id} profile={profile.data} isMe={isMe} />
+        <ProfileHeader key={id} profile={profile.data} isMe={isMe} decor={decor.data} />
       ) : (
         <Skeleton className="h-80" />
       )}
 
-      {decor.data?.includes('LEAF') && <p className="reward-title">✦ Người trao xanh</p>}
-      {decor.data?.includes('STAR') && <p className="reward-title">✦ Phong độ ấn tượng</p>}
-      {profile.data && <WeeklyTitles userId={id} />}
-      {badges.data && <PinnedBadges badges={badges.data} open={() => setTab('badges')} />}
+      {profile.data && (
+        <div className="profile-honors">
+          <WeeklyTitles userId={id} />
+          {badges.data && <PinnedBadges badges={badges.data} open={() => setTab('badges')} />}
+        </div>
+      )}
 
       <Tabs<Tab>
         value={tab}

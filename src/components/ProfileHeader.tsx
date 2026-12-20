@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Ellipsis, GraduationCap, MessageCircle, Pencil, Settings, ShieldCheck, Star } from 'lucide-react'
+import { CalendarDays, Ellipsis, GraduationCap, MessageCircle, Pencil, Settings, ShieldCheck, Sparkles, Star } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -14,6 +14,8 @@ import { isAdmin } from '../lib/moderation'
 import { BlockButton } from './BlockButton'
 import { FollowButton } from './FollowButton'
 import { ProfileAvatar, ProfilePhoto } from './ProfilePhoto'
+import { pickBadges, pickFrame, pickTheme } from '../lib/rewardDecor'
+import { RewardTitleBadge, ThemeBanner } from './RewardDecor'
 import { ReportButton } from './ReportButton'
 import { Button, Modal, TextArea } from './ui'
 
@@ -104,27 +106,45 @@ function ContactActions({ profile }: { profile: PublicProfile }) {
   )
 }
 
-export function ProfileHeader({ profile, isMe }: { profile: PublicProfile; isMe: boolean }) {
+export function ProfileHeader({ profile, isMe, decor }: { profile: PublicProfile; isMe: boolean; decor?: string[] }) {
   const { user } = useAuth()
   const cover = assetUrl(profile.coverUrl)
+  const frame = pickFrame(decor)
+  const theme = pickTheme(decor)
+  const titles = pickBadges(decor)
   const rated = profile.reviewCount > 0 && profile.reputationScore != null
   return (
     <section className="profile-intro" aria-label="Hồ sơ sinh viên">
       <div className="profile-cover relative">
-        {cover && <img key={cover} src={cover} alt="" className="absolute inset-0 size-full object-cover" onError={(e) => { e.currentTarget.hidden = true }} />}
-        {isMe && <ProfilePhoto kind="cover" resettable={!!profile.coverUrl} />}
+        {theme && <ThemeBanner theme={theme} />}
+        {!theme && cover && <img key={cover} src={cover} alt="" className="absolute inset-0 size-full object-cover" onError={(e) => { e.currentTarget.hidden = true }} />}
+        {isMe && (theme ? (
+          <div className="cover-buttons">
+            <Link className="profile-edit" to="/me/rewards?tab=active"><Sparkles size={16} /> Quản lý bìa</Link>
+          </div>
+        ) : <ProfilePhoto kind="cover" resettable={!!profile.coverUrl} />)}
       </div>
       <div className="profile-identity">
-        <ProfileAvatar name={profile.fullName} url={profile.avatarUrl} size={108} editable={isMe} />
+        <ProfileAvatar name={profile.fullName} url={profile.avatarUrl} size={108} editable={isMe} frame={frame} />
         <div className="profile-name">
           <h1>{profile.fullName} {profile.verified && <ShieldCheck className="inline-block text-deal-700" size={22} aria-label="Đã xác thực email sinh viên" />}</h1>
+          {titles.length > 0 && (
+            <div className="profile-titles">
+              {titles.map(code => <RewardTitleBadge key={code} code={code} />)}
+            </div>
+          )}
           <div className="profile-meta">
             {profile.university && <span><GraduationCap size={16} /> {profile.university}</span>}
             <span><CalendarDays size={15} /> Tham gia {formatDate(profile.joinedAt)}</span>
           </div>
         </div>
         {isMe ? (
-          <Link to="/settings#ho-so" className="profile-edit"><Settings size={16} /> Chỉnh sửa hồ sơ</Link>
+          <div className="profile-actions">
+            {!isAdmin(user?.roles) && (
+              <Link to="/me/rewards?tab=owned" className="profile-edit"><Sparkles size={16} /> Trang trí hồ sơ</Link>
+            )}
+            <Link to="/settings#ho-so" className="profile-edit"><Settings size={16} /> Chỉnh sửa hồ sơ</Link>
+          </div>
         ) : !isAdmin(user?.roles) && <ContactActions profile={profile} />}
       </div>
       {(profile.bio || isMe) && (

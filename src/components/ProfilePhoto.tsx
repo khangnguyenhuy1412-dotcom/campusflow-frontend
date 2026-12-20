@@ -6,13 +6,14 @@ import { usersApi } from '../api/endpoints'
 import { useAuth } from '../auth/useAuth'
 import { errorMessage } from '../lib/errors'
 import { IMAGE_ACCEPT, prepareImage } from '../lib/images'
-import { Avatar, Button, Modal } from './ui'
+import { FramedAvatar } from './RewardDecor'
+import { Button, Modal } from './ui'
 
 /** Shared by account settings and the student's own public profile. */
-export function ProfileAvatar({ name, url, size, editable }: { name: string; url: string | null; size: number; editable: boolean }) {
+export function ProfileAvatar({ name, url, size, editable, frame }: { name: string; url: string | null; size: number; editable: boolean; frame?: string | null }) {
   return (
-    <div className="relative shrink-0">
-      <Avatar name={name} url={url} size={size} className="ring-4 ring-surface" />
+    <div className="profile-portrait relative shrink-0">
+      <FramedAvatar name={name} url={url} size={size} frame={frame} className="ring-4 ring-surface" />
       {editable && <ProfilePhoto kind="avatar" />}
     </div>
   )

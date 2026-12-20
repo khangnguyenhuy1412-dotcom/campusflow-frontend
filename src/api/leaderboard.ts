@@ -16,6 +16,7 @@ export interface RankingEntry {
   newcomer: boolean
   score: number
   recipients: number | null
+  frame?: string | null
 }
 
 export interface Rankings {
