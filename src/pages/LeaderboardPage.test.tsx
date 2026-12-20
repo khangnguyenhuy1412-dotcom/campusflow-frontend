@@ -71,6 +71,17 @@ describe('Bảng xếp hạng cộng đồng', () => {
     expect(screen.queryByText('Bạn 1')).not.toBeInTheDocument()
   })
 
+  it('hiển thị khung avatar đang trang bị trên bảng xếp hạng', async () => {
+    const data = sample()
+    data.entries[0] = { ...data.entries[0], frame: 'GOLD' }
+    data.entries[3] = { ...data.entries[3], frame: 'DIAMOND' }
+    state.board.mockResolvedValue(data)
+    show()
+    expect(await screen.findByText('Bạn 1')).toBeInTheDocument()
+    expect(document.querySelector('[data-frame="GOLD"]')).toBeInTheDocument()
+    expect(document.querySelector('[data-frame="DIAMOND"]')).toBeInTheDocument()
+  })
+
   it('trang chủ chỉ giới thiệu ba người dẫn đầu và hồ sơ có danh hiệu tuần trước', async () => {
     state.titles.mockResolvedValue([{ code: 'THREE_WEEKS', weekStart: '2026-12-07' }])
     show(<><WeeklyHighlights /><WeeklyTitles userId={1} /></>)

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowUpRight, Award, Crown, Flame, HeartHandshake, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import { leaderboardApi, type TitleCode } from '../api/leaderboard'
-import { Avatar } from './ui'
+import { FramedAvatar } from './RewardDecor'
 
 const titles = {
   WEEKLY_STAR: [Crown, 'Ngôi sao tuần'],
@@ -55,7 +55,7 @@ export function WeeklyHighlights() {
             <li key={row.userId}>
               <Link to={'/users/' + row.userId}>
                 <i>0{row.rank}</i>
-                <Avatar name={row.fullName} url={row.avatarUrl} size={46} />
+                <FramedAvatar name={row.fullName} url={row.avatarUrl} size={46} frame={row.frame} />
                 <span><strong>{row.fullName}</strong>{row.university}</span>
                 <b>{row.score} điểm</b>
               </Link>

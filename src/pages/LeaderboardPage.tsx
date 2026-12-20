@@ -5,7 +5,8 @@ import { Link } from 'react-router'
 import { catalogApi } from '../api/endpoints'
 import { leaderboardApi, type Board, type Period, type RankingEntry, type Rankings } from '../api/leaderboard'
 import { useAuth } from '../auth/useAuth'
-import { Avatar, EmptyState, ErrorBox, Skeleton } from '../components/ui'
+import { EmptyState, ErrorBox, Skeleton } from '../components/ui'
+import { FramedAvatar } from '../components/RewardDecor'
 import { errorMessage } from '../lib/errors'
 
 const boards = {
@@ -67,8 +68,8 @@ function Podium({ rows, board }: { rows: RankingEntry[]; board: Board }) {
             <span className="sr-only">Hạng {row.rank}</span>
             <Movement row={row} />
             <div className="podium-portrait">
-              {row.rank === 1 && <Crown size={29} strokeWidth={1.4} aria-hidden="true" />}
-              <Avatar name={row.fullName} url={row.avatarUrl} size={row.rank === 1 ? 82 : 64} />
+              {row.rank === 1 && row.frame !== 'GOLD' && <Crown size={29} strokeWidth={1.4} aria-hidden="true" />}
+              <FramedAvatar name={row.fullName} url={row.avatarUrl} size={row.rank === 1 ? 82 : 64} frame={row.frame} />
               <b>{row.rank}</b>
             </div>
             <h2>{row.fullName}</h2>
@@ -102,7 +103,7 @@ function Results({ data, board, signedIn }: { data: Rankings; board: Board; sign
             <li key={row.userId}>
               <Link to={'/users/' + row.userId}>
                 <b>{row.rank}</b>
-                <Avatar name={row.fullName} url={row.avatarUrl} size={40} />
+                <FramedAvatar name={row.fullName} url={row.avatarUrl} size={40} frame={row.frame} />
                 <span className="ranking-name">{row.fullName}<small>{row.university}</small></span>
                 <Movement row={row} />
                 <Score row={row} board={board} />
@@ -132,6 +133,7 @@ function Rules() {
           <p>Điểm được cộng dồn theo ngày xác nhận bàn giao bằng mã hoặc QR. Mỗi cặp chỉ tính 3 giao dịch hợp lệ đầu tiên mỗi tuần, kể cả khi đổi vai mua và bán.</p>
           <p>Không tính giao dịch đã hủy, hoàn tiền, đang tranh chấp hoặc có kết luận bất lợi cho bên bán. Tin bị xử lý vì lừa đảo hoặc hàng giả cũng bị loại. Điểm xếp hạng được tính lại khi dữ liệu thay đổi, độc lập với điểm uy tín và Campus Points đổi thưởng.</p>
           <p>Tuần bắt đầu lúc 0 giờ thứ Hai theo giờ Việt Nam. Khi bằng thành tích, ưu tiên người đạt trước.</p>
+          <p>Khung ảnh là vật phẩm thành viên đang trang bị. Số thứ hạng phản ánh bảng và kỳ bạn đang xem.</p>
           <p>Danh hiệu trên hồ sơ dựa vào tuần trước trên toàn hệ thống. Hạng nhất và Top 10 nhận Ngôi sao tuần và Thành viên nổi bật. Ba tuần liên tiếp trong Top 10 đạt Phong độ ấn tượng.</p>
           <p>Hai người dẫn đầu bảng tặng đồ và giao dịch lần lượt nhận Đại sứ cộng đồng và Nhà giao dịch xuất sắc.</p>
         </div>
