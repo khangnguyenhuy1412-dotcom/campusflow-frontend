@@ -283,7 +283,9 @@ function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500">© 2026 CampusFlow. Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường ĐH Sư phạm Kỹ thuật TP. HCM.</p>
+        <p className="mx-auto max-w-7xl px-4 py-4 text-xs text-slate-500">© 2026 CampusFlow. Đồ án tốt nghiệp, Khoa Công nghệ Thông tin, Trường ĐH Sư phạm Kỹ thuật TP. HCM.{' '}
+          <a href="/uploads/items/demo-photos/nguon-anh.html" className="underline hover:text-brand-700">Nguồn ảnh minh họa</a>
+        </p>
       </div>
     </footer>
   )
