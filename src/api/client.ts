@@ -112,5 +112,7 @@ export async function api<T>(path: string, options: RequestOptions = {}, retried
   }
   if (!response.ok) throw await toApiError(response)
   if (response.status === 204) return undefined as T
-  return (await response.json()) as T
+  // A Spring method returning void answers 200 with an empty body: that is a success, not a JSON error
+  const text = await response.text()
+  return (text ? JSON.parse(text) : undefined) as T
 }
